@@ -1,0 +1,44 @@
+# Offline tests on every push and pull request (roadmap task 31, requirements CI-01 to CI-14).
+# No GPU, no LM Studio, no live measurement. Versions are fixed on purpose; actions by commit hash (tag in the comment).
+name: offline-tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      BENCH_REQUIRE_HARNESS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.15.2"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: "26.13.0"
+
+      - name: Install harness packages (lock file, no install scripts)
+        working-directory: harness
+        run: npm ci --ignore-scripts
+
+      - name: Python tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Harness tests
+        working-directory: harness
+        run: npm test
+
+      - name: Harness type check
+        working-directory: harness
+        run: npm run typecheck

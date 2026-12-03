@@ -12,6 +12,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bench.cli import main as cli  # noqa: E402
 from bench.core import agent, agent_report, failures, runstate  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness_skip import needs_harness  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 _REAL_STATE = runstate.STATE
@@ -84,7 +86,7 @@ class TaskSetTest(unittest.TestCase):
                 self.assertNotIn(token.lower(), t["prompt"].lower(), t["id"])
 
 
-@unittest.skipIf(agent.harness_problem(), f"agent harness: {agent.harness_problem()}")
+@needs_harness()
 class ScriptedM1Test(unittest.TestCase):
     def test_reference_solutions_pass(self):
         rows, run_id, _ = run_scripted(REFERENCE)
@@ -207,7 +209,7 @@ class MultiModelTest(unittest.TestCase):
             cleanup(run_id)
 
 
-@unittest.skipIf(agent.harness_problem(), f"agent harness: {agent.harness_problem()}")
+@needs_harness()
 class CoreIsSilentTest(unittest.TestCase):
     """CR-03: core functions print nothing; progress lines go only to the progress sink."""
 

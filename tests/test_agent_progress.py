@@ -16,6 +16,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bench.cli import main as cli  # noqa: E402
 from bench.core import agent, progress, runstate, sweep  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness_skip import needs_harness  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WINDOWS = os.name == "nt"
@@ -200,7 +202,7 @@ class StatusTest(StateDirTest):
         self.assertNotIn("attempts of", out.getvalue())
 
 
-@unittest.skipIf(agent.harness_problem(), f"agent harness: {agent.harness_problem()}")
+@needs_harness()
 class ScriptedRunStateTest(StateDirTest):
     def test_run_state_follows_the_attempts_of_a_scripted_run(self):
         snapshots = []

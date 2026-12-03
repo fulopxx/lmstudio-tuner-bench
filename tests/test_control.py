@@ -17,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bench.cli import main as cli  # noqa: E402
 from bench.core import agent, progress, runstate, sweep  # noqa: E402
 from bench.core.progress import CoreError  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness_skip import needs_harness  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WINDOWS = os.name == "nt"
@@ -70,7 +72,7 @@ class ProgressLogTest(StateDirTest):
         self.assertNotIn("after the run", lines)
         self.assertIn("after the run", seen)  # the sink still gets every line
 
-    @unittest.skipIf(agent.harness_problem(), f"agent harness: {agent.harness_problem()}")
+    @needs_harness()
     def test_scripted_agent_run_logs_core_and_harness_lines(self):
         a = cli.agent_parser().parse_args(["run", "--repeats", "1", "--scripted",
                                            str(ROOT / "tests" / "agent_scripted.json")])

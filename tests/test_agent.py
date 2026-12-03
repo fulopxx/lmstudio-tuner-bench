@@ -13,6 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bench.cli import main as cli  # noqa: E402
 from bench.core import agent, failures, runstate  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness_skip import needs_harness  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 _REAL_STATE = runstate.STATE
@@ -347,7 +349,7 @@ class RebuildTest(unittest.TestCase):
         self.assertEqual(rows[0]["answer"], "ok")
 
 
-@unittest.skipIf(agent.harness_problem(), f"agent harness: {agent.harness_problem()}")
+@needs_harness()
 class ScriptedRunTest(unittest.TestCase):
     def test_example_tasks_through_the_harness(self):
         out = io.StringIO()

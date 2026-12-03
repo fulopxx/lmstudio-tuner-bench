@@ -14,6 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bench.cli import main as cli  # noqa: E402
 from bench.core import agent, agent_report, runs, runstate, sweep  # noqa: E402
 from bench.core.progress import CoreError  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness_skip import needs_harness  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WINDOWS = os.name == "nt"
@@ -91,7 +93,7 @@ class ReadingTest(StateDirTest):
         self.assertEqual(self.version(runstate.status_path("old")), 1)
 
 
-@unittest.skipIf(agent.harness_problem(), f"agent harness: {agent.harness_problem()}")
+@needs_harness()
 class AgentReportTest(unittest.TestCase):
     def test_report_carries_the_version_and_a_newer_one_is_refused(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(runstate, "STATE", Path(d)):

@@ -74,7 +74,9 @@ python -m unittest discover -s tests
 ```
 
 Az utolsó sor az offline teszteket futtatja (nem kell hozzá GPU és LM Studio). A harness csomagjai nélkül a harnesst
-indító tesztek üzenettel kimaradnak, a `bench agent run` pedig leáll, és kiírja a futtatandó parancsot.
+indító tesztek üzenettel kimaradnak, a `bench agent run` pedig leáll, és kiírja a futtatandó parancsot. Ugyanezek a
+tesztek, a harness tesztjei és típusellenőrzése minden pushnál és pull requestnél lefutnak GitHub Actionsön
+(`.github/workflows/offline-tests.yml`).
 
 ### Gyors kezdés
 

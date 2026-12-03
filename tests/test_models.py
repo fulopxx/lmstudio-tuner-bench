@@ -13,6 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bench.cli import main as cli  # noqa: E402
 from bench.core import models, sweep  # noqa: E402
 from bench.core.progress import CoreError  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness_skip import needs_harness  # noqa: E402
 
 
 def record(arch, params, vision=False, tools=True, kind="llm"):
@@ -129,7 +131,7 @@ class FilterInRunsTest(unittest.TestCase):
         self.assertNotIn("qwen3-8b", out.getvalue())
         refresh.assert_called_once()  # the registry is refreshed before the selection
 
-    @unittest.skipIf(cli.agent.harness_problem(), "agent harness not installed")
+    @needs_harness()
     def test_empty_selection_stops_the_agent_run(self):
         out = io.StringIO()
         with mock.patch.object(models, "registry", return_value=self.reg), \

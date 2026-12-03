@@ -19,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bench.cli import main as cli  # noqa: E402
 from bench.core import agent, progress, runs, runstate, sequence, sweep  # noqa: E402
 from bench.core.progress import CoreError  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness_skip import needs_harness  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTED = str(ROOT / "tests" / "agent_scripted.json")
@@ -412,7 +414,7 @@ class StatesTest(SequenceTest):
             runs.close_run(done)
 
 
-@unittest.skipIf(agent.harness_problem(), f"agent harness: {agent.harness_problem()}")
+@needs_harness()
 @unittest.skipUnless(WINDOWS, "the process check is implemented for Windows")
 class ScriptedAgentPartTest(unittest.TestCase):
     def test_sequence_with_a_scripted_agent_run_through_the_harness(self):
