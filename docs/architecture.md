@@ -338,6 +338,7 @@ are listed in section 11.4.
 | `bench models refresh` / `list [--where] [--new] [--refresh]` | `POST /models/refresh`, `GET /models` |
 | `bench check [--min-free-mib] [--max-util]` (exit code 1 if a run could not start) | `GET /machine/check` |
 | `bench runs` | `GET /runs` |
+| `bench grids` | `GET /grids` |
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
 
 **Agent preview (IF-24 to IF-27).** `bench agent run --dry-run` prints the plan of the run: models, task file with

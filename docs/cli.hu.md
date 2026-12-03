@@ -8,7 +8,7 @@ A `bench` 0.2.0 parancsai és opciói (harness 0.3.0). A `tools/make_cli_docs.py
 
 measure and compare local LLMs in LM Studio: speed sweeps over load settings, an agent harness and the model registry
 
-Alparancsok: `bench run`, `bench status`, `bench pause`, `bench stop`, `bench resume`, `bench evaluate`, `bench check`, `bench runs`, `bench close`, `bench sequence`, `bench agent`, `bench models`, `bench commands`
+Alparancsok: `bench run`, `bench status`, `bench pause`, `bench stop`, `bench resume`, `bench evaluate`, `bench check`, `bench runs`, `bench grids`, `bench close`, `bench sequence`, `bench agent`, `bench models`, `bench commands`
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
@@ -99,6 +99,14 @@ the machine check of a run, without measuring (IF-20)
 ## bench runs
 
 every sweep, agent run and sequence with its state (IF-21, IF-42)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## bench grids
+
+every grid file of configs/ with its number of jobs, or why a run would refuse it (WEB-32)
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|

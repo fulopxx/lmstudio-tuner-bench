@@ -578,6 +578,63 @@ def default_grid():
     return str(local if local.exists() else ROOT / "configs" / "quick.json")
 
 
+NOT_GRIDS = ("machine.*.json", "models.*.json", "sampling.json", "spec-probe.*.json")  # the other files of configs/
+
+
+def list_grids():
+    """WEB-32: every grid file of configs/ with its name and number of jobs, or the problem a run would refuse it for.
+    Offline: the jobs are counted with the model sizes of the stored registry (`only_params`); a grid without a model
+    list, or whose models are not all in the registry, has no job count."""
+    folder = ROOT / "configs"
+    skip = {f for pattern in NOT_GRIDS for f in folder.glob(pattern)}
+    reg = (registry.load(registry.SNAPSHOT) or {}).get("models", {})
+    default = Path(default_grid()).resolve()
+    grids = []
+    for path in sorted(f for f in folder.glob("*.json") if f not in skip):
+        item = {"name": path.stem, "file": path.relative_to(ROOT).as_posix(), "default": path.resolve() == default,
+                "comment": None, "models": None, "configs": None, "jobs": None, "note": None, "problem": None}
+        try:
+            grid = json.loads(path.read_text(encoding="utf-8"))
+            problem = grid_problem(grid)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+            grid, problem = None, f"not readable as JSON: {e}"
+        if problem:
+            item["problem"] = problem
+            grids.append(item)
+            continue
+        keys = grid.get("models")
+        item.update(comment=grid.get("comment"), configs=len(grid["configs"]), models=len(keys) if keys else None)
+        missing = [k for k in keys or [] if k not in reg]
+        if not keys:
+            item["note"] = "no model list: a run needs --models or --where"
+        elif missing:
+            item["note"] = f"not in the model registry (`bench models refresh`): {', '.join(missing)}"
+        else:
+            item["jobs"] = len(build_jobs(grid, keys, {k: {"paramsString": reg[k].get("params")} for k in keys}))
+        grids.append(item)
+    return {"folder": "configs", "grids": grids}
+
+
+def grid_problem(grid):
+    """Why a run cannot use this grid (WEB-32), or None."""
+    if not isinstance(grid, dict):
+        return "not a JSON object"
+    if not isinstance(grid.get("defaults"), dict):
+        return "`defaults` is missing or not an object"
+    configs = grid.get("configs")
+    if not isinstance(configs, list) or not configs:
+        return "`configs` is missing or empty"
+    if not all(isinstance(c, dict) and isinstance(c.get("id"), str) and c["id"] for c in configs):
+        return "every entry of `configs` needs an `id`"
+    ids = [c["id"] for c in configs]
+    if len(set(ids)) != len(ids):
+        return "the `id`s of `configs` are not unique"
+    models = grid.get("models")
+    if models is not None and not (isinstance(models, list) and all(isinstance(m, str) and m for m in models)):
+        return "`models` is not a list of model keys"
+    return None
+
+
 def plan_run(grid_path, models=None, where=None):
     """The jobs a run would measure, without starting anything; raises CoreError for unknown models."""
     grid = json.loads(Path(grid_path).read_text(encoding="utf-8"))

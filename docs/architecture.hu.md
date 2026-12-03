@@ -341,6 +341,7 @@ szerepelnek.
 | `bench models refresh` / `list [--where] [--new] [--refresh]` | `POST /models/refresh`, `GET /models` |
 | `bench check [--min-free-mib] [--max-util]` (kilépési kód 1, ha egy futás nem indulhatna) | `GET /machine/check` |
 | `bench runs` | `GET /runs` |
+| `bench grids` | `GET /grids` |
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
 
 **Agent-előnézet (IF-24–IF-27).** A `bench agent run --dry-run` kiírja a futás tervét: a modelleket, a feladatfájlt

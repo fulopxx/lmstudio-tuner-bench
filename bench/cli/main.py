@@ -283,6 +283,23 @@ def cmd_runs(a):
     return 0
 
 
+def cmd_grids(a):
+    result = sweep.list_grids()
+    if a.json:
+        return out_json(result)
+    for g in result["grids"]:
+        mark = "*" if g["default"] else " "
+        if g["problem"]:
+            print(f"{mark} {g['name']:<22} refused: {g['problem']}")
+            continue
+        jobs = f"{g['jobs']} jobs" if g["jobs"] is not None else "jobs: -"
+        models = f"{g['models']} models" if g["models"] else "no model list"
+        note = f"  ({g['note']})" if g["note"] and g["models"] else ""
+        print(f"{mark} {g['name']:<22} {jobs:<10} {models}, {g['configs']} configs{note}")
+    print(f"{len(result['grids'])} grid(s) in configs/; * = the default of `bench run`")
+    return 0
+
+
 def cmd_close(a):
     result = runs.close_run(a.run, a.reason)
     if a.json:
@@ -324,6 +341,7 @@ def add_sweep_commands(sub):
     c = command(sub, "check", "the machine check of a run, without measuring (IF-20)")
     add_check_options(c)
     command(sub, "runs", "every sweep, agent run and sequence with its state (IF-21, IF-42)")
+    command(sub, "grids", "every grid file of configs/ with its number of jobs, or why a run would refuse it (WEB-32)")
     x = command(sub, "close", "mark an unfinished run or sequence as closed (IF-22, IF-48)")
     x.add_argument("run", help="run id (see `bench runs`)")
     x.add_argument("--reason", help="why the run is closed (kept in its status)")
@@ -850,7 +868,7 @@ def main(argv=None):
     json_mode(a)
     commands = {"run": cmd_run, "resume": cmd_resume, "status": cmd_status, "evaluate": cmd_evaluate,
                 "pause": cmd_control, "stop": cmd_control, "check": cmd_check, "runs": cmd_runs, "close": cmd_close,
-                "sequence": cmd_sequence, "commands": cmd_commands}
+                "grids": cmd_grids, "sequence": cmd_sequence, "commands": cmd_commands}
     try:
         return commands[a.cmd](a)
     except CoreError as e:
