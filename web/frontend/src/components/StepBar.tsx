@@ -1,0 +1,36 @@
+// Step bar (web concept section 6): six steps in both modes; a finished step gets a tick, the active one the accent,
+// and Measure may show its percentage. The beginner calls step 6 "Set up".
+import { Check } from "lucide-react";
+import { useI18n, type TextKey } from "../i18n/i18n";
+import { useMode } from "../mode";
+
+export type StepId = "machine" | "models" | "plan" | "measure" | "evaluate" | "export";
+export const STEPS: readonly StepId[] = ["machine", "models", "plan", "measure", "evaluate", "export"];
+
+export function StepBar({ active, done = [], percent }: { active: StepId; done?: readonly StepId[]; percent?: number }) {
+  const { t } = useI18n();
+  const { mode } = useMode();
+  const name = (step: StepId): string =>
+    t(step === "export" && mode === "beginner" ? "steps.setup" : (`steps.${step}` as TextKey));
+  return (
+    <ol className="steps" aria-label={t("steps.label")}>
+      {STEPS.map((step, i) => {
+        const isDone = done.includes(step);
+        const isActive = step === active;
+        const label = name(step);
+        return (
+          <li
+            key={step}
+            className={`step${isDone ? " done" : ""}${isActive ? " active" : ""}`}
+            aria-current={isActive ? "step" : undefined}
+            title={isDone ? t("steps.done", { name: label }) : isActive ? t("steps.current", { name: label }) : undefined}
+          >
+            <span className="n" aria-hidden="true">{isDone ? <Check size={12} strokeWidth={3} /> : i + 1}</span>
+            <span>{label}</span>
+            {isActive && step === "measure" && percent !== undefined && <span className="pct">{Math.round(percent)} %</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

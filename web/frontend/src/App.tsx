@@ -1,0 +1,33 @@
+// The application frame: providers, header and the routes. Every run view gets its own address (architecture
+// section 11.1, decision 4); the views come in steps E3 to F4.
+import { MantineProvider } from "@mantine/core";
+import type { ReactNode } from "react";
+import { Route, Routes } from "react-router";
+import { Header } from "./components/Header";
+import { I18nProvider, type Lang } from "./i18n/i18n";
+import { ModeProvider, type Mode } from "./mode";
+import { cssVariablesResolver, theme } from "./theme/theme";
+import { NotFound } from "./views/NotFound";
+import { Overview } from "./views/overview/Overview";
+
+export function Providers(props: { children: ReactNode; lang?: Lang; mode?: Mode; scheme?: "light" | "dark" }) {
+  return (
+    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme={props.scheme ?? "light"}>
+      <I18nProvider initial={props.lang}>
+        <ModeProvider initial={props.mode}>{props.children}</ModeProvider>
+      </I18nProvider>
+    </MantineProvider>
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <>
+      <Header />
+      <Routes>
+        <Route path="/" element={<Overview />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
+}

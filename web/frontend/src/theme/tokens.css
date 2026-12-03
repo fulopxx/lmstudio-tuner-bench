@@ -1,0 +1,105 @@
+/* Design tokens of the web interface: the values of the frozen visual reference (own design v2: Inter, accent teal,
+   light and dark theme). The theme is chosen by Mantine, which sets data-mantine-color-scheme on <html>; components
+   use only these variables. A change of a colour pair needs the contrast check of the visual reference first. */
+
+/* ---- Fonts: local files, SIL Open Font License 1.1 (licences next to the files in public/fonts) ---- */
+@font-face { font-family: "Inter"; src: url(/fonts/inter/Inter-Regular.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Inter"; src: url(/fonts/inter/Inter-SemiBold.woff2) format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url(/fonts/jetbrains-mono/JetBrainsMono-Regular.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url(/fonts/jetbrains-mono/JetBrainsMono-SemiBold.woff2) format("woff2"); font-weight: 600; font-display: block; }
+
+/* ---- Sizes (same in both themes) ---- */
+:root {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-size-xs: 12px;   /* captions, notes under a panel */
+  --font-size-sm: 13px;   /* table cells, form fields */
+  --font-size-md: 14px;   /* body text */
+  --font-size-lg: 16px;   /* panel titles */
+  --font-size-xl: 20px;   /* screen title */
+  --font-size-title: 28px; /* page title (T2) */
+  --line-height: 1.45;
+  --weight-regular: 400;
+  --weight-strong: 600;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 4px;       /* tags, cells */
+  --radius-md: 6px;       /* buttons, fields */
+  --radius-lg: 8px;       /* panels */
+
+  --control-height: 32px;
+  --control-height-lg: 40px; /* primary actions (T6) */
+  --table-row-height: 34px;
+  --border-width: 1px;
+  --focus-width: 2px;
+}
+
+/* ---- Light theme ---- */
+[data-mantine-color-scheme="light"] {
+  color-scheme: light;
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef1f4;
+  --surface-hover: #e6eaee;
+  --border: #d5dbe1;
+  --border-control: #848e98;
+  --text: #1d2329;
+  --text-muted: #56606b;
+  --text-disabled: #8b949d;
+
+  --run: #1b5fa3;      --run-bg: #e5eef8;      --run-border: #3d7fc4;
+  --pause: #7a4f00;    --pause-bg: #fdf1d3;    --pause-border: #b07d0a;
+  --done: #1d6e33;     --done-bg: #e3f2e7;     --done-border: #3b9653;
+  --fail: #a8241b;     --fail-bg: #fbe9e7;     --fail-border: #d24a40;
+  --stop: #49525b;     --stop-bg: #eceff2;     --stop-border: #868f98;
+  --closed: #7f2b94;   --closed-bg: #f4e7f8;   --closed-border: #a95cbd;
+  --untested-bg: #eef1f4; --untested-hatch: #dbe0e5;
+
+  --heat-1: #fbe4e1; --heat-2: #f5b8b1; --heat-3: #e57a70; --heat-4: #b3261e;
+  --heat-text-1: #1d2329; --heat-text-2: #1d2329; --heat-text-3: #1d2329; --heat-text-4: #ffffff;
+
+  --chart-1: #2f6f9f; --chart-2: #b0651f; --chart-3: #6b5aa8; --chart-4: #4c7a3a; --chart-5: #8a5570;
+  --chart-grid: #e1e6eb;
+  --panel-head-bg: #f1f7f6;
+  --interval-track: #e6eaee; --interval-range: #4f7ea8; --interval-point: #1d2329;
+
+  --accent: #0e6f67; --accent-hover: #0b5a54; --accent-soft: #e0f2ef; --on-accent: #ffffff; --accent-text: #0e6f67;
+}
+
+/* ---- Dark theme ---- */
+[data-mantine-color-scheme="dark"] {
+  color-scheme: dark;
+  --bg: #101317;
+  --surface: #171b20;
+  --surface-2: #1f242a;
+  --surface-hover: #262c33;
+  --border: #2c333b;
+  --border-control: #6c7680;
+  --text: #e4e8ec;
+  --text-muted: #a1aab3;
+  --text-disabled: #646d76;
+
+  --run: #7fb8f0;      --run-bg: #14283c;      --run-border: #3f7fbf;
+  --pause: #eec05a;    --pause-bg: #30270f;    --pause-border: #a9821f;
+  --done: #77cc8c;     --done-bg: #132c1b;     --done-border: #3a8a50;
+  --fail: #ff958b;     --fail-bg: #3a1714;     --fail-border: #c9483e;
+  --stop: #b1b9c1;     --stop-bg: #23292f;     --stop-border: #6c7680;
+  --closed: #dba7ea;   --closed-bg: #2d1834;   --closed-border: #9b53ad;
+  --untested-bg: #1f242a; --untested-hatch: #2f363e;
+
+  --heat-1: #3b1f1d; --heat-2: #67302b; --heat-3: #9c3a31; --heat-4: #e0564b;
+  --heat-text-1: #e4e8ec; --heat-text-2: #e4e8ec; --heat-text-3: #ffffff; --heat-text-4: #101317;
+
+  --chart-1: #6fa8d6; --chart-2: #e09a5a; --chart-3: #a597dc; --chart-4: #8cbc74; --chart-5: #cc8fae;
+  --chart-grid: #2a3138;
+  --panel-head-bg: #182528;
+  --interval-track: #262c33; --interval-range: #4f7fa8; --interval-point: #e4e8ec;
+
+  --accent: #3cc7b4; --accent-hover: #5ad6c5; --accent-soft: #11302c; --on-accent: #0b1a18; --accent-text: #5ad6c5;
+}

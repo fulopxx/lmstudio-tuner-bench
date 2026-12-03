@@ -1,0 +1,4 @@
+# Build output: not in git (architecture section 11.1, decision 7)
+/frontend/dist/
+# Output of runs started by the server
+/.runtime/
