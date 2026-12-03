@@ -13,6 +13,7 @@
   bench close <run>        mark an unfinished run as closed; it stays readable, it is never resumed
   bench agent run | report | show
   bench models refresh | list [--new] [--refresh] [--where]   the model registry (installed models, capability tags)
+  bench commands           the whole command tree (CL-08); bench --version prints the program and harness versions
 
 Exit codes of run and resume: 0 done or stopped by the user, 3 aborted, 2 unusable arguments.
 
@@ -27,7 +28,8 @@ import sys
 import time
 from pathlib import Path
 
-from bench.core import agent, check, progress, runs, sweep
+from bench import __version__
+from bench.core import agent, check, machine, progress, runs, sweep
 from bench.core import models as registry
 from bench.core.progress import CoreError
 from bench.core.smoke import StepError
@@ -73,6 +75,12 @@ def fmt_dur(s):
     s = int(max(0, s))
     return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}"
 
+
+DESCRIPTION = ("measure and compare local LLMs in LM Studio: speed sweeps over load settings, an agent harness "
+               "and the model registry")
+EPILOG = ("Every command that gives a result accepts --json and then prints one JSON document. Exit codes of run and "
+          "resume: 0 done or stopped by the user, 3 aborted, 2 unusable arguments. Help of a command: "
+          "bench <command> --help.")
 
 WHERE_HELP = ("capability filter on the model registry, comma separated terms that all must hold: name (true), !name "
               "(false), name=value; e.g. tool_use,!vision or architecture=qwen3. Selects from --models if given, "
@@ -255,54 +263,202 @@ def cmd_close(a):
     return 0
 
 
-def sweep_parser():
-    ap = argparse.ArgumentParser(prog="bench")
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("run")
-    r.add_argument("--grid", default=sweep.default_grid(),
-                   help="grid file (default: configs/quick.local.json if present, else configs/quick.json)")
-    r.add_argument("--models", help="comma separated model keys (default: the grid's list)")
+def add_sweep_commands(sub):
+    """The sweep and run commands of `bench`."""
+    r = command(sub, "run", "start a sweep: measure every model of the grid with every load configuration")
+    option(r, "--grid", default=sweep.default_grid(), help="grid file with the models and load configurations",
+           rule="configs/quick.local.json if it exists, else configs/quick.json")
+    option(r, "--models", help="comma separated model keys", rule="the models of the grid")
     r.add_argument("--where", help=WHERE_HELP)
-    r.add_argument("--dry-run", action="store_true")
-    r.add_argument("--repeats", type=int, default=2)
-    r.add_argument("--gen-tokens", type=int, default=200)
-    r.add_argument("--prompt-lines", type=int, default=60)
-    r.add_argument("--load-timeout", type=int, default=240)
-    r.add_argument("--gen-timeout", type=int, default=180)
-    r.add_argument("--min-free-mib", type=int, default=3500)
-    r.add_argument("--max-util", type=int, default=30)
+    r.add_argument("--dry-run", action="store_true", help="list the jobs of the run without starting anything")
+    r.add_argument("--repeats", type=int, default=2, help="measurements per job")
+    r.add_argument("--gen-tokens", type=int, default=200, help="tokens generated per measurement")
+    r.add_argument("--prompt-lines", type=int, default=60, help="lines of the generated test prompt")
+    r.add_argument("--load-timeout", type=int, default=240, help="seconds allowed for loading a model")
+    r.add_argument("--gen-timeout", type=int, default=180,
+                   help="seconds allowed for one generation, in total and between two chunks")
+    add_check_options(r)
     r.add_argument("--busy-retry", dest="busy_retry_s", type=int, default=sweep.BUSY_RETRY_S,
                    help="seconds between automatic re-checks while paused for a busy GPU (0: wait for resume)")
-    s = sub.add_parser("status")
-    s.add_argument("--watch", action="store_true")
-    s.add_argument("--jobs", action="store_true")
-    for name in ("pause", "stop"):
-        p = sub.add_parser(name)
-        p.add_argument("--now", action="store_true")
-    m = sub.add_parser("resume")
-    m.add_argument("--run")
-    m.add_argument("--from", dest="from_job", type=int)
-    m.add_argument("--redo-failed", action="store_true")
-    m.add_argument("--allow-env-change", action="store_true")
-    e = sub.add_parser("evaluate", help="rank configurations of a finished sweep (offline)")
-    e.add_argument("--run")
-    e.add_argument("--in-tokens", type=int, default=2000)
-    e.add_argument("--out-tokens", type=int, default=500)
-    c = sub.add_parser("check", help="the machine check of a run, without measuring (IF-20)")
-    c.add_argument("--min-free-mib", type=int, default=3500)
-    c.add_argument("--max-util", type=int, default=30)
-    sub.add_parser("runs", help="every sweep and agent run with its state (IF-21)")
-    x = sub.add_parser("close", help="mark an unfinished run as closed (IF-22)")
+    s = command(sub, "status", "the state of the active run (sweep or agent), otherwise of the latest sweep")
+    s.add_argument("--watch", action="store_true", help="refresh every 3 s until no runner is alive")
+    s.add_argument("--jobs", action="store_true", help="list every job of the sweep with its status")
+    for name, text in (("pause", "ask the running sweep to pause; the GPU is freed (model unloaded, a server "
+                                 "started by the run stopped)"),
+                       ("stop", "ask the active run to stop; a sweep can be resumed later, also after a reboot")):
+        p = command(sub, name, text)
+        p.add_argument("--now", action="store_true", help=f"{name} at once instead of after the current job")
+    m = command(sub, "resume", "continue a sweep: the same process if it is paused, otherwise restart it from disk")
+    option(m, "--run", help="run id (see `bench runs`)", rule="the latest sweep")
+    m.add_argument("--from", dest="from_job", type=int, metavar="N", help="redo job N and every job after it")
+    m.add_argument("--redo-failed", action="store_true", help="measure the failed jobs again")
+    m.add_argument("--allow-env-change", action="store_true",
+                   help="continue even if the runtime or driver differs from the one the run started with")
+    e = command(sub, "evaluate", "rank configurations of a finished sweep (offline)")
+    option(e, "--run", help="run id (see `bench runs`)", rule="the latest sweep")
+    e.add_argument("--in-tokens", type=int, default=2000,
+                   help="prompt tokens of the request the ranking estimates the time of")
+    e.add_argument("--out-tokens", type=int, default=500,
+                   help="generated tokens of the request the ranking estimates the time of")
+    c = command(sub, "check", "the machine check of a run, without measuring (IF-20)")
+    add_check_options(c)
+    command(sub, "runs", "every sweep and agent run with its state (IF-21)")
+    x = command(sub, "close", "mark an unfinished run as closed (IF-22)")
     x.add_argument("run", help="run id (see `bench runs`)")
     x.add_argument("--reason", help="why the run is closed (kept in its status)")
+
+
+def add_check_options(p):
+    p.add_argument("--min-free-mib", type=int, default=3500, help="free VRAM in MiB the machine check requires")
+    p.add_argument("--max-util", type=int, default=30, help="GPU load in percent above which the machine check fails")
+
+
+def bench_parser():
+    """The whole command line (CL-04): the sweep commands, `commands`, and `agent` and `models` with their
+    subcommands. `bench agent ...` and `bench models ...` are parsed by agent_parser() and models_parser(), built
+    from the same definitions; this parser gives the top-level help and the command tree (CL-09)."""
+    ap = argparse.ArgumentParser(prog="bench", description=DESCRIPTION, epilog=EPILOG, formatter_class=HelpFormatter)
+    ap.add_argument("--version", action=VersionAction)
+    sub = ap.add_subparsers(dest="cmd", required=True, title="commands", metavar="<command>")
+    add_sweep_commands(sub)
+    add_agent_commands(command(sub, "agent", AGENT_HELP).add_subparsers(
+        dest="cmd", required=True, title="commands", metavar="<command>"))
+    add_models_commands(command(sub, "models", MODELS_HELP).add_subparsers(
+        dest="cmd", required=True, title="commands", metavar="<command>"))
+    command(sub, "commands", "the whole command tree: every command with its options and defaults (CL-08)")
     add_json(sub)
     return ap
 
 
 def add_json(sub):
-    """IF-01: every subcommand gives a result, so every one accepts --json."""
+    """IF-01: every subcommand gives a result, so every one accepts --json (a group such as `agent` has none)."""
     for parser in sub.choices.values():
-        parser.add_argument("--json", action="store_true", help="print the result as one JSON document (IF-01)")
+        if not subcommands(parser):
+            parser.add_argument("--json", action="store_true", help="print the result as one JSON document (IF-01)")
+
+
+# ---------------------------------------------------------------- self-description (task 30)
+def version_text():
+    return f"bench {__version__}\nharness {machine.harness_version() or 'unknown'}"
+
+
+class VersionAction(argparse.Action):
+    """CL-01, CL-02: `bench --version` prints the program and the harness version and exits with code 0."""
+    def __init__(self, option_strings, dest=argparse.SUPPRESS, default=argparse.SUPPRESS, help=None):
+        super().__init__(option_strings, dest, nargs=0, default=default,
+                         help=help or "print the program and harness versions and exit")
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        print(version_text(), flush=True)
+        parser.exit(0)
+
+
+def option(parser, *flags, rule=None, **kwargs):
+    """add_argument with `rule`: the default of an option that is computed at run time, as text (CL-07)."""
+    action = parser.add_argument(*flags, **kwargs)
+    action.default_rule = rule
+    return action
+
+
+def default_text(action):
+    """The default an option shows in its help: its rule, or its value; None for options without a default."""
+    rule = getattr(action, "default_rule", None)
+    if rule:
+        return rule
+    if not action.option_strings or action.default in (None, False, argparse.SUPPRESS):
+        return None
+    return str(action.default)
+
+
+class HelpFormatter(argparse.HelpFormatter):
+    """CL-07: the help of every option with a default ends with it; a computed default shows its rule."""
+    def _get_help_string(self, action):
+        text = action.help or ""
+        default = default_text(action)
+        if default is not None and "default" not in text:
+            text += " (default: " + default.replace("%", "%%") + ")"
+        return text
+
+
+def command(sub, name, text):
+    """A subcommand with its one-line description (CL-05), shown in the list of its parent and in its own help."""
+    return sub.add_parser(name, help=text, description=text, formatter_class=HelpFormatter)
+
+
+def subcommands(parser):
+    """(name, parser, description) of the subcommands of a parser, in the order they were defined."""
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            texts = {a.dest: a.help for a in action._get_subactions()}
+            return [(name, p, texts.get(name)) for name, p in action.choices.items()]
+    return []
+
+
+def options(parser):
+    """The options and arguments of a parser, without -h and the subcommand choice."""
+    return [a for a in parser._actions
+            if not isinstance(a, (argparse._HelpAction, argparse._SubParsersAction))]
+
+
+def option_entry(a):
+    if a.nargs == 0:
+        kind = "flag"
+    else:
+        kind = getattr(a.type, "__name__", None) or "str"
+    entry = {"name": max(a.option_strings, key=len) if a.option_strings else a.dest,
+             "flags": list(a.option_strings), "positional": not a.option_strings,
+             "description": a.help, "type": kind,
+             "default": None if getattr(a, "default_rule", None) or a.default == argparse.SUPPRESS else a.default,
+             "default_rule": getattr(a, "default_rule", None), "required": bool(a.required),
+             "repeatable": isinstance(a, argparse._AppendAction)}
+    if kind != "flag":  # the name of the value, as the help shows it
+        entry["metavar"] = a.metavar or (a.dest.upper() if a.option_strings else a.dest)
+    if a.nargs == "?":
+        entry["value_optional"] = True
+        entry["const"] = a.const
+    return entry
+
+
+def command_entry(parser, path, description):
+    return {"name": path[-1] if path else "bench", "path": " ".join(["bench", *path]), "description": description,
+            "options": [option_entry(a) for a in options(parser)],
+            "commands": [command_entry(p, [*path, name], text) for name, p, text in subcommands(parser)]}
+
+
+def command_tree(parser=None):
+    """CL-08: the whole command tree as data, read from the parser itself (CL-09)."""
+    parser = parser or bench_parser()
+    return {"program": "bench", "version": __version__, "harness_version": machine.harness_version(),
+            **command_entry(parser, [], parser.description)}
+
+
+def tree_text(tree):
+    """The readable form of command_tree()."""
+    out = [f"bench {tree['version']} (harness {tree['harness_version'] or 'unknown'})"]
+
+    def walk(node):
+        out.append("")
+        out.append(f"{node['path']}  -  {node['description']}")
+        for o in node["options"]:
+            label = o["metavar"] if o["positional"] else " ".join([o["name"]] + (
+                [f"[{o['metavar']}]" if o.get("value_optional") else o["metavar"]] if "metavar" in o else []))
+            default = o["default_rule"] or (None if o["default"] in (None, False) else o["default"])
+            text = (o["description"] or "") + (f" (default: {default})" if default is not None
+                                               and "default" not in (o["description"] or "") else "")
+            out.append(f"    {label:<30} {text}")
+        for child in node["commands"]:
+            walk(child)
+
+    walk(tree)
+    return "\n".join(out)
+
+
+def cmd_commands(a):
+    tree = command_tree()
+    if a.json:
+        return out_json(tree)
+    print(tree_text(tree))
+    return 0
 
 
 # ---------------------------------------------------------------- agent commands
@@ -390,34 +546,44 @@ def agent_show(a):
     return 0
 
 
+AGENT_HELP = "the agent harness: run task sets on models, report and show the results"
+
+
 def agent_parser():
-    ap = argparse.ArgumentParser(prog="bench agent")
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("run", help="run a task set on one or more models through the harness")
+    """Parses `bench agent ...`; the same definitions as `agent` in bench_parser()."""
+    ap = argparse.ArgumentParser(prog="bench agent", description=AGENT_HELP, formatter_class=HelpFormatter)
+    add_agent_commands(ap.add_subparsers(dest="cmd", required=True, title="commands", metavar="<command>"))
+    return ap
+
+
+def add_agent_commands(sub):
+    r = command(sub, "run", "run a task set on one or more models through the harness")
     r.add_argument("--model", help="model key from `lms ls`")
     r.add_argument("--models", help="comma separated model keys, run one after another (FA-40)")
     r.add_argument("--where", help=WHERE_HELP)
-    r.add_argument("--tasks", default=str(agent.ROOT / "tasks" / "examples.json"))
-    r.add_argument("--only", help="comma separated task ids")
-    r.add_argument("--repeats", type=int, default=5)
-    r.add_argument("--context", type=int, default=8192)
-    r.add_argument("--temperature", type=float, help="overrides the temperature of the model's sampling profile")
-    r.add_argument("--load-timeout", type=int, default=240)
-    r.add_argument("--run-timeout", type=int, help="seconds per model for the whole task set (default: computed)")
-    r.add_argument("--min-free-mib", type=int, default=3500)
-    r.add_argument("--max-util", type=int, default=30)
+    option(r, "--tasks", default=str(agent.ROOT / "tasks" / "examples.json"), help="task set file",
+           rule="tasks/examples.json in the program folder")
+    option(r, "--only", help="comma separated task ids", rule="every task of the set")
+    r.add_argument("--repeats", type=int, default=5, help="attempts per task")
+    r.add_argument("--context", type=int, default=8192, help="context length the model is loaded with")
+    option(r, "--temperature", type=float, help="overrides the temperature of the model's sampling profile",
+           rule="the temperature of the sampling profile")
+    r.add_argument("--load-timeout", type=int, default=240, help="seconds allowed for loading a model")
+    option(r, "--run-timeout", type=int, help="seconds per model for the whole task set",
+           rule="computed: per attempt the wall time limit of its task + 5 s, times --repeats, plus 120 s")
+    add_check_options(r)
     r.add_argument("--scripted", help="JSON file with scripted replies per task id (offline, no model)")
-    p = sub.add_parser("report", help="aggregate one or more runs: pass rates, categories, chains (offline)")
-    p.add_argument("--run", action="append", help="run id (repeatable; default: the latest run)")
-    p.add_argument("--tasks", help="judge with this task file instead of the copy in the run folder")
+    p = command(sub, "report", "aggregate one or more runs: pass rates, categories, chains (offline)")
+    option(p, "--run", action="append", help="run id (repeatable)", rule="the latest agent run")
+    option(p, "--tasks", help="judge with this task file instead of the copy in the run folder",
+           rule="the copy in the run folder")
     p.add_argument("--k", type=int, default=5, help="k of pass^k")
     p.add_argument("--reliable", type=float, default=0.8, help="pass rate a chain length needs to count as reliable")
-    s = sub.add_parser("show", help="the steps of one attempt with the evidence of its category (offline)")
+    s = command(sub, "show", "the steps of one attempt with the evidence of its category (offline)")
     s.add_argument("run", help="run id")
     s.add_argument("attempt", help="<task>-<number>, e.g. chain-3a-2")
     s.add_argument("--model", help="model key, when the run has several models")
     add_json(sub)
-    return ap
 
 
 def agent_main(argv):
@@ -452,17 +618,24 @@ def print_refresh(r):
         print(f"  gone: {key}")
 
 
+MODELS_HELP = "the model registry: installed models with their capability fields and own tags"
+
+
 def models_parser():
-    ap = argparse.ArgumentParser(prog="bench models")
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("refresh", help="update the registry from the installed models (`lms ls`)")
-    lst = sub.add_parser("list", help="every installed model with its capability fields, own tags and the new flag")
+    """Parses `bench models ...`; the same definitions as `models` in bench_parser()."""
+    ap = argparse.ArgumentParser(prog="bench models", description=MODELS_HELP, formatter_class=HelpFormatter)
+    add_models_commands(ap.add_subparsers(dest="cmd", required=True, title="commands", metavar="<command>"))
+    return ap
+
+
+def add_models_commands(sub):
+    command(sub, "refresh", "update the registry from the installed models (`lms ls`)")
+    lst = command(sub, "list", "every installed model with its capability fields, own tags and the new flag")
     lst.add_argument("--where", help=WHERE_HELP)
     lst.add_argument("--new", nargs="?", type=int, const=registry.NEW_DAYS, metavar="DAYS",
-                     help=f"only models first seen within DAYS days (default {registry.NEW_DAYS})")
+                     help=f"only models first seen within DAYS days (DAYS without a value: {registry.NEW_DAYS})")
     lst.add_argument("--refresh", action="store_true", help="update the registry first")
     add_json(sub)
-    return ap
 
 
 def models_main(argv):
@@ -512,10 +685,11 @@ def main(argv=None):
         return agent_main(argv[1:])
     if argv[:1] == ["models"]:
         return models_main(argv[1:])
-    a = sweep_parser().parse_args(argv)
+    a = bench_parser().parse_args(argv)
     json_mode(a)
     commands = {"run": cmd_run, "resume": cmd_resume, "status": cmd_status, "evaluate": cmd_evaluate,
-                "pause": cmd_control, "stop": cmd_control, "check": cmd_check, "runs": cmd_runs, "close": cmd_close}
+                "pause": cmd_control, "stop": cmd_control, "check": cmd_check, "runs": cmd_runs, "close": cmd_close,
+                "commands": cmd_commands}
     try:
         return commands[a.cmd](a)
     except CoreError as e:

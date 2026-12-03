@@ -277,7 +277,11 @@ The API routes are proposals and not implemented.
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
 
 Exit codes of `run` and `resume`: 0 when the run is done or was stopped by the user, 3 when it was aborted, 2 for
-unusable arguments. `bench <command> --help` lists the options; it does not show most default values yet (roadmap task 30).
+unusable arguments. `bench <command> --help` lists the subcommands and options, each with a one-line description and
+its default; a default computed at run time shows its rule (task 30). `bench commands` prints the whole command tree
+(with `--json` as one JSON document, built from the same parser definitions), `bench --version` the program version
+(the constant `__version__` of the `bench` package) and the harness version. The [command reference](cli.md) is
+generated from `bench commands --json` by `tools/make_cli_docs.py`.
 
 **`--json` (IF-01, step D2c).** Every command above accepts `--json` and then prints exactly one JSON document on
 standard output: the data of its core function with `schema_version` (now 1) at the top level, e.g.

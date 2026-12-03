@@ -25,14 +25,14 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PUBLIC_DOCS = ("roadmap", "requirements", "findings", "architecture", "failure_taxonomy")
+PUBLIC_DOCS = ("roadmap", "requirements", "findings", "architecture", "failure_taxonomy", "cli")
 LOCAL_SETTINGS = ROOT / "tools" / "export_docs.local.json"
 LANGS = {"": "en", ".hu": "hu"}  # file suffix -> language; English is primary
 STATES = {"done": "done", "partial": "partial", "in progress": "running", "open": "open",
           "kész": "done", "részben": "partial", "folyamatban": "running", "nyitott": "open"}
 STATUS_HEADERS = ("status", "állapot")
 STATUS_ICONS = "✅🟡🔵⚪ "  # done, partial, in progress, open
-NOWRAP_HEADERS = ("Source", "Forrás")
+NOWRAP_HEADERS = ("Source", "Forrás", "Option", "Opció")
 CONTENTS = {"en": "Contents", "hu": "Tartalom"}
 FOOTER = {"en": "Generated: {stamp} · source: {path}", "hu": "Generálva: {stamp} · forrás: {path}"}
 
