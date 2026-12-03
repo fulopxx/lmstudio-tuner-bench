@@ -615,8 +615,8 @@ az agent-futás ugyanazt a GPU-zárat foglalja (IF-13).
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| IF-32 | A `bench agent tasks` parancsnak fel kell sorolnia a `tasks/` mappa minden feladatfájlját a nevével, a feladatok számával, a `schema_version` értékkel, a leírással és a tartalom hash-ével | A Modellek és a Terv lépés (H2, H3) a feladatkészleteket kínálja fel; a nézőpont egy feladatkészlet (webes koncepció K15) | teszt | ⚪ |
-| IF-33 | A `bench agent tasks <név>` parancsnak fel kell sorolnia a készlet feladatait az azonosítóval, a lánchosszal és az eszközökkel | A H3 feladatszűrőjéhez kellenek a feladatazonosítók | teszt | ⚪ |
+| IF-32 | A `bench agent tasks` parancsnak fel kell sorolnia a `tasks/` mappa minden feladatfájlját a nevével, a feladatok számával, a feladatfájl verziójával (`tasks_schema_version`), a leírással és a tartalom hash-ével | A Modellek és a Terv lépés (H2, H3) a feladatkészleteket kínálja fel; a nézőpont egy feladatkészlet (webes koncepció K15) | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_tasks.py`) |
+| IF-33 | A `bench agent tasks <név>` parancsnak fel kell sorolnia a készlet feladatait az azonosítóval, a lánchosszal és az eszközökkel | A H3 feladatszűrőjéhez kellenek a feladatazonosítók | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_tasks.py`) |
 
 **Sweep és agent-futás egymás után (N9)**
 

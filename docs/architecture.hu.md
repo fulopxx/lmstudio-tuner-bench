@@ -300,6 +300,7 @@ Az API-útvonalak javaslatok, még nincsenek megvalósítva.
 | `bench stop [--now]` (sweep- és agent-futás) | `POST /runs/current/stop` |
 | `bench evaluate [--run] [--in-tokens] [--out-tokens]` | `GET /runs/{id}/evaluation` |
 | `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted] [--dry-run]` | `POST /agent-runs` |
+| `bench agent tasks [<name>]` | `GET /task-sets`, `GET /task-sets/{name}` |
 | `bench agent report [--run ...] [--k] [--reliable]` | `GET /agent-runs/{id}/report` |
 | `bench agent show <run> <task-attempt> [--model]` | `GET /agent-runs/{id}/attempts/{task-attempt}` |
 | `bench models refresh` / `list [--where] [--new] [--refresh]` | `POST /models/refresh`, `GET /models` |
@@ -312,6 +313,12 @@ a hash-ével, a feladatazonosítókat, az ismétléseket, a próbálkozások sz�
 kontextushosszt, valamint modellenként a mintavételi profilt és az időkorlátot. Az előnézet és a futás ugyanabban a
 core-függvényben (`agent.resolve`) oldja fel a kapcsolókat, ezért az előnézet ugyanazzal az üzenettel utasítja el,
 amit a futás elutasít; modellt nem tölt be, harnesst nem indít, zárat nem foglal, futást nem hoz létre.
+
+**Feladatkészletek (IF-32, IF-33).** A `bench agent tasks` listázza az összes `tasks/*.json` fájlt a nevével (a
+fájlnév `.json` nélkül), a feladatok számával, a formátumverzióval, a megjegyzéssel és azzal a hash-sel, amelyet egy
+agent-futás rögzít; a futás által elutasított fájl a hibájával szerepel. A `bench agent tasks <név>` egy készlet
+feladatait listázza azonosítóval, lánchosszal és toolokkal. A `--json` dokumentumban a feladatfájl formátumverziója
+`tasks_schema_version`, mint az eredménysorokban, mert a `schema_version` magának a dokumentumnak a verziója.
 
 A `run` és a `resume` kilépési kódja: 0, ha a futás lefutott vagy a felhasználó állította le, 3, ha megszakadt, 2
 használhatatlan argumentumoknál. A `bench <parancs> --help` listázza az alparancsokat és a kapcsolókat, mindegyiket

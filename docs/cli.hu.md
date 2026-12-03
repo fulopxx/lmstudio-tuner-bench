@@ -117,7 +117,7 @@ mark an unfinished run as closed (IF-22)
 
 the agent harness: run task sets on models, report and show the results
 
-Alparancsok: `bench agent run`, `bench agent report`, `bench agent show`
+Alparancsok: `bench agent run`, `bench agent tasks`, `bench agent report`, `bench agent show`
 
 ### bench agent run
 
@@ -139,6 +139,15 @@ run a task set on one or more models through the harness
 | `--max-util` | `MAX_UTIL` (int) | `30` | GPU load in percent above which the machine check fails |
 | `--scripted` | `SCRIPTED` (str) | — | JSON file with scripted replies per task id (offline, no model) |
 | `--dry-run` | — | — | print the plan of the run (models, tasks, attempts, sampling, time limit) without starting anything (IF-24) |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+### bench agent tasks
+
+the task sets of tasks/ with their number of tasks and hash, or the tasks of one set (IF-32, IF-33)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `name` | `[name]` (str, elhagyható: None) | — | name of a task set (file name without .json) or a task file path; without it every task set is listed |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ### bench agent report

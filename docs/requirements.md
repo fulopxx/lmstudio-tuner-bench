@@ -595,8 +595,8 @@ run`) and `tasks/m1.json`, without the descriptor of TS-01; a sweep and an agent
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-32 | `bench agent tasks` must list every task file of `tasks/` with its name, number of tasks, `schema_version`, comment and content hash | The Models and Plan steps (H2, H3) offer the task sets; a viewpoint is a task set (web concept K15) | test | ⚪ |
-| IF-33 | `bench agent tasks <name>` must list the tasks of that set with id, chain length and tools | The task filter of H3 needs the task ids | test | ⚪ |
+| IF-32 | `bench agent tasks` must list every task file of `tasks/` with its name, number of tasks, the task file version (`tasks_schema_version`), comment and content hash | The Models and Plan steps (H2, H3) offer the task sets; a viewpoint is a task set (web concept K15) | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_tasks.py`) |
+| IF-33 | `bench agent tasks <name>` must list the tasks of that set with id, chain length and tools | The task filter of H3 needs the task ids | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_tasks.py`) |
 
 **Sweep and agent run in sequence (N9)**
 

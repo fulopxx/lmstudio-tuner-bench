@@ -297,6 +297,7 @@ The API routes are proposals and not implemented.
 | `bench stop [--now]` (sweep and agent run) | `POST /runs/current/stop` |
 | `bench evaluate [--run] [--in-tokens] [--out-tokens]` | `GET /runs/{id}/evaluation` |
 | `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted] [--dry-run]` | `POST /agent-runs` |
+| `bench agent tasks [<name>]` | `GET /task-sets`, `GET /task-sets/{name}` |
 | `bench agent report [--run ...] [--k] [--reliable]` | `GET /agent-runs/{id}/report` |
 | `bench agent show <run> <task-attempt> [--model]` | `GET /agent-runs/{id}/attempts/{task-attempt}` |
 | `bench models refresh` / `list [--where] [--new] [--refresh]` | `POST /models/refresh`, `GET /models` |
@@ -309,6 +310,12 @@ its hash, task ids, repeats, attempts per model and in total, context length, an
 of each model. The preview and the run resolve their options in the same core function (`agent.resolve`), so the
 preview refuses what the run refuses, with the same message; it loads no model, starts no harness, takes no lock
 and creates no run.
+
+**Task sets (IF-32, IF-33).** `bench agent tasks` lists every `tasks/*.json` with its name (file name without
+`.json`), number of tasks, format version, comment and the hash an agent run records; a file the run would refuse is
+listed with its problem. `bench agent tasks <name>` lists the tasks of one set with id, chain length and tools. In
+the `--json` document the format version of a task file is `tasks_schema_version`, as in the result rows, because
+`schema_version` is the version of the document itself.
 
 Exit codes of `run` and `resume`: 0 when the run is done or was stopped by the user, 3 when it was aborted, 2 for
 unusable arguments. `bench <command> --help` lists the subcommands and options, each with a one-line description and

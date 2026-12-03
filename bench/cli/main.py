@@ -11,7 +11,7 @@
   bench check              the machine check of a run, without measuring (exit code 1 if a run could not start)
   bench runs               every sweep and agent run with its state
   bench close <run>        mark an unfinished run as closed; it stays readable, it is never resumed
-  bench agent run [--dry-run] | report | show
+  bench agent run [--dry-run] | tasks [<name>] | report | show
   bench models refresh | list [--new] [--refresh] [--where]   the model registry (installed models, capability tags)
   bench commands           the whole command tree (CL-08); bench --version prints the program and harness versions
 
@@ -534,6 +534,30 @@ def agent_run(a):
     return 0
 
 
+def agent_tasks(a):
+    if a.name:
+        result = agent.task_set(a.name)
+        if a.json:
+            return out_json(result)
+        print(f"{result['name']}: {result['file']} (hash {result['hash']}, schema_version {result['tasks_schema_version']})")
+        print(f"{'task':<24} {'chain':>5}  tools")
+        for t in result["tasks"]:
+            chain = "-" if t["chain_length"] is None else str(t["chain_length"])
+            print(f"{t['id']:<24} {chain:>5}  {', '.join(t['tools'])}")
+        print(f"{len(result['tasks'])} task(s)")
+        return 0
+    result = agent.list_task_sets()
+    if a.json:
+        return out_json(result)
+    print(f"{'name':<20} {'tasks':>5} {'schema':>6}  {'hash':<16}  comment")
+    for s in result["task_sets"]:
+        note = f"UNUSABLE: {s['problem']}" if s["problem"] else short(s["comment"] or "", 70)
+        print(f"{s['name']:<20} {s['tasks'] if s['tasks'] is not None else '-':>5} "
+              f"{s['tasks_schema_version'] if s['tasks_schema_version'] is not None else '-':>6}  {s['hash']:<16}  {note}")
+    print(f"{len(result['task_sets'])} task set(s) in {result['folder']}; tasks of one set: bench agent tasks <name>")
+    return 0
+
+
 def agent_report(a):
     result = agent.report(a.run, a.tasks, a.k, a.reliable)
     if a.json:
@@ -596,6 +620,10 @@ def add_agent_commands(sub):
     r.add_argument("--dry-run", action="store_true",
                    help="print the plan of the run (models, tasks, attempts, sampling, time limit) without starting "
                         "anything (IF-24)")
+    t = command(sub, "tasks", "the task sets of tasks/ with their number of tasks and hash, or the tasks of one set "
+                              "(IF-32, IF-33)")
+    t.add_argument("name", nargs="?", help="name of a task set (file name without .json) or a task file path; "
+                                           "without it every task set is listed")
     p = command(sub, "report", "aggregate one or more runs: pass rates, categories, chains (offline)")
     option(p, "--run", action="append", help="run id (repeatable)", rule="the latest agent run")
     option(p, "--tasks", help="judge with this task file instead of the copy in the run folder",
@@ -613,7 +641,7 @@ def agent_main(argv):
     a = agent_parser().parse_args(argv)
     json_mode(a)
     try:
-        return {"run": agent_run, "report": agent_report, "show": agent_show}[a.cmd](a)
+        return {"run": agent_run, "tasks": agent_tasks, "report": agent_report, "show": agent_show}[a.cmd](a)
     except StepError as e:
         if a.json:
             return error_json(e, 3)

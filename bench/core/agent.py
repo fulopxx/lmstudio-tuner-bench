@@ -4,7 +4,8 @@
   bench agent run --models a,b,c [--tasks tasks/m1.json] [--repeats 5]
   bench agent run --scripted replies.json      offline: scripted model replies, no GPU and no LM Studio
   bench agent run ... --dry-run                the plan of the run, nothing started (IF-24)
-  bench agent report [--run <id>]               pass rates, categories, chains (offline)
+  bench agent tasks [<name>]                    the task sets of tasks/, or the tasks of one set (IF-32, IF-33)
+  bench agent report [--run <id>]             pass rates, categories, chains (offline)
   bench agent show <run> <task>-<n>             the steps of one attempt with the evidence (offline)
 
 The harness (harness/run-tasks.ts) executes the tool loop and writes one JSONL trace per attempt; this module loads
@@ -490,6 +491,46 @@ def _run_models(a, data, task_hash, tasks, models, timeout_s, run_id, status, on
             on_model_done(model, rows, model_stopped)
         all_rows += rows
     return {"run": run_id, "results_file": results_file, "rows": all_rows, "stopped": USER_STOP.is_set()}
+
+
+# ---------------------------------------------------------------- task sets (IF-32, IF-33)
+
+TASKS_DIR = ROOT / "tasks"
+
+
+def list_task_sets(folder=None):
+    """IF-32: every task file of tasks/ with its name, number of tasks, schema_version (as tasks_schema_version,
+    so it does not clash with the version of the --json document), comment and content hash (the
+    hash of load_tasks). A file that cannot be read is listed with its problem instead of stopping the list."""
+    sets = []
+    for path in sorted(Path(folder or TASKS_DIR).glob("*.json")):
+        raw = path.read_bytes()
+        entry = {"name": path.stem, "file": path, "hash": hashlib.sha256(raw).hexdigest()[:16], "tasks": None,
+                 "tasks_schema_version": None, "comment": None, "problem": None}
+        try:
+            data = json.loads(raw.decode("utf-8"))
+            entry.update(tasks_schema_version=data.get("schema_version"), comment=data.get("comment"),
+                         tasks=len(data.get("tasks", [])))
+            load_tasks(path)
+        except (ValueError, StepError, AttributeError) as e:
+            entry["problem"] = str(e)
+        sets.append(entry)
+    return {"folder": Path(folder or TASKS_DIR), "task_sets": sets}
+
+
+def task_set(name, folder=None):
+    """IF-33: the tasks of one set (a name from list_task_sets, or a file path) with id, chain length and tools."""
+    path = Path(folder or TASKS_DIR) / f"{name}.json"
+    if not path.is_file():
+        path = Path(name)
+    if not path.is_file():
+        known = ", ".join(s["name"] for s in list_task_sets(folder)["task_sets"]) or "none"
+        raise StepError("fail", f"no task set '{name}' (known: {known})")
+    data, digest = load_tasks(path)
+    return {"name": path.stem, "file": path, "hash": digest, "tasks_schema_version": data["schema_version"],
+            "comment": data.get("comment"),
+            "tasks": [{"id": t["id"], "chain_length": t.get("chain_length"), "tools": t.get("tools", [])}
+                      for t in data["tasks"]]}
 
 
 # ---------------------------------------------------------------- report and show
