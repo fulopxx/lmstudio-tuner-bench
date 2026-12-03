@@ -551,10 +551,10 @@ command line; the interface sees the result at its next poll.
 | Outcome of the command | HTTP status | Body |
 |---|---|---|
 | Exit code 0 | 200 | The document of the command |
-| Exit code 1 of `bench check` (machine not ready) | 200 | The document; its `ready` field says it |
-| Exit code 2 with an error document | 409 | The error document |
-| Exit code 2 without a document (an argument error of the parser) | 500 | The text of standard error: an error in the route table of the server |
-| A started long run ended within the waiting time | 200 or 409 | Its document, as above (exit code 3, aborted, also gives 200) |
+| Another exit code with a result document, without the field `error` (`bench check` 1: machine not ready; a run that ended aborted: 3) | 200 | The document; its fields say the outcome |
+| Another exit code with an error document, a document with the field `error` (a refusal of the core: 2; a failed step of `bench agent run`, `tasks`, `report` or `show`: 3) | 409 | The error document |
+| Another exit code without a JSON document (an argument error of the parser, an unexpected failure) | 500 | The text of standard error: an error in the route table of the server or in the command |
+| A started long run ended within the waiting time | 200 or 409 | Its document, by the rows above |
 | No answer within the time limit of the route | 504 | An error document of the server |
 | Refused Host or Origin header | 403 | An error document of the server |
 
