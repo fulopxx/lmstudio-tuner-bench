@@ -562,8 +562,8 @@ parancssorból jövő kérést; a felület az eredményt a következő lekérdez
 | A parancs kimenete | HTTP-státusz | Tartalom |
 |---|---|---|
 | 0-s kilépési kód | 200 | A parancs dokumentuma |
-| Más kilépési kód eredménydokumentummal, `error` mező nélkül (`bench check` 1: a gép nem kész; megszakítva véget ért futás: 3) | 200 | A dokumentum; a mezői mutatják az eredményt |
-| Más kilépési kód hibadokumentummal, azaz `error` mezős dokumentummal (a core elutasítása: 2; a `bench agent run`, `tasks`, `report` vagy `show` sikertelen lépése: 3) | 409 | A hibadokumentum |
+| Más kilépési kód eredménydokumentummal, felső szintű `error` mező nélkül (`bench check` 1: a gép nem kész; megszakítva véget ért futás: 3) | 200 | A dokumentum; a mezői mutatják az eredményt |
+| Más kilépési kód hibadokumentummal, azaz felső szintű `error` mezős dokumentummal; a beágyazott `error` mező, mint az eredménysorokban, nem számít (a core elutasítása: 2; a `bench agent run`, `tasks`, `report` vagy `show` sikertelen lépése: 3) | 409 | A hibadokumentum |
 | Más kilépési kód JSON-dokumentum nélkül (a parser argumentumhibája, váratlan hiba) | 500 | A standard error szövege: hiba a szerver útvonaltáblájában vagy a parancsban |
 | Egy elindított hosszú futás a várakozási időn belül véget ért | 200 vagy 409 | A dokumentuma, a fenti sorok szerint |
 | Nincs válasz az útvonal időkorlátján belül | 504 | A szerver hibadokumentuma |
