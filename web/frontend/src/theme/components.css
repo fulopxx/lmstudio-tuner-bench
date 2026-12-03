@@ -112,6 +112,13 @@ a { color: var(--accent-text); }
 /* Openable ids (comparison, section 7) */
 a.open { display: inline-flex; align-items: center; gap: 2px; }
 
+/* Machine in short: the failed and warning checks with the core's text, a coloured edge per level */
+.findings { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); font-size: var(--font-size-sm); }
+.findings li { padding: var(--space-1) var(--space-2); border-left: 3px solid; border-radius: var(--radius-sm); }
+.findings li.fail { border-color: var(--fail); background: var(--fail-bg); }
+.findings li.warn { border-color: var(--pause); background: var(--pause-bg); }
+.findings .mono { color: var(--text-muted); margin-right: var(--space-1); }
+
 /* An answer a view cannot use */
 .error-note { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--fail-border); border-left-width: 4px; border-radius: var(--radius-md);

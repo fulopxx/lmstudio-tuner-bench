@@ -121,5 +121,6 @@
   "measure.noJobList": "No job list recorded for this run.",
   "overview.runsScroll": "Runs, {n} rows; the list scrolls",
   "measure.toEnd": "To the last line",
-  "measure.toEndNew": "{n} new lines: to the last line"
+  "measure.toEndNew": "{n} new lines: to the last line",
+  "overview.problems": "Failed and warning checks"
 }

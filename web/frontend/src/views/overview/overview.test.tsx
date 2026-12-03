@@ -109,6 +109,45 @@ describe("Overview", () => {
   });
 });
 
+describe("machine in short", () => {
+  it("names the failed checks first, then the warnings, with the core's text; ok checks only as a count", async () => {
+    mockServer({
+      "/runs/current": { body: IDLE },
+      "/runs": { body: { ...SV, runs: RUNS } },
+      "/machine/check": { body: { ...SV, ready: false, findings: [
+        { check: "loaded_models", level: "warn", detail: "'bench-sweep' left over from an earlier run; the next run unloads it" },
+        { check: "lms", level: "ok", detail: "lms found" },
+        { check: "gpu_util_pct", level: "fail", detail: "GPU 80% busy (> 30%): close GPU-heavy apps" },
+        { check: "free_vram_mib", level: "fail", detail: "only 1200 MiB VRAM free (< 3500): game or GPU app running?" },
+      ] } },
+    });
+    show(100000);
+    await screen.findByText("No active run.");
+    fireEvent.click(screen.getByRole("button", { name: /Check the machine/ }));
+    const list = await screen.findByRole("list", { name: "Failed and warning checks" });
+    const items = within(list).getAllByRole("listitem").map((li) => li.textContent ?? "");
+    expect(items).toHaveLength(3);
+    expect(items[0]).toContain("GPU 80% busy");
+    expect(items[1]).toContain("only 1200 MiB VRAM free");
+    expect(items[2]).toContain("left over from an earlier run");
+    expect(screen.queryByText(/lms found/)).toBeNull();
+    expect(screen.getByText("Not ready for a run.")).toBeTruthy();
+  });
+
+  it("lists nothing when every check is ok", async () => {
+    mockServer({
+      "/runs/current": { body: IDLE },
+      "/runs": { body: { ...SV, runs: RUNS } },
+      "/machine/check": { body: { ...SV, ready: true, findings: [{ check: "lms", level: "ok", detail: "" }] } },
+    });
+    show(100000);
+    await screen.findByText("No active run.");
+    fireEvent.click(screen.getByRole("button", { name: /Check the machine/ }));
+    await screen.findByText("Ready for a run.");
+    expect(screen.queryByRole("list", { name: "Failed and warning checks" })).toBeNull();
+  });
+});
+
 describe("run list length (WEB-58)", () => {
   const many = (count: number): RunRow[] => Array.from({ length: count }, (_, i) => ({
     ...RUNS[1], run: `20261201_${String(100000 + i)}`, started: "2026-12-01T10:00:00",

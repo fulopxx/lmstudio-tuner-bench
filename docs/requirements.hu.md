@@ -802,3 +802,6 @@ terhelése (1. pont, roadmap 12. feladat); a webes tesztek futtatása a CI workf
 - Az aktuális job fázisai a core fázisszövegeként jelennek meg az eltelt idővel, nem a látványterv lépésláncaként; a
   lánchoz fáziskódok kellenek a core-tól.
 - A naplópanel az utolsó 200 sort tartja meg egy görgethető dobozban; a számot és a dobozt élőben ellenőrizzük, változhat.
+- Az Áttekintés „Gép röviden” panelje a darabszámok alatt felsorolja a hibás és a figyelmeztető ellenőrzéseket a core
+  saját szövegével; a látványterv csak a darabszámokat mutatja. A tulajdonos döntése 2026-12-04-én, miután egy futó
+  játék melletti ellenőrzés „2 hibás” eredményt adott, megnevezés nélkül; a teljes lista a Gép nézetben marad (E7 lépés).

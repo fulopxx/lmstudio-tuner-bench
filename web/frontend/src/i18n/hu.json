@@ -121,5 +121,6 @@
   "measure.noJobList": "Ehhez a futáshoz nincs rögzített joblista.",
   "overview.runsScroll": "Futások, {n} sor; a lista görgethető",
   "measure.toEnd": "Az utolsó sorhoz",
-  "measure.toEndNew": "{n} új sor: az utolsó sorhoz"
+  "measure.toEndNew": "{n} új sor: az utolsó sorhoz",
+  "overview.problems": "Hibás és figyelmeztető ellenőrzések"
 }

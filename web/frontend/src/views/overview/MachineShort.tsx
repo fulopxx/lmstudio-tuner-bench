@@ -3,9 +3,15 @@
 import { RefreshCw, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { ApiError, getDoc } from "../../api/client";
-import type { CheckDoc } from "../../api/types";
+import type { CheckDoc, Finding } from "../../api/types";
 import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { useI18n } from "../../i18n/i18n";
+
+/** The failed checks, then the warnings, each with the core's own text; the full list is in the Machine view (E7).
+ *  A deviation from the visual reference, which shows the counts only (requirements section 12). */
+export function problems(check: CheckDoc): Finding[] {
+  return [...check.findings.filter((f) => f.level === "fail"), ...check.findings.filter((f) => f.level === "warn")];
+}
 
 export function MachineShort({ runActive }: { runActive: boolean }) {
   const { t } = useI18n();
@@ -47,6 +53,15 @@ export function MachineShort({ runActive }: { runActive: boolean }) {
             <span className="tag done">{t("overview.oks", { n: count("ok") })}</span>
           </p>
           <p>{t(check.ready ? "overview.ready" : "overview.notReady")}</p>
+          {problems(check).length > 0 && (
+            <ul className="findings" aria-label={t("overview.problems")}>
+              {problems(check).map((f) => (
+                <li key={f.check} className={f.level}>
+                  <span className="mono">{f.check}</span> {f.detail}
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
       <p className="note">

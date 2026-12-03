@@ -780,3 +780,6 @@ was open" and the browser load (section 1, roadmap task 12); running the web tes
 - The phases of the current job are shown as the core's phase text with the elapsed time, not as the reference's chain
   of steps; the chain needs phase codes from the core.
 - The log panel keeps the last 200 lines in a scrolling box; the number and the box are checked live and may change.
+- "Machine in short" on the Overview lists the failed and warning checks with the core's own text below the counts;
+  the reference shows the counts only. Decided by the owner on 2026-12-04, after a check next to a running game showed
+  "2 failed" without naming them; the full list stays in the Machine view (step E7).
