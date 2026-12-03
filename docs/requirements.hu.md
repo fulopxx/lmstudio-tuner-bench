@@ -647,6 +647,26 @@ folyamata szerint); az állapotok és átmenetek: [architektúra](architecture.h
 - **Most nem változik:** a `bench agent run` alapértelmezett feladatfájlja; hogy a Terv lépés mit választ elő, a webes
   munkában dől el.
 
+**Gépellenőrzés a GPU-munka előtt** (elfogadva 2026-12-04-én; a hiányt a webes session jelezte). Állapot 2026-12-04-én (tény): a sweep minden job előtt lefuttatja az IF-20 gépellenőrzését (`ensure_ready`);
+ha az hibát talál, a sweep a megállapítással mint okkal szünetel, és `--busy-retry` másodpercenként újra ellenőriz
+(alapérték 90; a 0 a `bench resume`-ra vár). Az agent-futás minden modell előtt ugyanezt az ellenőrzést futtatja
+(`machine_ready`); ha az hibát talál, a modell `infra_error/harness_error` sort kap, és a futás a következő modellel
+folytatódik (FA-40), így foglalt gépen egy felügyelet nélküli sorozat minden modellje percek alatt hibára futhat.
+Egyetlen követelmény sem nevezi meg az ellenőrzést; egyetlen teszt sem mutatja, hogy hibás ellenőrzésnél nincs
+betöltés. A tulajdonos döntése (2026-12-04): az agent-futás úgy vár, mint a sweep. A várakozás nem szünet: az
+agent-futás `running` marad, így az 5. pont és a WEB-47 állapotai és műveletei nem változnak.
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| IF-49 | Egy sweepnek minden job modelljének betöltése előtt le kell futtatnia az IF-20 gépellenőrzését, és nem töltheti be a modellt, amíg az ellenőrzés egy megállapítása hibás | Foglalt GPU-n vagy idegen modell mellett a mérés hibás; az ellenőrzés a kódban megvan, de követelmény nem nevezi meg | teszt | 🧪 (2026-12-04; offline teszt: `tests/test_machine_wait.py`: hibás ellenőrzésnél nincs betöltés; élőben nem próbált) |
+| IF-50 | Ha az IF-49 ellenőrzése hibás, a sweepnek a hibás megállapítással mint okkal szünetelnie kell, és `--busy-retry` másodpercenként meg kell ismételnie az ellenőrzést; ha az ellenőrzés átmegy, a sweepnek kérés nélkül ugyanazzal a jobbal kell folytatódnia | Egy felügyelet nélküli sweep magától folytatódik, ha a gép újra szabad | teszt | 🧪 (2026-12-04; offline teszt: `tests/test_sweep_logic.py`, test_busy_gpu_resumes_by_itself; élőben nem próbált) |
+| IF-51 | Ha a `--busy-retry` értéke 0, az IF-50 szerint szünetelő sweepnek a `bench resume`-ig szünetelnie kell | A tulajdonos kikapcsolhatja az automatikus ellenőrzést | teszt | 🧪 (2026-12-04; offline teszt: `tests/test_machine_wait.py`; élőben nem próbált) |
+| IF-52 | Egy agent-futásnak minden modell betöltése előtt le kell futtatnia az IF-20 gépellenőrzését, és nem töltheti be a modellt, amíg az ellenőrzés egy megállapítása hibás | Ugyanaz a szabály, mint a sweepnél: nincs betöltés foglalt GPU-n vagy idegen modell mellett | teszt | 🧪 (2026-12-04; offline teszt: `tests/test_machine_wait.py`: az ellenőrzés minden modell előtt lefut, hibás ellenőrzésnél nincs betöltés; élőben nem próbált) |
+| IF-53 | Ha az IF-52 ellenőrzése hibás, az agent-futásnak `running` állapotban kell maradnia, a futás állapotában `waiting for the machine` fázist kell mutatnia a hibás megállapítással mint okkal, és `--busy-retry` másodpercenként meg kell ismételnie az ellenőrzést; ha az ellenőrzés átmegy, be kell töltenie azt a modellt | Foglalt gép miatt egy felügyelet nélküli futás modelljei ne fussanak mind hibára (döntés 2026-12-04) | teszt | 🧪 (2026-12-04; `agent.wait_for_machine`; offline tesztek: `tests/test_machine_wait.py`: fázis, ok és állapot a várakozás alatt, a `bench status` szövege; élőben nem próbált) |
+| IF-54 | Amíg egy agent-futás az IF-53 szerint vár, nem írhat eredménysort arra a modellre, amelyre vár | A várakozás nem a modell hibája; a betöltés és a harness hibáira az FA-40 marad | teszt | 🧪 (2026-12-04; offline teszt: `tests/test_machine_wait.py`) |
+| IF-55 | A `bench agent run` parancsnak el kell fogadnia a `--busy-retry` kapcsolót másodpercben, 90 alapértékkel, és el kell utasítania az 1-nél kisebb értéket | Ugyanaz az időköz, mint a sweepnél; egy agent-futás nem folytatható, így újraellenőrzés nélkül a várakozás sosem érne véget; a sorozat `--agent-busy-retry` néven adja tovább (IF-38) | teszt | 🧪 (2026-12-04; offline tesztek: `tests/test_machine_wait.py`: alapérték, elutasított értékek, a `bench sequence` `--agent-busy-retry` kapcsolója) |
+| IF-56 | Ha leállítást kérnek, miközben egy agent-futás az IF-53 szerint vár, a futásnak 2 s-on belül `stopped` állapotban kell véget érnie modell betöltése nélkül, és további modell nem indulhat | A várakozás úgy állítható le, mint egy futó kísérlet (IF-15) | teszt | 🧪 (2026-12-04; offline teszt: `tests/test_machine_wait.py`: 2,5 s-on belül leáll, betöltés nélkül; a leállítást az ellenőrzések között 0,5 s-onként figyeli, egy éppen futó, néhány másodperces ellenőrzés előbb befejeződik; élőben nem próbált) |
+
 ## 11. Folyamatos integráció (31. feladat)
 
 Elfogadva 2026-12-03-án. Az offline tesztek minden pushnál és pull requestnél lefutnak

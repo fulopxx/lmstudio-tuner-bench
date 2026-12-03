@@ -175,6 +175,7 @@ class RunsUseTheLockTest(StateDirTest):
 
         seen = {}
         with mock.patch.object(agent, "harness_problem", lambda: None), \
+                mock.patch.object(agent, "machine_ready", lambda *args: None), \
                 mock.patch.object(agent, "run_model", fake_run_model), \
                 mock.patch.object(agent, "ROOT", Path(self.dir.name)):
             with self.assertRaises(RuntimeError):

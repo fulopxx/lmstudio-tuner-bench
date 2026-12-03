@@ -254,6 +254,10 @@ before the loads varied by more than 500 MiB.
   it every 0.5 s and sends the harness its stop command, the same path as Ctrl+C (IF-15). The current attempt ends as
   stopped, no further model starts, and the run ends as `stopped`. A stop during a model load takes effect after the
   load: the harness is then not started. `bench pause` is refused for an agent run.
+- **Machine check (IF-49 to IF-56):** a sweep runs the machine check of `bench check` before every job and pauses while
+  it fails, re-checking every `--busy-retry` seconds. An agent run runs it before every model; while it fails, the
+  run stays `running` with the phase `waiting for the machine` and the failing finding as reason, re-checks every
+  `--busy-retry` seconds (at least 1) and writes no result row for the wait; `bench stop` ends the wait.
 - **Dead process:** if it ends without reaching an end state (killed, reboot), `status` shows it and `resume` starts a
   new process, which first unloads a model left over from the dead run.
 - `status --watch` ends after two readings in a row without an active run.

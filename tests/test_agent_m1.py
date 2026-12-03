@@ -175,6 +175,7 @@ class MultiModelTest(unittest.TestCase):
 
         out = io.StringIO()
         with mock.patch.object(agent, "run_model", fake_run_model), \
+                mock.patch.object(agent, "machine_ready", lambda *args: None), \
                 mock.patch.object(agent, "harness_problem", lambda: None), redirect_stdout(out):
             code = cli.main(["agent", "run", "--tasks", str(TASKS), "--models", "bad,good"])
         text = out.getvalue()
@@ -197,7 +198,9 @@ class MultiModelTest(unittest.TestCase):
             return [], {"attempts": [], "stopped": True}, {"model": model}
 
         out = io.StringIO()
-        with mock.patch.object(agent, "run_model", fake_run_model),                 mock.patch.object(agent, "harness_problem", lambda: None), redirect_stdout(out):
+        with mock.patch.object(agent, "run_model", fake_run_model), \
+                mock.patch.object(agent, "machine_ready", lambda *args: None), \
+                mock.patch.object(agent, "harness_problem", lambda: None), redirect_stdout(out):
             code = cli.main(["agent", "run", "--tasks", str(TASKS), "--models", "first,second"])
         run_id = next(ln for ln in out.getvalue().splitlines() if ln.startswith("results: ")).rsplit("agent_", 1)[1][:-6]
         try:

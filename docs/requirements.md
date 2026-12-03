@@ -627,6 +627,25 @@ sequence`; a plan with only one kind runs as today with `bench run` or `bench ag
 - **Not changed now:** the default task file of `bench agent run`; what the Plan step preselects is decided in the web
   work.
 
+**Machine check before GPU work** (agreed on 2026-12-04; gap reported by the web session). State on 2026-12-04 (fact): before each job a sweep runs the machine check of IF-20 (`ensure_ready`); when
+it fails, the sweep pauses with the finding as its reason and checks again every `--busy-retry` seconds (default 90;
+0 waits for `bench resume`). Before each model an agent run runs the same check (`machine_ready`); when it fails, the
+model gets an `infra_error/harness_error` row and the run goes on with the next model (FA-40), so on a busy machine
+every model of an unattended sequence can fail within minutes. No requirement names the check; no test shows that
+nothing is loaded when the check fails. Decision of the owner (2026-12-04): an agent run waits like a sweep. The wait
+is not a pause: the agent run stays `running`, so the states and the actions of section 5 and of WEB-47 do not change.
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| IF-49 | Before loading the model of each job, a sweep must run the machine check of IF-20 and must not load the model while a finding of the check fails | A measurement on a busy GPU or beside a foreign model is wrong; the check is in the code but no requirement names it | test | 🧪 (2026-12-04; offline test `tests/test_machine_wait.py`: no load while the check fails; not tried live) |
+| IF-50 | When the check of IF-49 fails, the sweep must pause with the failing finding as its reason and repeat the check every `--busy-retry` seconds; when the check passes, the sweep must continue with the same job without a request | An unattended sweep continues by itself when the machine is free again | test | 🧪 (2026-12-04; offline test `tests/test_sweep_logic.py`, test_busy_gpu_resumes_by_itself; not tried live) |
+| IF-51 | When `--busy-retry` is 0, a sweep paused by IF-50 must stay paused until `bench resume` | The owner can turn the automatic checks off | test | 🧪 (2026-12-04; offline test `tests/test_machine_wait.py`; not tried live) |
+| IF-52 | Before loading each model, an agent run must run the machine check of IF-20 and must not load the model while a finding of the check fails | The same rule as for a sweep: no load on a busy GPU or beside a foreign model | test | 🧪 (2026-12-04; offline test `tests/test_machine_wait.py`: the check runs before every model, no load while it fails; not tried live) |
+| IF-53 | When the check of IF-52 fails, the agent run must stay `running`, show the phase `waiting for the machine` with the failing finding as reason in its run state, and repeat the check every `--busy-retry` seconds; when the check passes, it must load that model | A busy machine must not fail every model of an unattended run (decision 2026-12-04) | test | 🧪 (2026-12-04; `agent.wait_for_machine`; offline tests `tests/test_machine_wait.py`: phase, reason and state during the wait, `bench status` text; not tried live) |
+| IF-54 | While an agent run waits by IF-53, it must not write a result row for the model it waits for | A wait is not a failure of the model; FA-40 stays for errors of the load and the harness | test | 🧪 (2026-12-04; offline test `tests/test_machine_wait.py`) |
+| IF-55 | `bench agent run` must accept `--busy-retry` in seconds with the default 90 and must refuse a value below 1 | The same interval as the sweep; an agent run cannot be resumed, so a wait without re-checks would never end; a sequence passes it as `--agent-busy-retry` (IF-38) | test | 🧪 (2026-12-04; offline tests `tests/test_machine_wait.py`: default, refused values, `--agent-busy-retry` of `bench sequence`) |
+| IF-56 | When stop is requested while an agent run waits by IF-53, the run must end `stopped` within 2 s without loading a model, and no further model may start | The wait can be ended like a running attempt (IF-15) | test | 🧪 (2026-12-04; offline test `tests/test_machine_wait.py`: stopped within 2.5 s, no load; a stop is seen every 0.5 s between the checks, a running check of a few seconds is finished first; not tried live) |
+
 ## 11. Continuous integration (task 31)
 
 Agreed on 2026-12-03. The offline tests run on GitHub Actions on every push and pull

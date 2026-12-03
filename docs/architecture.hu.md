@@ -257,6 +257,11 @@ figyelmeztet, ha a loadok előtti VRAM-foglalás 500 MiB-nál többet ingadozott
   aktuális próbálkozás leállítottként ér véget, további modell nem indul, és a futás `stopped` állapotban zárul. A
   modell betöltése alatt érkező leállítás a betöltés után hat: a harness ekkor nem indul el. Agent-futásnál a
   `bench pause` hibát ad.
+- **Gépellenőrzés (IF-49–IF-56):** a sweep minden job előtt lefuttatja a `bench check` gépellenőrzését, és amíg az
+  hibás, szünetel, `--busy-retry` másodpercenként újraellenőrizve. Az agent-futás minden modell előtt futtatja; amíg
+  hibás, a futás `running` marad `waiting for the machine` fázissal és a hibás megállapítással mint okkal,
+  `--busy-retry` másodpercenként (legalább 1) újraellenőriz, és a várakozásra nem ír eredménysort; a `bench stop`
+  véget vet a várakozásnak.
 - **Meghalt process:** ha végállapot nélkül ér véget (kill, újraindítás), ezt a `status` mutatja, és a `resume` új
   processt indít, amely először eltávolítja a megszakadt futás után bent maradt modellt.
 - A `status --watch` két egymást követő, aktív futás nélküli olvasás után lép ki.

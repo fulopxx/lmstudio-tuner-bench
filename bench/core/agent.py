@@ -46,6 +46,7 @@ TASK_KEYS = ("id", "comment", "chain_length", "prompt", "system", "fixtures", "t
 HARNESS_TASK_KEYS = ("id", "prompt", "system", "fixtures", "tools", "limits")
 ATTEMPT_PREFIX = "ATTEMPT:"  # the harness's line when an attempt starts or ends (harness/agent/progress.ts)
 LAST_ATTEMPTS = 5  # IF-30: finished attempts kept in the run state
+WAITING_PHASE = "waiting for the machine"  # IF-53: the phase of an agent run while the machine check fails
 
 
 def log(m):
@@ -319,6 +320,7 @@ def run_harness(spec, timeout_s, run_id=None, on_attempt=None):
 
 
 def machine_ready(min_free_mib, max_util):
+    """The machine check of IF-20 before a model is loaded (IF-52); raises StepError with the failing finding."""
     rc, ps = sh([LMS, "ps"], 30)
     if IDENTIFIER in ps:  # left over from a killed run: it is ours
         log(f"unloading '{IDENTIFIER}' left over from an earlier run")
@@ -330,6 +332,35 @@ def machine_ready(min_free_mib, max_util):
                                            max_util, leftover_ok=False))
     if bad:
         raise StepError("fail", bad["detail"])
+
+
+def wait_for_machine(a, run_id, status, model):
+    """IF-52, IF-53, IF-56: runs the machine check before a model is loaded. While it fails, the run stays `running`
+    with the phase WAITING_PHASE and the finding as reason, and checks again every --busy-retry seconds; a stop is
+    seen within 0.5 s between the checks. Returns True when the machine is ready, False when the run was stopped."""
+    retry = getattr(a, "busy_retry_s", sweep.BUSY_RETRY_S)
+    waiting = False
+    while True:
+        if stop_requested(run_id):
+            return False
+        try:
+            machine_ready(a.min_free_mib, a.max_util)
+        except StepError as e:
+            if not waiting:
+                log(f"{model}: machine not ready: {e}; waiting, checking again every {retry} s (`bench stop` ends "
+                    "the run)")
+            waiting = True
+            status.update(phase=WAITING_PHASE, reason=str(e))
+            next_check = time.time() + retry
+            while time.time() < next_check:
+                if stop_requested(run_id):
+                    return False
+                time.sleep(0.5)
+            continue
+        if waiting:
+            log(f"{model}: machine ready again")
+            status.update(phase="running", reason="")
+        return True
 
 
 # ---------------------------------------------------------------- the run command
@@ -368,8 +399,7 @@ def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s, on_a
             spec["backend"] = {"type": "scripted",
                                "replies": json.loads(Path(a.scripted).read_text(encoding="utf-8"))}
             meta["backend"] = "scripted"
-        else:
-            machine_ready(a.min_free_mib, a.max_util)
+        else:  # the machine check ran just before (wait_for_machine, IF-52)
             catalog = sweep.model_catalog()
             if model not in catalog:
                 raise StepError("fail", f"unknown model key '{model}' (see `lms ls`)")
@@ -520,6 +550,9 @@ def _run_models(a, data, task_hash, tasks, models, timeout_s, run_id, status, on
             log(f"stopped by the user: {len(models) - n + 1} model(s) not started")
             break
         live.model(n, model)
+        if not a.scripted and not wait_for_machine(a, run_id, status, model):  # IF-54: no row while waiting
+            log(f"stopped by the user while waiting for the machine: {len(models) - n + 1} model(s) not started")
+            break
         try:
             attempts, summary, meta = run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s,
                                                 live.attempt)

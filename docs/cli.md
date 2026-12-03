@@ -155,6 +155,7 @@ start a sweep and, when it is done, an agent run, with one start; one process ho
 | `--agent-run-timeout` | `RUN_TIMEOUT` (int) | computed: per attempt the wall time limit of its task + 5 s, times --agent-repeats, plus 120 s | agent part: seconds per model for the whole task set |
 | `--agent-min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | agent part: free VRAM in MiB the machine check requires |
 | `--agent-max-util` | `MAX_UTIL` (int) | `30` | agent part: GPU load in percent above which the machine check fails |
+| `--agent-busy-retry` | `BUSY_RETRY_S` (at_least_one) | `90` | agent part: seconds between the machine checks while the run waits for a busy machine (IF-53) |
 | `--agent-scripted` | `SCRIPTED` (str) | — | agent part: JSON file with scripted replies per task id (offline, no model) |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
@@ -182,6 +183,7 @@ run a task set on one or more models through the harness
 | `--run-timeout` | `RUN_TIMEOUT` (int) | computed: per attempt the wall time limit of its task + 5 s, times --repeats, plus 120 s | seconds per model for the whole task set |
 | `--min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | free VRAM in MiB the machine check requires |
 | `--max-util` | `MAX_UTIL` (int) | `30` | GPU load in percent above which the machine check fails |
+| `--busy-retry` | `BUSY_RETRY_S` (at_least_one) | `90` | seconds between the machine checks while the run waits for a busy machine (IF-53) |
 | `--scripted` | `SCRIPTED` (str) | — | JSON file with scripted replies per task id (offline, no model) |
 | `--dry-run` | — | — | print the plan of the run (models, tasks, attempts, sampling, time limit) without starting anything (IF-24) |
 | `--json` | — | — | print the result as one JSON document (IF-01) |

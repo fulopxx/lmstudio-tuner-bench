@@ -108,7 +108,8 @@ def status_text(st, show_jobs):
         out = [f"agent run {st['run']}   state: {state.upper() if st['alive'] else state}"]
         if st["current"]:
             c = st["current"]
-            out.append(f"now: model {c['n']}/{st['total']} {c['model']} ({fmt_dur(c['elapsed_s'])})")
+            out.append(f"now: model {c['n']}/{st['total']} {c['model']} ({fmt_dur(c['elapsed_s'])})"
+                       + (f", {c['phase']}" if c.get("phase") == agent.WAITING_PHASE else ""))
             if c.get("task"):
                 out.append(f"     task {c['task']}, repeat {c['repeat']}")
             if c.get("attempts_total") is not None:
@@ -729,6 +730,14 @@ def agent_show(a):
 AGENT_HELP = "the agent harness: run task sets on models, report and show the results"
 
 
+def at_least_one(text):
+    """IF-55: an agent run cannot be resumed, so it must check again by itself; 0 or less is refused."""
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
+
+
 def agent_parser():
     """Parses `bench agent ...`; the same definitions as `agent` in bench_parser()."""
     ap = argparse.ArgumentParser(prog="bench agent", description=AGENT_HELP, formatter_class=HelpFormatter)
@@ -752,6 +761,8 @@ def add_agent_commands(sub):
     option(r, "--run-timeout", type=int, help="seconds per model for the whole task set",
            rule="computed: per attempt the wall time limit of its task + 5 s, times --repeats, plus 120 s")
     add_check_options(r)
+    r.add_argument("--busy-retry", dest="busy_retry_s", type=at_least_one, default=sweep.BUSY_RETRY_S,
+                   help="seconds between the machine checks while the run waits for a busy machine (IF-53)")
     r.add_argument("--scripted", help="JSON file with scripted replies per task id (offline, no model)")
     r.add_argument("--dry-run", action="store_true",
                    help="print the plan of the run (models, tasks, attempts, sampling, time limit) without starting "
