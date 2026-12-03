@@ -258,6 +258,34 @@ figyelmeztet, ha a loadok előtti VRAM-foglalás 500 MiB-nál többet ingadozott
 
 A gráfot a `tools/make_diagrams.py` generálja.
 
+### Sorozat: sweep, majd agent-futás (tervezett)
+
+Elfogadva 2026-12-03-án (a webes koncepció N9 jelöltje, [követelmények](requirements.hu.md) IF-34–IF-48); még nincs
+megvalósítva. A `bench sequence` egy processben futtat egy sweepet, majd egy agent-futást; a process a GPU-zárat az
+egész sorozatra tartja, a két futás között is. A sorozat saját futás (`sequence` fajta); a két futása megtartja a saját
+állapotfájljait és állapotgépét (fenti táblázat), és hordozza a sorozat azonosítóját. Az egyfajtás terv nem sorozat: a
+`bench run` vagy a `bench agent run` paranccsal fut.
+
+![A sorozat állapotai](img/sequence_states.hu.svg)
+
+| # | Honnan → hová | Esemény |
+|---|---|---|
+| T1 | `starting` → fut, sweep fázis | indítás, a zár megszerzése |
+| T2 | fut, sweep fázis → fut, agent fázis | a sweep `done` állapotban ér véget; a zár marad |
+| T3 | fut, agent fázis → `done` | az agent-futás `done` állapotban ér véget; a zár felszabadul |
+| T4 | fut, sweep fázis → `paused` | szünet vagy foglalt gép |
+| T5 | `paused` → fut, sweep fázis | folytatás, vagy a gép újra szabad |
+| T6 | fut, sweep fázis → `stopped` | leállítás; az agent-futás nem jön létre |
+| T7 | fut, sweep fázis → `aborted` | a sweep `aborted` állapotban ér véget; az agent-futás nem jön létre |
+| T8 | fut, agent fázis → `stopped` | leállítás |
+| T9 | fut, agent fázis → `aborted` | az agent-futás `aborted` állapotban ér véget |
+| T10 | sweep fázisban `stopped` vagy `aborted` → fut, sweep fázis | `bench resume --run <sorozat>`: új process folytatja a sweepet a saját szabályai szerint, utána indítja az agent-futást |
+| T11 | bármely aktív állapot → process gone | levezetett, mint a futásoknál |
+| T12–T14 | `stopped`, `aborted`, process gone → `closed` | `bench close` |
+
+- Agent fázisban a szünetkérés elutasítást kap; az agent fázisban véget ért sorozat nem folytatható, csak lezárható.
+- A `stopped` és az `aborted` megőrzi a fázist (`sweep` vagy `agent`), amelyben a sorozat véget ért.
+
 ## 6. Parancsok és tervezett API
 
 Az API-útvonalak javaslatok, még nincsenek megvalósítva.

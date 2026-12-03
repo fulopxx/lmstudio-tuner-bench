@@ -260,10 +260,97 @@ def control(lang):
     return "\n".join(out) + "\n"
 
 
+# Sequence of a sweep and an agent run (web concept N9, requirements IF-34 to IF-48), agreed 2026-12-03; planned, not
+# implemented yet. Transition numbers T1 to T14 are listed in docs/architecture.md, section 5.
+SEQ_NODES = {  # key: (x, y, w, h, fill, stroke, dashed)
+    "starting": (60, 50, 190, 44, "#e7f5ff", "#4dabf7", False),
+    "sweep": (60, 140, 190, 56, "#d0ebff", "#1c7ed6", False),
+    "paused": (300, 50, 170, 56, "#fff3bf", "#f08c00", False),
+    "agent": (60, 280, 190, 56, "#d0ebff", "#1c7ed6", False),
+    "done": (60, 420, 190, 44, "#d3f9d8", "#2f9e44", False),
+    "stopped": (540, 205, 190, 56, "#e9ecef", "#868e96", False),
+    "aborted": (540, 340, 190, 56, "#ffe3e3", "#e03131", False),
+    "gone": (290, 420, 200, 56, "#fff9db", "#f08c00", True),
+    "closed": (540, 470, 190, 44, "#e5dbff", "#7048e8", False),
+}
+SEQ_EDGES = [  # (path, dashed, colour)
+    ("M155,94 V138", False, "#495057"),           # T1
+    ("M155,196 V278", False, "#495057"),          # T2
+    ("M155,336 V418", False, "#495057"),          # T3
+    ("M240,140 L318,108", False, "#495057"),      # T4
+    ("M336,106 L252,152", False, "#495057"),      # T5
+    ("M250,178 L537,225", False, "#495057"),      # T6
+    ("M250,188 L537,355", False, "#495057"),      # T7
+    ("M250,300 L537,248", False, "#495057"),      # T8
+    ("M250,320 L537,375", False, "#495057"),      # T9
+    ("M635,205 V170 H254", True, "#495057"),      # T10
+    ("M635,396 V468", False, "#7048e8"),          # close from aborted
+    ("M730,233 H760 V492 H733", False, "#7048e8"),  # close from stopped
+    ("M490,460 L537,482", False, "#7048e8"),      # close from gone
+]
+SEQ_TEXT = {
+    "en": {"title": "Sequence states (sweep, then agent run)", "starting": ("starting", None),
+           "sweep": ("running · sweep", "child: sweep run"), "paused": ("paused", "sweep phase only"),
+           "agent": ("running · agent", "child: agent run"), "done": ("done", None),
+           "stopped": ("stopped", "phase kept"), "aborted": ("aborted", "reason kept"),
+           "gone": ("process gone", "any phase, derived"), "closed": ("closed", None),
+           "lock": "sweep done, lock kept", "resume": "resume (sweep phase)",
+           "legend_solid": "same process", "legend_dashed": "resume starts a new process",
+           "legend_close": "bench close"},
+    "hu": {"title": "A sorozat állapotai (sweep, majd agent-futás)", "starting": ("starting", None),
+           "sweep": ("running · sweep", "gyerek: sweep-futás"), "paused": ("paused", "csak sweep fázisban"),
+           "agent": ("running · agent", "gyerek: agent-futás"), "done": ("done", None),
+           "stopped": ("stopped", "a fázis megmarad"), "aborted": ("aborted", "az ok megmarad"),
+           "gone": ("process gone", "bármely fázis, levezetett"), "closed": ("closed", None),
+           "lock": "sweep kész, a zár marad", "resume": "resume (sweep fázis)",
+           "legend_solid": "ugyanaz a process", "legend_dashed": "a resume új processt indít",
+           "legend_close": "bench close"},
+}
+
+
+def sequence_states(lang):
+    t = SEQ_TEXT[lang]
+    out = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" '
+        f'role="img" aria-label="{escape(t["title"])}" font-family="Segoe UI, Arial, sans-serif">',
+        '<rect width="800" height="560" fill="#ffffff"/>',
+        '<defs><marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" '
+        'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>',
+        f'<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">{escape(t["title"])}</text>',
+    ]
+    for path, dashed, colour in SEQ_EDGES:
+        dash = ' stroke-dasharray="5 4"' if dashed else ""
+        out.append(f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="1.5"{dash} marker-end="url(#s)"/>')
+    out.append(f'<text x="165" y="243" font-size="12" fill="#343a40">{escape(t["lock"])}</text>')
+    out.append(f'<text x="420" y="163" text-anchor="middle" font-size="12" fill="#343a40">{escape(t["resume"])}</text>')
+    for key, (x, y, w, h, fill, stroke, dashed) in SEQ_NODES.items():
+        dash = ' stroke-dasharray="5 4"' if dashed else ""
+        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}" '
+                   f'stroke-width="2"{dash}/>')
+        name, sub = t[key]
+        ty = y + h / 2 + 5 if sub is None else y + 22
+        out.append(f'<text x="{x + w / 2}" y="{ty}" text-anchor="middle" font-size="15" font-weight="600" '
+                   f'font-family="Consolas, monospace" fill="#212529">{escape(name)}</text>')
+        if sub:
+            out.append(f'<text x="{x + w / 2}" y="{y + 42}" text-anchor="middle" font-size="11.5" fill="#495057">'
+                       f'{escape(sub)}</text>')
+    out += [
+        '<path d="M20,540 H60" stroke="#495057" stroke-width="1.5"/>',
+        f'<text x="68" y="544" font-size="12" fill="#495057">{escape(t["legend_solid"])}</text>',
+        '<path d="M200,540 H240" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4"/>',
+        f'<text x="248" y="544" font-size="12" fill="#495057">{escape(t["legend_dashed"])}</text>',
+        '<path d="M470,540 H510" stroke="#7048e8" stroke-width="1.5"/>',
+        f'<text x="518" y="544" font-size="12" fill="#495057">{escape(t["legend_close"])}</text>',
+        "</svg>",
+    ]
+    return "\n".join(out) + "\n"
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for lang, suffix in (("en", ""), ("hu", ".hu")):
-        for name, build in (("run_states", run_states), ("structure", structure), ("control", control)):
+        for name, build in (("run_states", run_states), ("structure", structure), ("control", control),
+                            ("sequence_states", sequence_states)):
             p = OUT / f"{name}{suffix}.svg"
             p.write_text(build(lang), encoding="utf-8")
             print("written", p)
