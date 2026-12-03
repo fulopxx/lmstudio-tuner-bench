@@ -42,6 +42,10 @@ web\.venv\Scripts\python -m web.server --dev
 cd web\frontend; npm.cmd run dev
 ```
 
+Egy worktree szervere egy másik checkout futásait is mutathatja: a `BENCH_WEB_CLI` JSON-listaként adja meg annak
+parancssorát, a `BENCH_WEB_STATE` pedig a `state` mappáját, ahonnan a naplókat olvassa. A kettőnek ugyanahhoz a
+checkouthoz kell tartoznia.
+
 ## Tesztek
 
 ```powershell

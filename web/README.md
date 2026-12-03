@@ -42,6 +42,9 @@ web\.venv\Scripts\python -m web.server --dev
 cd web\frontend; npm.cmd run dev
 ```
 
+The server of a worktree can show the runs of another checkout: `BENCH_WEB_CLI` names its command line as a JSON
+list, and `BENCH_WEB_STATE` its `state` folder, from which the logs are read. Both must belong to the same checkout.
+
 ## Tests
 
 ```powershell

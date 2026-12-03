@@ -123,6 +123,16 @@ class ServerTest(unittest.TestCase):
         r = self.get("/runs", headers={"origin": "http://attacker.example"})
         self.assertFalse([h for h in r.headers if h.lower().startswith("access-control-")])
 
+    def test_state_folder_of_another_checkout(self):
+        from unittest import mock
+        from web.server.app import ENV_STATE, create_app
+        log = self.state / "runs" / "r1" / "progress.log"
+        log.parent.mkdir(parents=True)
+        log.write_text("from the other checkout\n", encoding="utf-8")
+        with mock.patch.dict("os.environ", {ENV_STATE: str(self.state)}), \
+                TestClient(create_app(cli=self.cli, dist=self.dist), base_url=BASE) as c:
+            self.assertEqual(c.get("/api/v1/runs/r1/log").json()["lines"], ["from the other checkout"])
+
     # ---- built interface (WEB-46)
     def test_web_46_serves_the_built_interface_with_fallback(self):
         from web.server.app import create_app

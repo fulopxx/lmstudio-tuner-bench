@@ -1,5 +1,6 @@
 """The FastAPI application (architecture section 11): routes built from the route table, the request checks of
 WEB-20 to WEB-22, the direct log read of WEB-08 and the built interface of WEB-46."""
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -13,12 +14,21 @@ PORT = 8770
 DEV_ORIGINS = ("http://127.0.0.1:5173", "http://localhost:5173")  # the Vite development server (--dev)
 LOG_CHUNK = 256 * 1024  # bytes per log answer at most
 UNSAFE = ("POST", "PUT", "PATCH", "DELETE")
+# The state folder whose logs are read, when the command line of BENCH_WEB_CLI belongs to another checkout (development
+# only: the server of a worktree showing the runs of the main checkout). It must name the state folder of that command
+# line, otherwise the log and the other documents come from different places.
+ENV_STATE = "BENCH_WEB_STATE"
+
+
+def default_state_dir() -> Path:
+    value = os.environ.get(ENV_STATE)
+    return Path(value) if value else REPO / "state"
 
 
 def create_app(cli: BenchCli | None = None, state_dir: Path | None = None, port: int = PORT, dev: bool = False,
                dist: Path | None = None) -> FastAPI:
     cli = cli or BenchCli()
-    state_dir = state_dir or REPO / "state"
+    state_dir = state_dir or default_state_dir()
     dist = dist if dist is not None else REPO / "web" / "frontend" / "dist"
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     origins = {f"http://{h}" for h in hosts} | (set(DEV_ORIGINS) if dev else set())
