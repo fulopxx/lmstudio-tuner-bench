@@ -577,10 +577,10 @@ run`) and `tasks/m1.json`, without the descriptor of TS-01; a sweep and an agent
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-24 | `bench agent run --dry-run` must resolve the models, the tasks and the repeats exactly as a real run with the same options and print the resulting plan | The Plan step (H3) shows what will run before the start, as for the sweep | test | ⚪ |
-| IF-25 | `bench agent run --dry-run` must not load a model, start the harness, take the GPU lock or create a run | A preview must not change the machine or the run list | test | ⚪ |
-| IF-26 | The plan of IF-24 must contain the models, the task file with its hash, the task ids, the repeats, the number of attempts per model and in total, the context length, the sampling profile per model and the time limit per model | These are the values the owner checks before a long run | test | ⚪ |
-| IF-27 | When the options are unusable (no model, a task id of `--only` not in the task file, a harness problem), `bench agent run --dry-run` must report the same error as a real run | The preview must not accept what the run refuses | test | ⚪ |
+| IF-24 | `bench agent run --dry-run` must resolve the models, the tasks and the repeats exactly as a real run with the same options and print the resulting plan | The Plan step (H3) shows what will run before the start, as for the sweep | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_plan.py`) |
+| IF-25 | `bench agent run --dry-run` must not load a model, start the harness, take the GPU lock or create a run | A preview must not change the machine or the run list | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_plan.py`) |
+| IF-26 | The plan of IF-24 must contain the models, the task file with its hash, the task ids, the repeats, the number of attempts per model and in total, the context length, the sampling profile per model and the time limit per model | These are the values the owner checks before a long run | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_plan.py`) |
+| IF-27 | When the options are unusable (no model, a task id of `--only` not in the task file, a harness problem), `bench agent run --dry-run` must report the same error as a real run | The preview must not accept what the run refuses | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_plan.py`) |
 
 **Agent details while running (N2)**
 

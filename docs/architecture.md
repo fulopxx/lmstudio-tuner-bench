@@ -296,13 +296,19 @@ The API routes are proposals and not implemented.
 | `bench resume [--run] [--from N] [--redo-failed] [--allow-env-change]` | `POST /runs/{id}/resume` |
 | `bench stop [--now]` (sweep and agent run) | `POST /runs/current/stop` |
 | `bench evaluate [--run] [--in-tokens] [--out-tokens]` | `GET /runs/{id}/evaluation` |
-| `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted]` | `POST /agent-runs` |
+| `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted] [--dry-run]` | `POST /agent-runs` |
 | `bench agent report [--run ...] [--k] [--reliable]` | `GET /agent-runs/{id}/report` |
 | `bench agent show <run> <task-attempt> [--model]` | `GET /agent-runs/{id}/attempts/{task-attempt}` |
 | `bench models refresh` / `list [--where] [--new] [--refresh]` | `POST /models/refresh`, `GET /models` |
 | `bench check [--min-free-mib] [--max-util]` (exit code 1 if a run could not start) | `GET /machine/check` |
 | `bench runs` | `GET /runs` |
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
+
+**Agent preview (IF-24 to IF-27).** `bench agent run --dry-run` prints the plan of the run: models, task file with
+its hash, task ids, repeats, attempts per model and in total, context length, and the sampling profile and time limit
+of each model. The preview and the run resolve their options in the same core function (`agent.resolve`), so the
+preview refuses what the run refuses, with the same message; it loads no model, starts no harness, takes no lock
+and creates no run.
 
 Exit codes of `run` and `resume`: 0 when the run is done or was stopped by the user, 3 when it was aborted, 2 for
 unusable arguments. `bench <command> --help` lists the subcommands and options, each with a one-line description and

@@ -597,10 +597,10 @@ az agent-futás ugyanazt a GPU-zárat foglalja (IF-13).
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| IF-24 | A `bench agent run --dry-run` parancsnak a modelleket, a feladatokat és az ismétléseket pontosan úgy kell feloldania, mint egy azonos kapcsolójú valódi futásnak, és ki kell írnia az így kapott tervet | A Terv lépés (H3) indítás előtt mutatja, mi fog futni, mint a sweepnél | teszt | ⚪ |
-| IF-25 | A `bench agent run --dry-run` parancs nem tölthet be modellt, nem indíthatja el a harnesst, nem foglalhatja a GPU-zárat, és nem hozhat létre futást | Az előnézet nem változtathat a gépen és a futáslistán | teszt | ⚪ |
-| IF-26 | Az IF-24 tervének tartalmaznia kell a modelleket, a feladatfájlt a hash-ével, a feladatazonosítókat, az ismétléseket, a próbálkozások számát modellenként és összesen, a kontextushosszt, a mintavételi profilt modellenként és az időkorlátot modellenként | Ezeket az értékeket nézi meg a tulajdonos egy hosszú futás előtt | teszt | ⚪ |
-| IF-27 | Használhatatlan kapcsolóknál (nincs modell, az `--only` egy feladatazonosítója nincs a feladatfájlban, harness-hiba) a `bench agent run --dry-run` parancsnak ugyanazt a hibát kell jeleznie, mint egy valódi futásnak | Az előnézet nem fogadhatja el, amit a futás elutasít | teszt | ⚪ |
+| IF-24 | A `bench agent run --dry-run` parancsnak a modelleket, a feladatokat és az ismétléseket pontosan úgy kell feloldania, mint egy azonos kapcsolójú valódi futásnak, és ki kell írnia az így kapott tervet | A Terv lépés (H3) indítás előtt mutatja, mi fog futni, mint a sweepnél | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_plan.py`) |
+| IF-25 | A `bench agent run --dry-run` parancs nem tölthet be modellt, nem indíthatja el a harnesst, nem foglalhatja a GPU-zárat, és nem hozhat létre futást | Az előnézet nem változtathat a gépen és a futáslistán | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_plan.py`) |
+| IF-26 | Az IF-24 tervének tartalmaznia kell a modelleket, a feladatfájlt a hash-ével, a feladatazonosítókat, az ismétléseket, a próbálkozások számát modellenként és összesen, a kontextushosszt, a mintavételi profilt modellenként és az időkorlátot modellenként | Ezeket az értékeket nézi meg a tulajdonos egy hosszú futás előtt | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_plan.py`) |
+| IF-27 | Használhatatlan kapcsolóknál (nincs modell, az `--only` egy feladatazonosítója nincs a feladatfájlban, harness-hiba) a `bench agent run --dry-run` parancsnak ugyanazt a hibát kell jeleznie, mint egy valódi futásnak | Az előnézet nem fogadhatja el, amit a futás elutasít | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_plan.py`) |
 
 **Agent-részletek futás közben (N2)**
 

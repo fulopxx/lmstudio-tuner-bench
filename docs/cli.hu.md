@@ -138,6 +138,7 @@ run a task set on one or more models through the harness
 | `--min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | free VRAM in MiB the machine check requires |
 | `--max-util` | `MAX_UTIL` (int) | `30` | GPU load in percent above which the machine check fails |
 | `--scripted` | `SCRIPTED` (str) | — | JSON file with scripted replies per task id (offline, no model) |
+| `--dry-run` | — | — | print the plan of the run (models, tasks, attempts, sampling, time limit) without starting anything (IF-24) |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ### bench agent report

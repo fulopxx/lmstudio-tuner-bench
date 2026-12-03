@@ -3,6 +3,7 @@
   bench agent run --model qwen3-8b [--tasks tasks/examples.json] [--repeats 1] [--context 8192]
   bench agent run --models a,b,c [--tasks tasks/m1.json] [--repeats 5]
   bench agent run --scripted replies.json      offline: scripted model replies, no GPU and no LM Studio
+  bench agent run ... --dry-run                the plan of the run, nothing started (IF-24)
   bench agent report [--run <id>]               pass rates, categories, chains (offline)
   bench agent show <run> <task>-<n>             the steps of one attempt with the evidence (offline)
 
@@ -368,10 +369,10 @@ def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s):
     return attempts, summary, meta
 
 
-def run_tasks(a, on_model_done=None):
-    """Runs a task set on the models of `a` (an options object with the fields of `bench agent run`). After the
-    attempts of a model are judged, on_model_done(model, rows, stopped) is called. Returns the run id, the results
-    file and the rows."""
+def resolve(a):
+    """What a run with the options `a` would run: the task file with its hash, the selected tasks, the models and the
+    time limit per model. A real run and its preview (IF-24, IF-27) both start here, so they accept and refuse the
+    same options with the same messages. Reads files and the model registry only: no model, harness, lock or run."""
     data, task_hash = load_tasks(a.tasks)
     problem = harness_problem()
     if problem:
@@ -393,6 +394,29 @@ def run_tasks(a, on_model_done=None):
                 raise StepError("fail", str(e))
         if not models:
             raise StepError("fail", "--model, --models or --where is required (or --scripted for an offline run)")
+    return {"data": data, "task_hash": task_hash, "tasks": tasks, "models": models,
+            "timeout_s": run_timeout(a, data, tasks)}
+
+
+def plan_tasks(a):
+    """IF-24 to IF-26: the plan of `bench agent run --dry-run`, resolved exactly as a real run with the same options
+    (resolve()); nothing is loaded, started, locked or created (IF-25)."""
+    r = resolve(a)
+    per_model = len(r["tasks"]) * a.repeats
+    return {"dry_run": True, "scripted": bool(a.scripted), "tasks_file": str(a.tasks), "tasks_hash": r["task_hash"],
+            "tasks": [t["id"] for t in r["tasks"]], "repeats": a.repeats,
+            "context": None if a.scripted else a.context,
+            "attempts_per_model": per_model, "attempts_total": per_model * len(r["models"]),
+            "models": [{"model": m, "sampling": sampling_for(m, a.temperature), "time_limit_s": r["timeout_s"]}
+                       for m in r["models"]]}
+
+
+def run_tasks(a, on_model_done=None):
+    """Runs a task set on the models of `a` (an options object with the fields of `bench agent run`). After the
+    attempts of a model are judged, on_model_done(model, rows, stopped) is called. Returns the run id, the results
+    file and the rows."""
+    r = resolve(a)
+    data, task_hash, tasks, models = r["data"], r["task_hash"], r["tasks"], r["models"]
     run_id = runstate.new_run_id()
     USER_STOP.clear()
     gpu = not a.scripted  # IF-13: a scripted run uses no GPU, so it does not take the lock
@@ -406,7 +430,7 @@ def run_tasks(a, on_model_done=None):
         final, reason = "aborted", ""
         try:
             with runstate.logging_to(run_id):
-                out = _run_models(a, data, task_hash, tasks, models, run_id, status, on_model_done)
+                out = _run_models(a, data, task_hash, tasks, models, r["timeout_s"], run_id, status, on_model_done)
             final = "stopped" if out.pop("stopped") else "done"
             return out
         except KeyboardInterrupt:
@@ -422,11 +446,10 @@ def run_tasks(a, on_model_done=None):
             runstate.release(run_id)
 
 
-def _run_models(a, data, task_hash, tasks, models, run_id, status, on_model_done):
+def _run_models(a, data, task_hash, tasks, models, timeout_s, run_id, status, on_model_done):
     run_dir = ROOT / "results" / "agent" / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(a.tasks, run_dir / "tasks.json")  # FA-42: the run can be re-evaluated later
-    timeout_s = run_timeout(a, data, tasks)
     by_id = {t["id"]: t for t in tasks}
     results_file = ROOT / "results" / f"agent_{run_id}.jsonl"
     fingerprint = machine.fingerprint()

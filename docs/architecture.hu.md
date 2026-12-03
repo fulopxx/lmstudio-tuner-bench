@@ -299,13 +299,19 @@ Az API-útvonalak javaslatok, még nincsenek megvalósítva.
 | `bench resume [--run] [--from N] [--redo-failed] [--allow-env-change]` | `POST /runs/{id}/resume` |
 | `bench stop [--now]` (sweep- és agent-futás) | `POST /runs/current/stop` |
 | `bench evaluate [--run] [--in-tokens] [--out-tokens]` | `GET /runs/{id}/evaluation` |
-| `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted]` | `POST /agent-runs` |
+| `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted] [--dry-run]` | `POST /agent-runs` |
 | `bench agent report [--run ...] [--k] [--reliable]` | `GET /agent-runs/{id}/report` |
 | `bench agent show <run> <task-attempt> [--model]` | `GET /agent-runs/{id}/attempts/{task-attempt}` |
 | `bench models refresh` / `list [--where] [--new] [--refresh]` | `POST /models/refresh`, `GET /models` |
 | `bench check [--min-free-mib] [--max-util]` (kilépési kód 1, ha egy futás nem indulhatna) | `GET /machine/check` |
 | `bench runs` | `GET /runs` |
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
+
+**Agent-előnézet (IF-24–IF-27).** A `bench agent run --dry-run` kiírja a futás tervét: a modelleket, a feladatfájlt
+a hash-ével, a feladatazonosítókat, az ismétléseket, a próbálkozások számát modellenként és összesen, a
+kontextushosszt, valamint modellenként a mintavételi profilt és az időkorlátot. Az előnézet és a futás ugyanabban a
+core-függvényben (`agent.resolve`) oldja fel a kapcsolókat, ezért az előnézet ugyanazzal az üzenettel utasítja el,
+amit a futás elutasít; modellt nem tölt be, harnesst nem indít, zárat nem foglal, futást nem hoz létre.
 
 A `run` és a `resume` kilépési kódja: 0, ha a futás lefutott vagy a felhasználó állította le, 3, ha megszakadt, 2
 használhatatlan argumentumoknál. A `bench <parancs> --help` listázza az alparancsokat és a kapcsolókat, mindegyiket

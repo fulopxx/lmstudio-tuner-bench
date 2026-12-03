@@ -123,6 +123,7 @@ Behaviour:
 | `.\bench agent run --model qwen3-8b --repeats 3 --only file-marker` | Selected tasks, several attempts each |
 | `.\bench agent run --model qwen3-8b --tasks <file> --context 16384` | Another task file, another context length |
 | `.\bench agent run --models qwen3-8b,qwen3.5-4b-mtp --tasks tasks\m1.json` | The M1 task set (20 tasks) on several models, one after another |
+| `.\bench agent run --models qwen3-8b,qwen3.5-4b-mtp --tasks tasks\m1.json --dry-run` | The plan of that run (models, tasks, attempts, sampling profile and time limit per model) without starting anything |
 | `.\bench agent report` | Report of the latest run: pass rates with intervals, failure categories, longest reliable chain (offline) |
 | `.\bench agent show <run> chain-3a-2` | The steps of one attempt, with the trace event that decided its category marked (offline) |
 

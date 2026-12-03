@@ -128,6 +128,7 @@ Viselkedés:
 | `.\bench agent run --model qwen3-8b --repeats 3 --only file-marker` | Kiválasztott feladatok, mindegyik többször |
 | `.\bench agent run --model qwen3-8b --tasks <fájl> --context 16384` | Másik feladatfájl, másik contexthossz |
 | `.\bench agent run --models qwen3-8b,qwen3.5-4b-mtp --tasks tasks\m1.json` | Az M1 feladatkészlet (20 feladat) több modellen, egymás után |
+| `.\bench agent run --models qwen3-8b,qwen3.5-4b-mtp --tasks tasks\m1.json --dry-run` | Ennek a futásnak a terve (modellek, feladatok, próbálkozások, mintavételi profil és időkorlát modellenként), semmi sem indul el |
 | `.\bench agent report` | A legutóbbi futás riportja: sikerarány intervallummal, hibakategóriák, leghosszabb megbízható lánc (offline) |
 | `.\bench agent show <run> chain-3a-2` | Egy próbálkozás lépései, kijelölve a kategóriáról döntő trace-eseményt (offline) |
 

@@ -11,7 +11,7 @@
   bench check              the machine check of a run, without measuring (exit code 1 if a run could not start)
   bench runs               every sweep and agent run with its state
   bench close <run>        mark an unfinished run as closed; it stays readable, it is never resumed
-  bench agent run | report | show
+  bench agent run [--dry-run] | report | show
   bench models refresh | list [--new] [--refresh] [--where]   the model registry (installed models, capability tags)
   bench commands           the whole command tree (CL-08); bench --version prints the program and harness versions
 
@@ -505,7 +505,27 @@ def print_summary(model, rows, stopped):
     say(f"passed {passed}/{len(rows)}" + (" (stopped early)" if stopped else ""))
 
 
+def agent_plan_text(plan):
+    """The readable form of agent.plan_tasks()."""
+    out = [f"task file: {plan['tasks_file']} (hash {plan['tasks_hash']})",
+           f"tasks ({len(plan['tasks'])}): {', '.join(plan['tasks'])}",
+           f"repeats: {plan['repeats']}   context: {plan['context'] or '- (scripted)'}",
+           f"attempts: {plan['attempts_per_model']} per model, {plan['attempts_total']} in total",
+           "", f"{'model':<44} {'time limit':>10}  sampling"]
+    for m in plan["models"]:
+        out.append(f"{m['model'][:44]:<44} {fmt_dur(m['time_limit_s']):>10}  profile {m['sampling']['source'].split(':')[0]}, "
+                   f"temperature {m['sampling']['temperature']}")
+    out.append(f"{len(plan['models'])} model(s) (dry run, nothing started)")
+    return "\n".join(out)
+
+
 def agent_run(a):
+    if a.dry_run:
+        plan = agent.plan_tasks(a)
+        if a.json:
+            return out_json(plan)
+        print(agent_plan_text(plan))
+        return 0
     if a.json:
         return out_json(agent.run_tasks(a))
     result = agent.run_tasks(a, on_model_done=print_summary)
@@ -573,6 +593,9 @@ def add_agent_commands(sub):
            rule="computed: per attempt the wall time limit of its task + 5 s, times --repeats, plus 120 s")
     add_check_options(r)
     r.add_argument("--scripted", help="JSON file with scripted replies per task id (offline, no model)")
+    r.add_argument("--dry-run", action="store_true",
+                   help="print the plan of the run (models, tasks, attempts, sampling, time limit) without starting "
+                        "anything (IF-24)")
     p = command(sub, "report", "aggregate one or more runs: pass rates, categories, chains (offline)")
     option(p, "--run", action="append", help="run id (repeatable)", rule="the latest agent run")
     option(p, "--tasks", help="judge with this task file instead of the copy in the run folder",
