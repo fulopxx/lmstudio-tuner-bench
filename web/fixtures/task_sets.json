@@ -1,0 +1,23 @@
+{
+ "argv": [
+  "agent",
+  "tasks",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "folder": "tasks",
+  "task_sets": [
+   {
+    "name": "m1",
+    "file": "tasks/m1.json",
+    "hash": "b0985f40be6cf821",
+    "tasks": 20,
+    "tasks_schema_version": 2,
+    "comment": "M1 task set.",
+    "problem": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,53 @@
+# Web interface
+
+[Magyar](README.hu.md)
+
+The web interface of lmstudio-tuner-bench (roadmap steps E and F; design: [architecture](../docs/architecture.md),
+section 11, requirements: [requirements](../docs/requirements.md), section 12). It is a thin layer: the server answers
+every route by running the `bench` command line with `--json`, so the interface can do no more than the command line.
+It listens on `127.0.0.1` only.
+
+## Install
+
+The dependencies are pinned; install them yourself.
+
+Server (Python, in its own virtual environment; the core needs none of these packages):
+
+```powershell
+python -m venv web\.venv
+web\.venv\Scripts\python -m pip install -r web\server\requirements.txt
+```
+
+Interface (Node.js 24 or newer, without install scripts):
+
+```powershell
+cd web\frontend
+npm.cmd ci --ignore-scripts
+```
+
+## Run
+
+Built interface and server on <http://127.0.0.1:8770>:
+
+```powershell
+cd web\frontend; npm.cmd run build; cd ..\..
+web\.venv\Scripts\python -m web.server
+```
+
+During development, the server with `--dev` and the Vite development server on <http://127.0.0.1:5173>, which passes
+`/api` to the server:
+
+```powershell
+web\.venv\Scripts\python -m web.server --dev
+cd web\frontend; npm.cmd run dev
+```
+
+## Tests
+
+```powershell
+web\.venv\Scripts\python -m unittest discover -s web/tests -t .
+cd web\frontend; npm.cmd run typecheck; npm.cmd test
+```
+
+The server tests use a fake command line (`web/tests/fake_bench.py`) that answers from the documents in
+`web/fixtures/`; they need no GPU and no LM Studio.

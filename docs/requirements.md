@@ -693,14 +693,14 @@ for another source; `bench status` shows only the active run or the latest sweep
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| WEB-01 | The server must get all data of the core by running the `bench` command line with `--json` as a separate process | One way to the core; CLI parity follows from the structure (IF-02) | test | ⚪ |
-| WEB-02 | No module in `web/` may import `bench.core` or `bench.cli` | The thin-layer rule (roadmap section 3) is checked by a test, not by review only | test | ⚪ |
-| WEB-03 | The server must list every API route in one route table, with the command it runs | One place for the parity test and the documentation ([architecture](architecture.md), section 11.4) | test | ⚪ |
-| WEB-04 | Every command named in the route table must exist in the command tree of `bench commands --json` | An API operation without a CLI counterpart is found by a test (roadmap decision "GUI layer") | test | ⚪ |
-| WEB-05 | When a command exits with code 0, or with another code and a document without a top-level field `error` (`bench check` not ready, a run that ended aborted), the server must return its JSON document unchanged, with status 200 | The interface sees the same data as `--json` (IF-01, IF-02) | test | ⚪ |
-| WEB-06 | When a command exits with a code other than 0 and prints an error document (a document with a top-level field `error`; a nested `error` does not count), the server must return that document with status 409 | Refusals of the core (code 2) and failed steps of `bench agent` commands (code 3) reach the interface with their message | test | ⚪ |
-| WEB-07 | When a command exits with a code other than 0 without a JSON document, the server must return status 500 with the text of standard error | An argument error is a fault of the route table, an unexpected failure a fault of the command; neither may look like a refusal of the core | test | ⚪ |
-| WEB-08 | When the server reads the `progress.log` of a run, it must return the lines from the requested byte offset and the new offset, and must not write to the file | The log is followed without reading it from the start every time ([architecture](architecture.md), section 10, decision 5) | test | ⚪ |
+| WEB-01 | The server must get all data of the core by running the `bench` command line with `--json` as a separate process | One way to the core; CLI parity follows from the structure (IF-02) | test | ✅ (2026-12-03; `web/tests/test_server.py`, live 2026-12-03 against the real command line) |
+| WEB-02 | No module in `web/` may import `bench.core` or `bench.cli` | The thin-layer rule (roadmap section 3) is checked by a test, not by review only | test | ✅ (2026-12-03; `web/tests/test_parity.py`) |
+| WEB-03 | The server must list every API route in one route table, with the command it runs | One place for the parity test and the documentation ([architecture](architecture.md), section 11.4) | test | ✅ (2026-12-03; `web/server/routes.py`, `web/tests/test_parity.py`) |
+| WEB-04 | Every command named in the route table must exist in the command tree of `bench commands --json` | An API operation without a CLI counterpart is found by a test (roadmap decision "GUI layer") | test | ✅ (2026-12-03; `web/tests/test_parity.py`, against `bench commands --json`) |
+| WEB-05 | When a command exits with code 0, or with another code and a document without a top-level field `error` (`bench check` not ready, a run that ended aborted), the server must return its JSON document unchanged, with status 200 | The interface sees the same data as `--json` (IF-01, IF-02) | test | ✅ (2026-12-03; `web/tests/test_server.py`, live 2026-12-03 against the real command line) |
+| WEB-06 | When a command exits with a code other than 0 and prints an error document (a document with a top-level field `error`; a nested `error` does not count), the server must return that document with status 409 | Refusals of the core (code 2) and failed steps of `bench agent` commands (code 3) reach the interface with their message | test | ✅ (2026-12-03; `web/tests/test_server.py` (codes 2 and 3), live 2026-12-03 against the real command line (code 2)) |
+| WEB-07 | When a command exits with a code other than 0 without a JSON document, the server must return status 500 with the text of standard error | An argument error is a fault of the route table, an unexpected failure a fault of the command; neither may look like a refusal of the core | test | ✅ (2026-12-03; `web/tests/test_server.py`) |
+| WEB-08 | When the server reads the `progress.log` of a run, it must return the lines from the requested byte offset and the new offset, and must not write to the file | The log is followed without reading it from the start every time ([architecture](architecture.md), section 10, decision 5) | test | ✅ (2026-12-03; `web/tests/test_server.py`) |
 
 **Long runs**
 
@@ -714,9 +714,9 @@ for another source; `bench status` shows only the active run or the latest sweep
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| WEB-20 | When a request carries a Host header other than `127.0.0.1:<port>` or `localhost:<port>` of the server, the server must refuse it with status 403 | Protection against DNS rebinding: the server starts processes | test | ⚪ |
-| WEB-21 | When a POST request carries an Origin header other than the origin of the server, the server must refuse it with status 403 | Another web page in the same browser must not start or control runs | test | ⚪ |
-| WEB-22 | The server must send no CORS headers | No other origin may read the answers | test | ⚪ |
+| WEB-20 | When a request carries a Host header other than `127.0.0.1:<port>` or `localhost:<port>` of the server, the server must refuse it with status 403 | Protection against DNS rebinding: the server starts processes | test | ✅ (2026-12-03; `web/tests/test_server.py`, live 2026-12-03 against the real command line) |
+| WEB-21 | When a POST request carries an Origin header other than the origin of the server, the server must refuse it with status 403 | Another web page in the same browser must not start or control runs | test | ✅ (2026-12-03; `web/tests/test_server.py`, live 2026-12-03 against the real command line) |
+| WEB-22 | The server must send no CORS headers | No other origin may read the answers | test | ✅ (2026-12-03; `web/tests/test_server.py`, live 2026-12-03 against the real command line) |
 
 **Core and command line extensions**
 
@@ -735,26 +735,26 @@ for another source; `bench status` shows only the active run or the latest sweep
 | WEB-40 | While a run view is open, the interface must request the run state every 3 s | Web concept decision, until roadmap task 12 measures the load of the browser | test | ⚪ |
 | WEB-41 | While it polls, the interface must say that the page can be closed without affecting the run | The run does not depend on the browser | test | ⚪ |
 | WEB-42 | The interface must take the defaults, choices and descriptions of the plan options from `bench commands --json` | No second copy of the options that could drift from the command line (CL-08) | test | ⚪ |
-| WEB-43 | Every text of the interface must come from the language files `en.json` and `hu.json`; a test must fail when a key is missing from one of them | Bilingual interface with English as default (section 1) | test | ⚪ |
+| WEB-43 | Every text of the interface must come from the language files `en.json` and `hu.json`; a test must fail when a key is missing from one of them | Bilingual interface with English as default (section 1) | test | ✅ (2026-12-03; `web/frontend/src/i18n/i18n.test.ts`) |
 | WEB-44 | When a document has a `schema_version` the interface does not know, the interface must show an error naming the document instead of the view | Unknown formats are detected, not misread (IF-23) | test | ⚪ |
-| WEB-45 | The interface must make no request to a host other than its server; fonts and icons must be served by the server | Local use; no outside request during a measurement | test | ⚪ |
-| WEB-46 | When `web/frontend/dist/` exists, the server must serve the built interface | Using the interface needs no Node.js (section 1) | test | ⚪ |
+| WEB-45 | The interface must make no request to a host other than its server; fonts and icons must be served by the server | Local use; no outside request during a measurement | test | 🟡 (2026-12-03; fonts and icons served locally, no outside request seen in the browser; the end-to-end test comes in step F) |
+| WEB-46 | When `web/frontend/dist/` exists, the server must serve the built interface | Using the interface needs no Node.js (section 1) | test | ✅ (2026-12-03; `web/tests/test_server.py`, live 2026-12-03 against the real command line) |
 | WEB-47 | For every state of a run and of a sequence ([architecture](architecture.md), section 5), the interface must offer only the actions the command line accepts in that state | The interface must not offer what the core refuses (roadmap step F); the table of states and actions is written in step F before the control views | test | ⚪ |
 
 **Dependencies and tests**
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| WEB-50 | Every web dependency must be pinned to one exact version in `web/server/requirements.txt` or in `web/frontend/package.json` with its lock file | Dependencies are installed by the owner with pinned versions | review | ⚪ |
-| WEB-51 | ECharts may move to a new major version only when the pinned `echarts-for-react` declares support for that version in its peer dependency range | `echarts-for-react` follows ECharts major versions with a delay ([architecture](architecture.md), section 11.1, decision 5) | review | ⚪ |
-| WEB-52 | The server tests and the end-to-end tests must run against a fake command line that answers from recorded documents, without GPU and LM Studio | The web tests can run during development and in CI (CI-07) | test | ⚪ |
+| WEB-50 | Every web dependency must be pinned to one exact version in `web/server/requirements.txt` or in `web/frontend/package.json` with its lock file | Dependencies are installed by the owner with pinned versions | review | ✅ (2026-12-03; `web/server/requirements.txt` (17 packages, `pip freeze` equal), `web/frontend/package-lock.json`) |
+| WEB-51 | ECharts may move to a new major version only when the pinned `echarts-for-react` declares support for that version in its peer dependency range | `echarts-for-react` follows ECharts major versions with a delay ([architecture](architecture.md), section 11.1, decision 5) | review | ✅ (2026-12-03; `echarts` 6.1.0 with `echarts-for-react` 3.1.0 (peer range up to ^6)) |
+| WEB-52 | The server tests and the end-to-end tests must run against a fake command line that answers from recorded documents, without GPU and LM Studio | The web tests can run during development and in CI (CI-07) | test | 🟡 (2026-12-03; server tests with `web/tests/fake_bench.py`; the end-to-end tests come in step F) |
 | WEB-53 | The recorded documents of WEB-52 must be produced by a script that runs the real command line on prepared state files | The answers of the fake cannot drift from the real `--json` output unnoticed | review | ⚪ |
 
 **Interface coverage** (for every graphical interface: the web interface now, the secondary panel of roadmap step L later)
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| WEB-54 | The route table of a graphical interface must name, for every route, the command line options the route passes | The coverage of WEB-55 can be computed per option, not only per command | test | ⚪ |
+| WEB-54 | The route table of a graphical interface must name, for every route, the command line options the route passes | The coverage of WEB-55 can be computed per option, not only per command | test | ✅ (2026-12-03; `web/server/routes.py`, `web/tests/test_parity.py`) |
 | WEB-55 | A script must generate `docs/interface_coverage.md` from `bench commands --json` and the route tables: for every command and option and for every graphical interface, whether it is used (with the route), not used yet, or deliberately not used (with the reason) | When an interface is extended, what the command line offers and what each interface leaves out can be read in one place | test | ⚪ |
 | WEB-56 | A test must fail when a command or option of `bench commands --json` is not classified for a graphical interface as used, not used yet or deliberately not used | Every new command line feature gets a conscious decision for every interface | test | ⚪ |
 

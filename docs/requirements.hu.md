@@ -716,14 +716,14 @@ Python-rész csak a standard könyvtárat használja.
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| WEB-01 | A szervernek a core minden adatát a `bench` parancssor `--json` kapcsolós, külön processként való futtatásával kell megszereznie | Egy út a core felé; a CLI-paritás a felépítésből következik (IF-02) | teszt | ⚪ |
-| WEB-02 | A `web/` egyetlen modulja sem importálhatja a `bench.core` vagy `bench.cli` csomagot | A vékony réteg szabályát (roadmap 3. pont) teszt ellenőrzi, nem csak átnézés | teszt | ⚪ |
-| WEB-03 | A szervernek minden API-útvonalat egyetlen útvonaltáblában kell felsorolnia, a futtatott paranccsal együtt | Egy hely a parity tesztnek és a dokumentációnak ([architektúra](architecture.hu.md), 11.4 pont) | teszt | ⚪ |
-| WEB-04 | Az útvonaltáblában megnevezett minden parancsnak szerepelnie kell a `bench commands --json` parancsfájában | A CLI-megfelelő nélküli API-műveletet teszt találja meg (a roadmap „Grafikus réteg” döntése) | teszt | ⚪ |
-| WEB-05 | Ha egy parancs 0-s kóddal, vagy más kóddal és felső szintű `error` mező nélküli dokumentummal lép ki (a `bench check` szerint a gép nem kész, megszakítva véget ért futás), a szervernek a JSON-dokumentumát változatlanul, 200-as státusszal kell visszaadnia | A felület ugyanazt az adatot látja, mint a `--json` (IF-01, IF-02) | teszt | ⚪ |
-| WEB-06 | Ha egy parancs 0-tól eltérő kóddal lép ki és hibadokumentumot ír (felső szintű `error` mezős dokumentumot; a beágyazott `error` mező nem számít), a szervernek ezt a dokumentumot 409-es státusszal kell visszaadnia | A core elutasításai (2-es kód) és a `bench agent` parancsok sikertelen lépései (3-as kód) az üzenetükkel együtt jutnak el a felülethez | teszt | ⚪ |
-| WEB-07 | Ha egy parancs 0-tól eltérő kóddal, JSON-dokumentum nélkül lép ki, a szervernek 500-as státusszal és a standard error szövegével kell válaszolnia | Az argumentumhiba az útvonaltábla hibája, a váratlan hiba a parancsé; egyik sem tűnhet a core elutasításának | teszt | ⚪ |
-| WEB-08 | Amikor a szerver egy futás `progress.log` fájlját olvassa, a kért bájt-offsettől kezdődő sorokat és az új offsetet kell visszaadnia, és nem írhat a fájlba | A napló követhető anélkül, hogy minden alkalommal az elejéről olvasnánk ([architektúra](architecture.hu.md), 10. pont, 5. döntés) | teszt | ⚪ |
+| WEB-01 | A szervernek a core minden adatát a `bench` parancssor `--json` kapcsolós, külön processként való futtatásával kell megszereznie | Egy út a core felé; a CLI-paritás a felépítésből következik (IF-02) | teszt | ✅ (2026-12-03; `web/tests/test_server.py`, élőben 2026-12-03-án a valódi parancssorral) |
+| WEB-02 | A `web/` egyetlen modulja sem importálhatja a `bench.core` vagy `bench.cli` csomagot | A vékony réteg szabályát (roadmap 3. pont) teszt ellenőrzi, nem csak átnézés | teszt | ✅ (2026-12-03; `web/tests/test_parity.py`) |
+| WEB-03 | A szervernek minden API-útvonalat egyetlen útvonaltáblában kell felsorolnia, a futtatott paranccsal együtt | Egy hely a parity tesztnek és a dokumentációnak ([architektúra](architecture.hu.md), 11.4 pont) | teszt | ✅ (2026-12-03; `web/server/routes.py`, `web/tests/test_parity.py`) |
+| WEB-04 | Az útvonaltáblában megnevezett minden parancsnak szerepelnie kell a `bench commands --json` parancsfájában | A CLI-megfelelő nélküli API-műveletet teszt találja meg (a roadmap „Grafikus réteg” döntése) | teszt | ✅ (2026-12-03; `web/tests/test_parity.py`, a `bench commands --json` ellen) |
+| WEB-05 | Ha egy parancs 0-s kóddal, vagy más kóddal és felső szintű `error` mező nélküli dokumentummal lép ki (a `bench check` szerint a gép nem kész, megszakítva véget ért futás), a szervernek a JSON-dokumentumát változatlanul, 200-as státusszal kell visszaadnia | A felület ugyanazt az adatot látja, mint a `--json` (IF-01, IF-02) | teszt | ✅ (2026-12-03; `web/tests/test_server.py`, élőben 2026-12-03-án a valódi parancssorral) |
+| WEB-06 | Ha egy parancs 0-tól eltérő kóddal lép ki és hibadokumentumot ír (felső szintű `error` mezős dokumentumot; a beágyazott `error` mező nem számít), a szervernek ezt a dokumentumot 409-es státusszal kell visszaadnia | A core elutasításai (2-es kód) és a `bench agent` parancsok sikertelen lépései (3-as kód) az üzenetükkel együtt jutnak el a felülethez | teszt | ✅ (2026-12-03; `web/tests/test_server.py` (2-es és 3-as kód), élőben 2026-12-03-án a valódi parancssorral (2-es kód)) |
+| WEB-07 | Ha egy parancs 0-tól eltérő kóddal, JSON-dokumentum nélkül lép ki, a szervernek 500-as státusszal és a standard error szövegével kell válaszolnia | Az argumentumhiba az útvonaltábla hibája, a váratlan hiba a parancsé; egyik sem tűnhet a core elutasításának | teszt | ✅ (2026-12-03; `web/tests/test_server.py`) |
+| WEB-08 | Amikor a szerver egy futás `progress.log` fájlját olvassa, a kért bájt-offsettől kezdődő sorokat és az új offsetet kell visszaadnia, és nem írhat a fájlba | A napló követhető anélkül, hogy minden alkalommal az elejéről olvasnánk ([architektúra](architecture.hu.md), 10. pont, 5. döntés) | teszt | ✅ (2026-12-03; `web/tests/test_server.py`) |
 
 **Hosszú futások**
 
@@ -737,9 +737,9 @@ Python-rész csak a standard könyvtárat használja.
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| WEB-20 | Ha egy kérés Host fejléce nem a szerver `127.0.0.1:<port>` vagy `localhost:<port>` címe, a szervernek 403-as státusszal el kell utasítania | Védelem a DNS rebinding ellen: a szerver processeket indít | teszt | ⚪ |
-| WEB-21 | Ha egy POST kérés Origin fejléce nem a szerver saját originje, a szervernek 403-as státusszal el kell utasítania | Egy másik weboldal ugyanabban a böngészőben nem indíthat és nem vezérelhet futást | teszt | ⚪ |
-| WEB-22 | A szerver nem küldhet CORS-fejlécet | Más origin nem olvashatja a válaszokat | teszt | ⚪ |
+| WEB-20 | Ha egy kérés Host fejléce nem a szerver `127.0.0.1:<port>` vagy `localhost:<port>` címe, a szervernek 403-as státusszal el kell utasítania | Védelem a DNS rebinding ellen: a szerver processeket indít | teszt | ✅ (2026-12-03; `web/tests/test_server.py`, élőben 2026-12-03-án a valódi parancssorral) |
+| WEB-21 | Ha egy POST kérés Origin fejléce nem a szerver saját originje, a szervernek 403-as státusszal el kell utasítania | Egy másik weboldal ugyanabban a böngészőben nem indíthat és nem vezérelhet futást | teszt | ✅ (2026-12-03; `web/tests/test_server.py`, élőben 2026-12-03-án a valódi parancssorral) |
+| WEB-22 | A szerver nem küldhet CORS-fejlécet | Más origin nem olvashatja a válaszokat | teszt | ✅ (2026-12-03; `web/tests/test_server.py`, élőben 2026-12-03-án a valódi parancssorral) |
 
 **Core- és parancssori bővítések**
 
@@ -758,26 +758,26 @@ Python-rész csak a standard könyvtárat használja.
 | WEB-40 | Amíg egy futás nézete nyitva van, a felületnek 3 mp-enként le kell kérnie a futás állapotát | A webes koncepció döntése, amíg a roadmap 12. feladata meg nem méri a böngésző terhelését | teszt | ⚪ |
 | WEB-41 | Lekérdezés közben a felületnek jeleznie kell, hogy az oldal a futás befolyásolása nélkül bezárható | A futás nem függ a böngészőtől | teszt | ⚪ |
 | WEB-42 | A felületnek a terv kapcsolóinak alapértékét, választható értékeit és leírását a `bench commands --json` kimenetéből kell vennie | Nincs a kapcsolóknak második másolata, amely eltérhetne a parancssortól (CL-08) | teszt | ⚪ |
-| WEB-43 | A felület minden szövegének az `en.json` és `hu.json` nyelvi fájlból kell jönnie; egy tesztnek hibát kell adnia, ha egy kulcs valamelyikből hiányzik | Kétnyelvű felület, alapértelmezetten angol (1. pont) | teszt | ⚪ |
+| WEB-43 | A felület minden szövegének az `en.json` és `hu.json` nyelvi fájlból kell jönnie; egy tesztnek hibát kell adnia, ha egy kulcs valamelyikből hiányzik | Kétnyelvű felület, alapértelmezetten angol (1. pont) | teszt | ✅ (2026-12-03; `web/frontend/src/i18n/i18n.test.ts`) |
 | WEB-44 | Ha egy dokumentum `schema_version` értékét a felület nem ismeri, a nézet helyett a dokumentumot megnevező hibát kell mutatnia | Az ismeretlen formátum kiderül, nem rosszul olvasódik (IF-23) | teszt | ⚪ |
-| WEB-45 | A felület nem küldhet kérést a saját szerverén kívüli hostra; a betűket és ikonokat a szervernek kell kiszolgálnia | Helyi használat; mérés közben nincs külső kérés | teszt | ⚪ |
-| WEB-46 | Ha a `web/frontend/dist/` létezik, a szervernek ki kell szolgálnia a buildelt felületet | A felület használatához nem kell Node.js (1. pont) | teszt | ⚪ |
+| WEB-45 | A felület nem küldhet kérést a saját szerverén kívüli hostra; a betűket és ikonokat a szervernek kell kiszolgálnia | Helyi használat; mérés közben nincs külső kérés | teszt | 🟡 (2026-12-03; a betűk és ikonok helyből jönnek, a böngészőben nem volt külső kérés; a végponttól végpontig tartó teszt az F lépésben jön) |
+| WEB-46 | Ha a `web/frontend/dist/` létezik, a szervernek ki kell szolgálnia a buildelt felületet | A felület használatához nem kell Node.js (1. pont) | teszt | ✅ (2026-12-03; `web/tests/test_server.py`, élőben 2026-12-03-án a valódi parancssorral) |
 | WEB-47 | Egy futás és egy sorozat minden állapotában ([architektúra](architecture.hu.md), 5. pont) a felület csak azokat a műveleteket kínálhatja, amelyeket a parancssor abban az állapotban elfogad | A felület nem kínálhatja, amit a core elutasít (roadmap F lépés); az állapotok és műveletek táblázata az F lépésben, a vezérlő nézetek előtt készül | teszt | ⚪ |
 
 **Függőségek és tesztek**
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| WEB-50 | Minden webes függőséget pontosan egy verzióra kell rögzíteni a `web/server/requirements.txt` fájlban, vagy a `web/frontend/package.json` fájlban a lock fájljával | A függőségeket a tulajdonos telepíti, rögzített verzióval | átnézés | ⚪ |
-| WEB-51 | Az ECharts csak akkor léphet új főverzióra, ha a rögzített `echarts-for-react` a peer dependency tartományában támogatja azt a verziót | Az `echarts-for-react` késéssel követi az ECharts főverzióit ([architektúra](architecture.hu.md), 11.1 pont, 5. döntés) | átnézés | ⚪ |
-| WEB-52 | A szervertesztek és a végponttól végpontig tartó tesztek egy hamis parancssor ellen fussanak, amely felvett dokumentumokból válaszol, GPU és LM Studio nélkül | A webes tesztek fejlesztés közben és a CI-ben is futtathatók (CI-07) | teszt | ⚪ |
+| WEB-50 | Minden webes függőséget pontosan egy verzióra kell rögzíteni a `web/server/requirements.txt` fájlban, vagy a `web/frontend/package.json` fájlban a lock fájljával | A függőségeket a tulajdonos telepíti, rögzített verzióval | átnézés | ✅ (2026-12-03; `web/server/requirements.txt` (17 csomag, a `pip freeze` egyezik), `web/frontend/package-lock.json`) |
+| WEB-51 | Az ECharts csak akkor léphet új főverzióra, ha a rögzített `echarts-for-react` a peer dependency tartományában támogatja azt a verziót | Az `echarts-for-react` késéssel követi az ECharts főverzióit ([architektúra](architecture.hu.md), 11.1 pont, 5. döntés) | átnézés | ✅ (2026-12-03; `echarts` 6.1.0 az `echarts-for-react` 3.1.0-val (peer tartomány ^6-ig)) |
+| WEB-52 | A szervertesztek és a végponttól végpontig tartó tesztek egy hamis parancssor ellen fussanak, amely felvett dokumentumokból válaszol, GPU és LM Studio nélkül | A webes tesztek fejlesztés közben és a CI-ben is futtathatók (CI-07) | teszt | 🟡 (2026-12-03; szervertesztek a `web/tests/fake_bench.py`-jal; a végponttól végpontig tartó tesztek az F lépésben jönnek) |
 | WEB-53 | A WEB-52 felvett dokumentumait egy szkriptnek kell előállítania, amely a valódi parancssort előkészített állapotfájlokon futtatja | A hamis parancs válaszai nem térhetnek el észrevétlenül a valódi `--json` kimenettől | átnézés | ⚪ |
 
 **Felület-lefedettség** (minden grafikus felületre: most a webes felületre, később a roadmap L lépésének másodlagos paneljére)
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| WEB-54 | Egy grafikus felület útvonaltáblájának minden útvonalnál meg kell neveznie, milyen parancssori kapcsolókat ad át az útvonal | A WEB-55 lefedettsége kapcsolónként számolható, nem csak parancsonként | teszt | ⚪ |
+| WEB-54 | Egy grafikus felület útvonaltáblájának minden útvonalnál meg kell neveznie, milyen parancssori kapcsolókat ad át az útvonal | A WEB-55 lefedettsége kapcsolónként számolható, nem csak parancsonként | teszt | ✅ (2026-12-03; `web/server/routes.py`, `web/tests/test_parity.py`) |
 | WEB-55 | Egy szkriptnek a `bench commands --json` kimenetéből és az útvonaltáblákból elő kell állítania a `docs/interface_coverage.md` dokumentumot: minden parancsra és kapcsolóra, minden grafikus felületre, hogy használja (az útvonallal), még nem használja, vagy szándékosan nem használja (az indokkal) | Egy felület bővítésekor egy helyen olvasható, mit kínál a parancssor, és mit hagy ki az egyes felületek | teszt | ⚪ |
 | WEB-56 | Egy tesztnek hibát kell adnia, ha a `bench commands --json` egy parancsa vagy kapcsolója egy grafikus felületnél nincs besorolva a használja, még nem használja vagy szándékosan nem használja kategóriába | Minden új parancssori funkcióról minden felületnél tudatos döntés születik | teszt | ⚪ |
 

@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "agent",
+  "show",
+  "20261203_070224",
+  "t1-1",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "row": {
+   "model": "qwen3-1.7b",
+   "passed": false,
+   "error": "tool timeout",
+   "primary": "tool_error"
+  },
+  "events": [],
+  "mark": null
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "argv": [
+  "runs",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "runs": [
+   {
+    "run": "20261203_065827",
+    "kind": "sequence",
+    "state": "done",
+    "alive": false,
+    "started": "2026-12-03T06:58:27",
+    "done": 2,
+    "total": 2,
+    "closed_from": null,
+    "parent": null,
+    "phase": "agent",
+    "sweep_run": "20261203_065828",
+    "agent_run": "20261203_070224"
+   },
+   {
+    "run": "20261203_065828",
+    "kind": "sweep",
+    "state": "done",
+    "alive": false,
+    "started": "2026-12-03T06:58:28",
+    "done": 4,
+    "total": 4,
+    "closed_from": null,
+    "parent": "20261203_065827"
+   },
+   {
+    "run": "20261203_070224",
+    "kind": "agent",
+    "state": "done",
+    "alive": false,
+    "started": "2026-12-03T07:02:24",
+    "done": 6,
+    "total": 6,
+    "closed_from": null,
+    "parent": "20261203_065827"
+   }
+  ]
+ }
+}

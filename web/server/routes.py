@@ -1,0 +1,105 @@
+"""The route table (WEB-03, WEB-54): every API route with the command it runs and the options it passes. The server
+builds its routes from this table, the parity test checks it against `bench commands --json` (WEB-04), and the
+coverage document is generated from it (WEB-55). Architecture section 11.4 lists the same routes."""
+import math
+import re
+from dataclasses import dataclass
+
+PREFIX = "/api/v1"
+
+# An identifier given to the command line (run id, attempt id, task set, model key): no leading "-" or ".", so a
+# value can never be read as an option or a relative path.
+ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:/@-]{0,127}$")
+# A capability filter of --where, e.g. "tool_use,!vision" or "architecture=qwen3".
+WHERE = re.compile(r"^[A-Za-z0-9_!][A-Za-z0-9_!=.,:/-]{0,255}$")
+
+
+@dataclass(frozen=True)
+class Param:
+    """One value a route passes on. `flag` is the command line option, None for a positional argument."""
+    name: str
+    flag: str | None
+    kind: str = "query"          # "path" or "query"
+    type: type = str              # str, int, float or bool (bool: the flag is given when true)
+    pattern: re.Pattern | None = ID
+
+
+@dataclass(frozen=True)
+class Route:
+    method: str
+    path: str                     # below PREFIX
+    command: tuple[str, ...] | None  # None: a direct file read (architecture section 11.1, decision 2)
+    params: tuple[Param, ...] = ()
+    step: str = "E"
+    timeout_s: float = 60.0
+    name: str = ""                # handler name of a direct read
+
+
+RUN = Param("run", "--run", kind="path")
+
+ROUTES: tuple[Route, ...] = (
+    Route("GET", "/runs", ("runs",)),
+    Route("GET", "/runs/current", ("status",), (Param("jobs", "--jobs", type=bool, pattern=None),)),
+    Route("GET", "/runs/{run}/status", ("status",), (RUN, Param("jobs", "--jobs", type=bool, pattern=None))),
+    Route("GET", "/runs/{run}/log", None, (Param("run", None, kind="path"),
+                                           Param("offset", None, type=int, pattern=None)), name="log"),
+    Route("GET", "/runs/{run}/evaluation", ("evaluate",),
+          (RUN, Param("in_tokens", "--in-tokens", type=int, pattern=None),
+           Param("out_tokens", "--out-tokens", type=int, pattern=None))),
+    Route("GET", "/agent-runs/{run}/report", ("agent", "report"),
+          (RUN, Param("tasks", "--tasks"), Param("k", "--k", type=int, pattern=None),
+           Param("reliable", "--reliable", type=float, pattern=None)), timeout_s=120.0),
+    Route("GET", "/agent-runs/{run}/attempts/{attempt}", ("agent", "show"),
+          (Param("run", None, kind="path"), Param("attempt", None, kind="path"), Param("model", "--model"))),
+    Route("GET", "/machine/check", ("check",),
+          (Param("min_free_mib", "--min-free-mib", type=int, pattern=None),
+           Param("max_util", "--max-util", type=int, pattern=None))),
+    Route("GET", "/models", ("models", "list"),
+          (Param("where", "--where", pattern=WHERE), Param("new", "--new", type=int, pattern=None))),
+    Route("GET", "/task-sets", ("agent", "tasks")),
+    Route("GET", "/task-sets/{name}", ("agent", "tasks"), (Param("name", None, kind="path"),)),
+    Route("GET", "/grids", ("grids",)),
+    Route("GET", "/commands", ("commands",)),
+)
+
+
+class ParamError(ValueError):
+    pass
+
+
+def convert(param: Param, raw: str):
+    """The typed value of one request parameter, or ParamError."""
+    if param.type is bool:
+        if raw.lower() in ("1", "true", "yes"):
+            return True
+        if raw.lower() in ("0", "false", "no", ""):
+            return False
+        raise ParamError(f"{param.name}: expected true or false")
+    if param.type in (int, float):
+        try:
+            value = param.type(raw)
+        except ValueError:
+            raise ParamError(f"{param.name}: expected a number") from None
+        if not math.isfinite(value) or value < 0:
+            raise ParamError(f"{param.name}: must be a finite number, not negative")
+        return value
+    if param.pattern is not None and not param.pattern.match(raw):
+        raise ParamError(f"{param.name}: not a valid value")
+    return raw
+
+
+def arguments(route: Route, values: dict) -> list[str]:
+    """The command line arguments of a route for the given typed values (without --json)."""
+    args = list(route.command or ())
+    for p in route.params:
+        if p.name not in values or values[p.name] is None:
+            continue
+        v = values[p.name]
+        if p.flag is None:
+            args.append(str(v))
+        elif p.type is bool:
+            if v:
+                args.append(p.flag)
+        else:
+            args += [p.flag, str(v)]
+    return args

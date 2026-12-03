@@ -487,6 +487,7 @@ and can do no more than the command line (section 1).
 
 | Path | Task |
 |---|---|
+| `web/server/__main__.py` | Starts the server: `python -m web.server [--port 8770] [--dev]`, on `127.0.0.1` only |
 | `web/server/app.py` | The FastAPI application: registers the routes, checks Host and Origin, serves the built interface |
 | `web/server/bench_cli.py` | The only way to the core: runs `bench <command> --json`, turns its document and exit code into an HTTP answer |
 | `web/server/routes.py` | The route table: which route runs which command with which options; the parity test reads it |
@@ -499,7 +500,7 @@ and can do no more than the command line (section 1).
 | `web/frontend/src/views/` | One folder per view: overview, machine, models, plan, measure, evaluate, attempt, beginner views |
 | `web/frontend/public/` | Fonts and icons served by the server itself |
 | `web/fixtures/` | Recorded `bench … --json` documents for tests and for the fake command line |
-| `web/tests/` | Server tests, the parity test and the import test |
+| `web/tests/` | Server tests, the parity test and the import test; `fake_bench.py`, the fake command line |
 | `web/.runtime/` | Standard output and error of started runs (not in git) |
 
 ### 11.4 Routes
@@ -560,6 +561,8 @@ command line; the interface sees the result at its next poll.
 | Another exit code without a JSON document (an argument error of the parser, an unexpected failure) | 500 | The text of standard error: an error in the route table of the server or in the command |
 | A started long run ended within the waiting time | 200 or 409 | Its document, by the rows above |
 | No answer within the time limit of the route | 504 | An error document of the server |
+| Invalid or unknown request parameter (checked before the command runs) | 422 | An error document of the server |
+| Unknown route | 404 | An error document of the server |
 | Refused Host or Origin header | 403 | An error document of the server |
 
 ### 11.8 Tests

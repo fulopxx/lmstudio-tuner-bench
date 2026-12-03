@@ -1,0 +1,13 @@
+{
+ "argv": [
+  "evaluate",
+  "--run",
+  "20261203_065828",
+  "--in-tokens",
+  "7",
+  "--json"
+ ],
+ "exit": 2,
+ "stdout": null,
+ "stderr": "usage: bench evaluate [-h] ...\nbench evaluate: error: invented for the test\n"
+}

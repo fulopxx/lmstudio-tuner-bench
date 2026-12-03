@@ -2,3 +2,5 @@
 /frontend/dist/
 # Output of runs started by the server
 /.runtime/
+# Virtual environment of the server's Python dependencies
+/.venv/

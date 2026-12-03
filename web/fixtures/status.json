@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "status",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "run": "20261203_065828",
+  "kind": "sweep",
+  "state": "done",
+  "alive": false,
+  "gone": false,
+  "current": null,
+  "reason": "",
+  "warning": null,
+  "heartbeat_late_s": null,
+  "pid": 53816,
+  "requested": null,
+  "last_request": {
+   "cmd": "run",
+   "now": false,
+   "source": "runner",
+   "ts": 1796277580.9
+  },
+  "finished": true,
+  "total": 4,
+  "finished_jobs": 4,
+  "failed": 0,
+  "ok_jobs": 4,
+  "remaining_s": 0.0,
+  "last_results": []
+ }
+}

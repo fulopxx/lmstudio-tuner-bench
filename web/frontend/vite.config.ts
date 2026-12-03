@@ -9,7 +9,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:8770" },
+    // changeOrigin: the server accepts only its own Host header (WEB-20); start it with --dev for the Origin check
+    proxy: { "/api": { target: "http://127.0.0.1:8770", changeOrigin: true } },
   },
   build: { outDir: "dist", emptyOutDir: true },
   test: {

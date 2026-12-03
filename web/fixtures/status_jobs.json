@@ -1,0 +1,26 @@
+{
+ "argv": [
+  "status",
+  "--jobs",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "run": "20261203_065828",
+  "kind": "sweep",
+  "state": "done",
+  "alive": false,
+  "finished": true,
+  "total": 4,
+  "finished_jobs": 4,
+  "jobs": [
+   {
+    "n": 1,
+    "model": "qwen3-1.7b",
+    "config": "gpu-fp16-kv",
+    "status": "ok"
+   }
+  ]
+ }
+}

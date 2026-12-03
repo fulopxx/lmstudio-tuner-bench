@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "models",
+  "list",
+  "--where",
+  "tool_use,!vision",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "refreshed": null,
+  "where": "tool_use,!vision",
+  "new_days": null,
+  "models": []
+ }
+}

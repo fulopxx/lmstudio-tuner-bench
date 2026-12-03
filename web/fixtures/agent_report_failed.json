@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "agent",
+  "report",
+  "--run",
+  "20261203_070224",
+  "--json"
+ ],
+ "exit": 3,
+ "stdout": {
+  "schema_version": 1,
+  "error": {
+   "message": "results/agent_20261203_070224.jsonl: no result rows",
+   "code": 3
+  }
+ }
+}

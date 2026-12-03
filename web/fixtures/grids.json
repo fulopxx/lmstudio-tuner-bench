@@ -1,0 +1,24 @@
+{
+ "argv": [
+  "grids",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "folder": "configs",
+  "grids": [
+   {
+    "name": "quick",
+    "file": "configs/quick.json",
+    "default": true,
+    "comment": "Quick sweep.",
+    "models": 2,
+    "configs": 2,
+    "jobs": 4,
+    "note": null,
+    "problem": null
+   }
+  ]
+ }
+}

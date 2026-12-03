@@ -1,0 +1,24 @@
+{
+ "argv": [
+  "status",
+  "--run",
+  "20261203_065828",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "run": "20261203_065828",
+  "kind": "sweep",
+  "state": "done",
+  "alive": false,
+  "finished": true,
+  "total": 4,
+  "finished_jobs": 4,
+  "sequence": {
+   "run": "20261203_065827",
+   "state": "done",
+   "phase": "agent"
+  }
+ }
+}

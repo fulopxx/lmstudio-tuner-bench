@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "check",
+  "--json"
+ ],
+ "exit": 1,
+ "stdout": {
+  "schema_version": 1,
+  "ready": false,
+  "min_free_mib": 3500,
+  "max_util": 30,
+  "findings": [
+   {
+    "check": "free_vram_mib",
+    "level": "fail",
+    "value": 1200,
+    "detail": "1200 MiB VRAM free (needs 3500)"
+   }
+  ]
+ }
+}

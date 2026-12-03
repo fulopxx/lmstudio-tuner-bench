@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "status",
+  "--run",
+  "19990101_000000",
+  "--json"
+ ],
+ "exit": 2,
+ "stdout": {
+  "schema_version": 1,
+  "error": {
+   "message": "no run 19990101_000000 (see `bench runs`)",
+   "code": 2
+  }
+ }
+}

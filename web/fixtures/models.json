@@ -1,0 +1,27 @@
+{
+ "argv": [
+  "models",
+  "list",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "refreshed": null,
+  "where": null,
+  "new_days": null,
+  "models": [
+   {
+    "key": "qwen3-1.7b",
+    "type": "llm",
+    "vision": false,
+    "tool_use": true,
+    "params": "1.7B",
+    "quantization": "Q4_K_M",
+    "max_context": 40960,
+    "first_seen": "2026-11-27T19:00:00",
+    "new": false
+   }
+  ]
+ }
+}

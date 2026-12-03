@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "models",
+  "list",
+  "--new",
+  "999",
+  "--json"
+ ],
+ "exit": 0,
+ "sleep": 5,
+ "stdout": {
+  "schema_version": 1,
+  "models": []
+ }
+}

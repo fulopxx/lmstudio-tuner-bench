@@ -492,6 +492,7 @@ nem tud többet a parancssornál (1. pont).
 
 | Útvonal | Feladat |
 |---|---|
+| `web/server/__main__.py` | Elindítja a szervert: `python -m web.server [--port 8770] [--dev]`, csak a `127.0.0.1` címen |
 | `web/server/app.py` | A FastAPI-alkalmazás: regisztrálja az útvonalakat, ellenőrzi a Host és Origin fejlécet, kiszolgálja a buildelt felületet |
 | `web/server/bench_cli.py` | Az egyetlen út a core felé: futtatja a `bench <parancs> --json` parancsot, a dokumentumából és kilépési kódjából HTTP-választ készít |
 | `web/server/routes.py` | Az útvonaltábla: melyik útvonal melyik parancsot futtatja milyen kapcsolókkal; a parity teszt ezt olvassa |
@@ -504,7 +505,7 @@ nem tud többet a parancssornál (1. pont).
 | `web/frontend/src/views/` | Nézetenként egy mappa: áttekintés, gép, modellek, terv, mérés, kiértékelés, próbálkozás, kezdő nézetek |
 | `web/frontend/public/` | A szerver által kiszolgált betűk és ikonok |
 | `web/fixtures/` | Felvett `bench … --json` dokumentumok a tesztekhez és a hamis parancssorhoz |
-| `web/tests/` | Szervertesztek, a parity teszt és az importteszt |
+| `web/tests/` | Szervertesztek, a parity teszt és az importteszt; `fake_bench.py`, a hamis parancssor |
 | `web/.runtime/` | Az elindított futások standard outputja és hibakimenete (nincs gitben) |
 
 ### 11.4 Útvonalak
@@ -567,6 +568,8 @@ parancssorból jövő kérést; a felület az eredményt a következő lekérdez
 | Más kilépési kód JSON-dokumentum nélkül (a parser argumentumhibája, váratlan hiba) | 500 | A standard error szövege: hiba a szerver útvonaltáblájában vagy a parancsban |
 | Egy elindított hosszú futás a várakozási időn belül véget ért | 200 vagy 409 | A dokumentuma, a fenti sorok szerint |
 | Nincs válasz az útvonal időkorlátján belül | 504 | A szerver hibadokumentuma |
+| Érvénytelen vagy ismeretlen kérésparaméter (a parancs futása előtt ellenőrizve) | 422 | A szerver hibadokumentuma |
+| Ismeretlen útvonal | 404 | A szerver hibadokumentuma |
 | Elutasított Host vagy Origin fejléc | 403 | A szerver hibadokumentuma |
 
 ### 11.8 Tesztek
