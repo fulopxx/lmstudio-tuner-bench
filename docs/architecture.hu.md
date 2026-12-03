@@ -328,7 +328,7 @@ szerepelnek.
 |---|---|
 | `bench run --dry-run` | `POST /plans` |
 | `bench run [--grid] [--models] [--where] [--repeats] [--gen-tokens] [--prompt-lines] [--load-timeout] [--gen-timeout] [--min-free-mib] [--max-util] [--busy-retry]` | `POST /runs` |
-| `bench status [--watch] [--jobs]` | `GET /runs/current`, `GET /runs/{id}/jobs` |
+| `bench status [--run] [--watch] [--jobs]` | `GET /runs/current`, `GET /runs/{id}/status` |
 | `bench pause [--now]` | `POST /runs/current/pause` |
 | `bench resume [--run] [--from N] [--redo-failed] [--allow-env-change]` | `POST /runs/{id}/resume` |
 | `bench stop [--now]` (sweep- és agent-futás) | `POST /runs/current/stop` |

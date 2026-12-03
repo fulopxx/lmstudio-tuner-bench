@@ -82,11 +82,12 @@ def build_jobs(grid, keys, meta):
 
 
 def latest_results(path):
-    """job id -> last recorded row"""
+    """job id -> last recorded row (the earliest sweeps wrote rows without job ids; they match no job)"""
     res = {}
     if path.exists():
         for r in results.read_rows(path):
-            res[r["job_id"]] = r
+            if "job_id" in r:
+                res[r["job_id"]] = r
     return res
 
 
@@ -446,29 +447,58 @@ def execute(run_id, redo_failed=False):
 
 
 # ---------------------------------------------------------------- operations (called by the CLI, later by the API)
-def run_status(show_jobs=False):
+def run_status(show_jobs=False, run_id=None):
     """State of the active run (sweep, agent or sequence), otherwise of the latest sweep, as data; `finished` is true
     when no runner is alive. For a sequence, and for a run started by one, the data is that of the sweep or agent run
-    of the current phase, with the state of the sequence under `sequence`."""
+    of the current phase, with the state of the sequence under `sequence`. With `run_id` (WEB-31), the same data for
+    that run, active or not."""
     lock = runstate.active()
-    run_id = lock["run"] if lock else latest_run()
-    if not run_id:
-        return {"run": None, "kind": None, "finished": True}
-    if lock and lock.get("kind") == "sequence":
-        seq = sequence_info(run_id)
-        child = seq["sweep_run"] if seq["phase"] in ("starting", "sweep") else seq["agent_run"]
-        if child and runstate.read_status(child):
-            out = status_of(child, None, show_jobs)
-        else:  # the run of this phase is not created yet
-            out = {"run": None, "kind": None, "state": seq["state"], "alive": seq["alive"], "gone": False,
-                   "current": None, "reason": seq["reason"], "warning": None, "heartbeat_late_s": None,
-                   "pid": None, "requested": None, "last_request": last_request(run_id)}
-        out.update(sequence=seq, finished=not seq["alive"])
-        return out
-    out = status_of(run_id, lock, show_jobs)
+    if run_id is not None:
+        kind = known_run_kind(run_id)
+        if lock and lock.get("run") != run_id:
+            lock = None
+        if kind == "sequence":
+            return sequence_status(run_id, show_jobs)
+        out = status_of(run_id, lock, show_jobs, kind)
+    else:
+        run_id = lock["run"] if lock else latest_run()
+        if not run_id:
+            return {"run": None, "kind": None, "finished": True}
+        if lock and lock.get("kind") == "sequence":
+            return sequence_status(run_id, show_jobs)
+        out = status_of(run_id, lock, show_jobs)
     parent = (runstate.read_status(run_id) or {}).get("parent")
     if parent:
         out["sequence"] = sequence_info(parent)
+    return out
+
+
+def known_run_kind(run_id):
+    """The kind of a run `bench runs` lists (sweep, agent or sequence); refuses an unknown id (WEB-31). An id is only
+    letters, digits, `_` and `-`, so it cannot name a path outside the state and result folders."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", run_id):
+        raise CoreError(f"no run {run_id!r}; see `bench runs`")
+    st = runstate.read_status(run_id)
+    if st and st.get("kind"):
+        return st["kind"]
+    if (ROOT / "results" / f"agent_{run_id}.jsonl").exists():
+        return "agent"
+    if st or runstate.run_dir(run_id).is_dir() or (ROOT / "results" / f"sweep_{run_id}.jsonl").exists():
+        return "sweep"
+    raise CoreError(f"no run {run_id}; see `bench runs`")
+
+
+def sequence_status(seq_id, show_jobs):
+    """run_status() of a sequence: the run of its current phase, with the state of the sequence under `sequence`."""
+    seq = sequence_info(seq_id)
+    child = seq["sweep_run"] if seq["phase"] in ("starting", "sweep") else seq["agent_run"]
+    if child and runstate.read_status(child):
+        out = status_of(child, None, show_jobs)
+    else:  # the run of this phase is not created yet
+        out = {"run": None, "kind": None, "state": seq["state"], "alive": seq["alive"], "gone": False,
+               "current": None, "reason": seq["reason"], "warning": None, "heartbeat_late_s": None,
+               "pid": None, "requested": None, "last_request": last_request(seq_id)}
+    out.update(sequence=seq, finished=not seq["alive"])
     return out
 
 
@@ -482,12 +512,17 @@ def sequence_info(seq_id):
             "agent_run": st.get("agent_run")}
 
 
-def status_of(run_id, lock, show_jobs):
-    """run_status() of one sweep or agent run."""
+def status_of(run_id, lock, show_jobs, kind=None):
+    """run_status() of one sweep or agent run; `kind` names it when it has no status file (a run written before
+    per-run state), whose state is then the one `bench runs` gives it."""
     st = runstate.read_status(run_id)
     alive = runner_alive(st)
     now = time.time()
-    out = {"run": run_id, "kind": (st or lock or {}).get("kind", "sweep"), "state": (st or {}).get("state", "?"),
+    state = (st or {}).get("state")
+    if st is None and kind:
+        from . import runs  # runs imports this module
+        state = runs.describe(run_id, kind)["state"]
+    out = {"run": run_id, "kind": (st or lock or {}).get("kind", kind or "sweep"), "state": state or "?",
            "alive": alive, "gone": (st or {}).get("state") in ACTIVE and not alive, "current": None,
            "reason": (st or {}).get("reason"), "warning": (st or {}).get("warning"), "heartbeat_late_s": None,
            "pid": (st or {}).get("pid"), "requested": None, "last_request": last_request(run_id),

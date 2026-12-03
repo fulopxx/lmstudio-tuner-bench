@@ -40,6 +40,7 @@ the state of the active run (sweep, agent or sequence), otherwise of the latest 
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
+| `--run` | `RUN` (str) | the active run, otherwise the latest sweep | run id (see `bench runs`); its state with the same fields, active or not (WEB-31) |
 | `--watch` | — | — | refresh every 3 s until no runner is alive |
 | `--jobs` | — | — | list every job of the sweep with its status |
 | `--json` | — | — | print the result as one JSON document (IF-01) |

@@ -95,6 +95,7 @@ Run the sweep in one terminal (live log) and control it from another.
 | `.\bench check` | The machine check of a run without measuring: LM Studio answers, no foreign model loaded, free VRAM, GPU load, runtime, harness, no active run |
 | `.\bench status --watch` | Live status (refreshes every 3 s, Ctrl+C leaves the view only) |
 | `.\bench status --jobs` | Every job with number and state |
+| `.\bench status --run <id>` | The state of a given run, active or not (ids: `bench runs`) |
 | `.\bench pause` | Pause after the current job |
 | `.\bench pause --now` | Pause immediately; the interrupted job will be measured again |
 | `.\bench resume` | Continue (from pause, or after a stop or reboot) |

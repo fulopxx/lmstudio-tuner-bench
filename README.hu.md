@@ -100,6 +100,7 @@ Egyik terminálban a futtatás (élő napló), a másikban a vezérlés.
 | `.\bench check` | Egy futás gépellenőrzése mérés nélkül: válaszol-e a LM Studio, nincs-e idegen modell betöltve, szabad VRAM, GPU-terhelés, runtime, harness, nincs-e aktív futás |
 | `.\bench status --watch` | Élő státusz (3 s-onként frissül, a Ctrl+C csak a nézetből lép ki) |
 | `.\bench status --jobs` | Minden job sorszámmal és állapottal |
+| `.\bench status --run <id>` | Egy megadott futás állapota, akár aktív, akár nem (azonosítók: `bench runs`) |
 | `.\bench pause` | Szünet az aktuális job után |
 | `.\bench pause --now` | Szünet azonnal, a félbehagyott job újramérésre kerül |
 | `.\bench resume` | Folytatás (szünetből, vagy leállítás / újraindítás után) |

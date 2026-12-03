@@ -207,11 +207,11 @@ def cmd_status(a):
         if a.watch:
             raise CoreError("--watch cannot be combined with --json (one JSON document per call); call status --json "
                             "repeatedly instead")
-        return out_json(sweep.run_status(a.jobs))
+        return out_json(sweep.run_status(a.jobs, a.run))
     try:
         finished_reads = 0
         while True:
-            st = sweep.run_status(a.jobs)
+            st = sweep.run_status(a.jobs, a.run)
             if a.watch:
                 os.system("cls" if os.name == "nt" else "clear")
             say(status_text(st, a.jobs))
@@ -299,6 +299,8 @@ def add_sweep_commands(sub):
     r = command(sub, "run", "start a sweep: measure every model of the grid with every load configuration")
     add_sweep_options(r, "list the jobs of the run without starting anything")
     s = command(sub, "status", "the state of the active run (sweep, agent or sequence), otherwise of the latest sweep")
+    option(s, "--run", help="run id (see `bench runs`); its state with the same fields, active or not (WEB-31)",
+           rule="the active run, otherwise the latest sweep")
     s.add_argument("--watch", action="store_true", help="refresh every 3 s until no runner is alive")
     s.add_argument("--jobs", action="store_true", help="list every job of the sweep with its status")
     for name, text in (("pause", "ask the running sweep to pause; the GPU is freed (model unloaded, a server "
