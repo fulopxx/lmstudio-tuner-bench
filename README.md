@@ -91,6 +91,7 @@ Run the sweep in one terminal (live log) and control it from another.
 | `.\bench run` | Starts the quick sweep (see [Choosing models](#choosing-models)) |
 | `.\bench run --models qwen3-8b,qwen2.5-coder-7b-instruct` | Only the given models |
 | `.\bench run --grid configs\quick.json` | A given grid file (models and configurations), here the sample one |
+| `.\bench check` | The machine check of a run without measuring: LM Studio answers, no foreign model loaded, free VRAM, GPU load, runtime, harness, no active run |
 | `.\bench status --watch` | Live status (refreshes every 3 s, Ctrl+C leaves the view only) |
 | `.\bench status --jobs` | Every job with number and state |
 | `.\bench pause` | Pause after the current job |
