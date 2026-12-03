@@ -134,6 +134,9 @@ class ServerTest(unittest.TestCase):
             self.assertIn("console.log", c.get("/app.js").text)
             self.assertIn("<title>bench</title>", c.get("/runs/20261203_065828").text)  # the interface's own route
             self.assertEqual(c.get("/api/v1/nothing").status_code, 404)  # the API is not covered by the fallback
+            # index.html names the current build's assets: it must not be served from the browser cache
+            for path in ("/", "/index.html", "/runs/20261203_065828"):
+                self.assertEqual(c.get(path).headers.get("cache-control"), "no-cache", path)
 
 
 if __name__ == "__main__":

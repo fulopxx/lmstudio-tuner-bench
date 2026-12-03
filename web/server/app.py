@@ -112,12 +112,16 @@ def _log_handler(state_dir: Path):
 
 
 def _serve_dist(app: FastAPI, dist: Path) -> None:
-    """WEB-46: the built interface; every other address gets index.html, so the interface's own routes work."""
+    """WEB-46: the built interface; every other address gets index.html, so the interface's own routes work.
+
+    index.html names the hashed assets of the current build, so the browser must ask for it again every time (no-cache);
+    otherwise a rebuilt interface is not seen until the cache expires. The hashed assets may be cached."""
     index = dist / "index.html"
+    no_cache = {"Cache-Control": "no-cache"}
 
     @app.get("/{path:path}", include_in_schema=False)
     async def interface(path: str):
         target = (dist / path).resolve()
-        if path and target.is_file() and target.is_relative_to(dist):
+        if path and target.is_file() and target.is_relative_to(dist) and target != index:
             return FileResponse(target)
-        return FileResponse(index)
+        return FileResponse(index, headers=no_cache)
