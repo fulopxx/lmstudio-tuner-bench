@@ -646,3 +646,38 @@ folyamata szerint); az állapotok és átmenetek: [architektúra](architecture.h
 | IF-48 | A `bench close` parancsnak el kell fogadnia a `stopped`, `aborted`, eltűnt process miatti vagy `unknown` állapotú sorozatot, és `closed` állapotba kell tennie | A félbemaradt sorozat a futásokhoz hasonlóan félretehető (IF-22) | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
 - **Most nem változik:** a `bench agent run` alapértelmezett feladatfájlja; hogy a Terv lépés mit választ elő, a webes
   munkában dől el.
+
+## 11. Folyamatos integráció (31. feladat)
+
+Elfogadva 2026-12-03-án. Az offline tesztek minden pushnál és pull requestnél lefutnak
+GitHub Actionsön; az élő mérések kézi indításúak maradnak. Állapot 2026-12-03-án (tény): nincs workflow (a `.github/`
+mappa nem létezik); a Python-rész csak a standard könyvtárat használja; a harness csomagjai a
+`harness/package-lock.json` fájlban rögzítettek; nélkülük a harnesst indító Python-tesztek üzenettel kimaradnak; a
+`tests/live_control_test.py` fájlt a `unittest discover` nem találja meg (a neve nem `test_` kezdetű); a
+dokumentumpár-teszt a `tools/export_docs.local.json` hiányában csak a `README`-t és a `docs/` mappát ellenőrzi.
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| CI-01 | Ha a repository bármely branchére commit kerül pusholással, a GitHub Actionsnek le kell futtatnia a CI-03–CI-05 offline ellenőrzéseit | A hibás commit kézi tesztfuttatás nélkül is kiderül; a webes munka védve van (roadmap 31. feladat) | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-02 | Ha egy pull requestet megnyitnak vagy frissítenek, a GitHub Actionsnek le kell futtatnia a CI-03–CI-05 offline ellenőrzéseit a commitjain | A kívülről jövő változás a merge előtt ellenőrizve van | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-03 | Az ellenőrzéseknek tartalmazniuk kell minden Python-tesztet, amelyet a `python -m unittest discover -s tests` megtalál, a dokumentumpár-tesztet is | Ugyanaz a parancs, mint a README-ben a friss klónhoz | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-04 | Az ellenőrzéseknek tartalmazniuk kell a harness tesztjeit (`npm test` a `harness/` mappában) | A TypeScript-résznek saját tesztjei vannak | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-05 | Az ellenőrzéseknek tartalmazniuk kell a harness típusellenőrzését (`npm run typecheck` a `harness/` mappában) | A teszt nélküli fájlok (probe-ok, betöltő) típushibái is kiderülnek | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-06 | Az ellenőrzéseknek a GitHub által adott, Windowsos futtatón kell futniuk; self-hosted runner nem használható | A program csak Windowson fut; a mérőgépen futó self-hosted runner idegen pull requestek kódját futtatná (roadmap 31. feladat) | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-07 | Az ellenőrzésekhez nem kellhet GPU, LM Studio és élő mérés; élő teszt (`tests/live_control_test.py`, probe-ok, `bench run`, modellel futó `bench agent run`) nem indulhat | A GitHub futtatóin egyik sincs; az élő mérések kézi indításúak maradnak | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-08 | A CI-ben a harnesst indító Python-tesztnek hibával kell végződnie kimaradás helyett, ha a harness nem tud elindulni | Különben a CI-ben elromlott harness-telepítés a tesztek egy részét egy kihagyás mögé rejtené | teszt | 🧪 (2026-12-03; `tests/harness_skip.py` a `BENCH_REQUIRE_HARNESS=1` változóval, offline tesztek: `tests/test_ci.py`; helyben ellenőrizve: Node.js nélkül a `PATH`-on a harness-teszt kihagyás helyett hibát ad; az első GitHub-futás még hátra van) |
+| CI-09 | Ha bármely ellenőrzés hibás, a workflow-futásnak hibásként kell véget érnie, hogy a commit és a pull request hibás állapotot mutasson | Az eredmény a napló elolvasása nélkül is látszik | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-10 | A workflow-nak rögzítenie kell a futtató image, a Python, a Node.js és minden használt action verzióját; az actionökre commit hash-sel kell hivatkoznia | Az eredmény nem változik egy csendes frissítés miatt; egy tag áthelyezhető, egy commit hash nem | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-11 | A harness csomagjait a `harness/package-lock.json` alapján, telepítőszkriptek nélkül kell telepíteni (`npm ci --ignore-scripts`) | Ugyanazok a verziók, mint a fejlesztőgépen; telepítéskor nem fut csomagkód | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-12 | A workflow tokenjének csak olvasási joga lehet a repository tartalmához, és a workflow nem használhat secretet | Publikus repóban idegen pull requestekre is futnak workflow-k | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-13 | Egy workflow-futást 20 perc után le kell állítani | Egy lefagyott teszt nem élheti fel az ingyenes perceket | átnézés | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, a `tests/test_ci.py` ellenőrzi; az első GitHub-futás még hátra van) |
+| CI-14 | A CI-03 szerint megtalált tesztek egyike sem függhet olyan fájltól, amely nincs a repositoryban (nem követett `*.local.json`, a helyi dokumentumok, `results/`, `state/`, LM Studio-fájlok) | A teszteknek ugyanazt az eredményt kell adniuk a fejlesztőgépen, egy friss klónban és a CI-ben | teszt | ⚪ (2026-12-03; statikusan átnézve, függőség nem került elő; a friss klónos futtatás még hátra van) |
+
+**Ellenőrzési terv:** az offline tesztek futtatása egy friss klónban a fejlesztőgépen, a nem követett fájlok nélkül
+(CI-14); az első workflow-futás a push után (CI-01, CI-03–CI-07, CI-10–CI-13 a naplóból és a workflow-fájlból); egy pull
+request egy tesztbranchen, szándékosan hibás teszttel, merge nélkül lezárva (CI-02, CI-09); egy futás ugyanazon a
+branchen szándékosan hiányzó harness-csomagokkal (CI-08).
+
+**Nem része a 31. feladatnak:** Linux- vagy macOS-futtató, élő tesztek, branch-védelmi szabályok (repository-beállítás,
+a tulajdonos dönt róla), kiadás-automatizálás, konténerek (a roadmap „Konténerek” döntése), automatikus
+függőségfrissítés.

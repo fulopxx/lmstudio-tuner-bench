@@ -626,3 +626,37 @@ sequence`; a plan with only one kind runs as today with `bench run` or `bench ag
 | IF-48 | `bench close` must accept a sequence that is `stopped`, `aborted`, gone or `unknown`, and put it into `closed` | Unfinished sequences can be put aside like runs (IF-22) | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
 - **Not changed now:** the default task file of `bench agent run`; what the Plan step preselects is decided in the web
   work.
+
+## 11. Continuous integration (task 31)
+
+Agreed on 2026-12-03. The offline tests run on GitHub Actions on every push and pull
+request; live measurements stay manual. State on 2026-12-03 (fact): there is no workflow (`.github/` does not exist);
+the Python part uses the standard library only; the harness packages are pinned in `harness/package-lock.json`;
+without them the Python tests that start the harness are skipped with a message; `tests/live_control_test.py` is not
+found by `unittest discover` (its name does not start with `test_`); the document pair test checks `README` and `docs/`
+only when `tools/export_docs.local.json` is missing.
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| CI-01 | When a commit is pushed to any branch of the repository, GitHub Actions must run the offline checks of CI-03 to CI-05 | A broken commit is noticed without a manual test run; the web work is guarded (roadmap task 31) | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-02 | When a pull request is opened or updated, GitHub Actions must run the offline checks of CI-03 to CI-05 on its commits | A change from outside is checked before it is merged | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-03 | The checks must include every Python test that `python -m unittest discover -s tests` finds, the document pair test included | The same command as in the README for a fresh clone | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-04 | The checks must include the harness tests (`npm test` in `harness/`) | The TypeScript part has tests of its own | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-05 | The checks must include the type check of the harness (`npm run typecheck` in `harness/`) | Type errors in files without tests (probes, loader) are found too | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-06 | The checks must run on a runner hosted by GitHub with Windows; no self-hosted runner may be used | The program is Windows only; a self-hosted runner on the measuring machine would run code of foreign pull requests (roadmap task 31) | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-07 | The checks must need no GPU, no LM Studio and no live measurement; no live test (`tests/live_control_test.py`, probes, `bench run`, `bench agent run` with a model) may be started | Hosted runners have neither; live measurements stay manual | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-08 | In CI, a Python test that starts the harness must fail instead of being skipped when the harness cannot start | Otherwise a broken harness installation in CI would hide part of the tests behind a skip | test | 🧪 (2026-12-03; `tests/harness_skip.py` with `BENCH_REQUIRE_HARNESS=1`, offline tests `tests/test_ci.py`; checked locally: without Node.js on `PATH` a harness test fails instead of being skipped; first run on GitHub pending) |
+| CI-09 | When any check fails, the workflow run must end as failed, so that the commit and the pull request show a failed status | The result must be visible without reading the log | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-10 | The workflow must fix the version of the runner image, Python, Node.js and every action it uses; actions are referenced by commit hash | Results do not change because of a silent update; a tag can be moved, a commit hash cannot | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-11 | The harness packages must be installed from `harness/package-lock.json` without install scripts (`npm ci --ignore-scripts`) | The same versions as on the development machine; no package code runs at install time | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-12 | The token of the workflow must have read access to the repository contents only, and the workflow must use no secrets | A public repository runs workflows for foreign pull requests | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-13 | A workflow run must be stopped after 20 minutes | A hanging test must not use up the free minutes | review | 🧪 (2026-12-03; `.github/workflows/offline-tests.yml`, checked by `tests/test_ci.py`; first run on GitHub pending) |
+| CI-14 | No test found by CI-03 may depend on a file that is not in the repository (untracked `*.local.json`, the local documents, `results/`, `state/`, LM Studio files) | The tests must give the same result on the development machine, in a fresh clone and in CI | test | ⚪ (2026-12-03; reviewed statically, no dependency found; the fresh-clone run is pending) |
+
+**Verification plan:** a run of the offline tests in a fresh clone on the development machine without the untracked files
+(CI-14); the first workflow run after the push (CI-01, CI-03 to CI-07, CI-10 to CI-13 from the log and the workflow
+file); a pull request on a test branch with one test failing on purpose, closed without merge (CI-02, CI-09); a run with
+the harness packages missing on purpose on the same branch (CI-08).
+
+**Not part of task 31:** Linux or macOS runners, live tests, branch protection rules (a repository setting the owner
+decides on), release automation, containers (decision "Containers" in the roadmap), automatic dependency updates.
