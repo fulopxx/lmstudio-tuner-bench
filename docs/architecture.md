@@ -2,8 +2,8 @@
 
 [Magyar](architecture.hu.md)
 
-Last updated: 2026-11-27. **Status:** the control interface and the data formats were agreed in roadmap step D
-(section 10); the other "current" parts describe the
+Last updated: 2026-12-03. **Status:** the control interface and the data formats were agreed in roadmap step D
+(section 10), the web interface on 2026-12-03 (section 11, not implemented yet); the other "current" parts describe the
 existing code; the "target" and "planned" parts are not implemented yet. Task list: `docs/roadmap.md`.
 
 ## 1. Principles
@@ -318,7 +318,8 @@ and state machines (table above) and carry the id of the sequence. A plan with o
 
 ## 6. Commands and planned API
 
-The API routes are proposals and not implemented.
+The API routes are proposals and not implemented; the routes the web interface is built on, with their step,
+are listed in section 11.4.
 
 | CLI (current) | API (planned) |
 |---|---|
@@ -425,6 +426,9 @@ Implemented in roadmap step D2, before the web work.
 | 7 | Stopping an agent run | Also through its control file, next to the stdin stop; no pause, an attempt cannot be split | The interface can stop agent runs |
 | 8 | API style | REST and JSON under `/api/v1`, on `127.0.0.1` only | Earlier decisions: FastAPI, local use |
 
+**Refined on 2026-12-03** (section 11): the API runs the command line with `--json` as a separate process for
+every route and does not import the core functions; a route and its CLI command still return the same JSON.
+
 **Data formats and their versions** (state on 2026-11-27):
 
 | Format | Where | Version | Note |
@@ -440,3 +444,124 @@ Implemented in roadmap step D2, before the web work.
 | Command output | `--json` on standard output | `schema_version` 1 | Section 6; the API returns the same document |
 | Grid file | `configs/*.json` | none | User input; the format is section 4.1 |
 | Run plan, run state, control, lock | `state/runs/<id>/plan.json`, `status.json`, `control.json`, `state/active.json` | `schema_version` 1 (since step D2e) | A file without a version was written before D2e: version 0, reads like 1 and is not rewritten (a `resume` writes its plan back with the version). A newer version stops the reading with the file name |
+
+## 11. Web interface (planned, steps E and F)
+
+Agreed on 2026-12-03, before any code of the web interface. Requirements: [requirements](requirements.md), section 12
+(WEB-01 to WEB-53). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
+and can do no more than the command line (section 1).
+
+### 11.1 Decisions
+
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 1 | Access to the core | For every route the server runs `python -m bench.cli <command> --json` as a separate process and returns its JSON document; nothing in `web/` imports `bench.core` | CLI parity by construction (IF-02); the thin-layer rule can be checked by a test; an error in the core cannot stop the server |
+| 2 | Direct file reads | Two read-only exceptions: the `progress.log` of a run from a byte offset (section 10, decision 5), and `state/active.json` to find the id of a run the server has just started | Neither has a CLI command; both files are only read |
+| 3 | Long runs | `run`, `agent run`, `sequence` and `resume` start as a process detached from the server; the server answers within 10 s with the run id or the error (section 11.5) | IF-04: the run survives a restart of the server or the browser |
+| 4 | Frontend | React, Vite and TypeScript; Mantine; Apache ECharts through `echarts-for-react`; icons `lucide-react`; routing `react-router`; texts through a `t()` function of our own from `en.json` and `hu.json` | Earlier decisions (roadmap section 3); every run gets its own address; the number of texts needs no translation library |
+| 5 | ECharts major versions | ECharts moves to a new major version only when the pinned `echarts-for-react` supports it (its peer dependency range); until then the old major stays, or a wrapper of our own replaces `echarts-for-react` by a separate decision | `echarts-for-react` is a community project and follows ECharts major versions with a delay; a wrapper of our own is small, but more work |
+| 6 | Backend | FastAPI, served by uvicorn (the HTTP server that runs the FastAPI application); the web dependencies are listed only in `web/server/requirements.txt` and `web/frontend/package.json`, pinned, and installed by the owner | The core and the command line keep using the standard library only |
+| 7 | Built frontend | Not in git; the server serves `web/frontend/dist/` when it exists; the owner builds it, a release asset may follow | A build output in git goes stale; using the interface needs no Node.js (requirements section 1) |
+| 8 | Addresses | Server and built interface on `127.0.0.1:8770`; Vite development server on `127.0.0.1:5173`, which passes `/api` to the server | Local use only (IF-03) |
+| 9 | Request checks | A request with a Host header other than the server's own address is refused; a POST with a foreign Origin header is refused; the server sends no CORS headers | Another web page in the same browser could otherwise send requests to a local server that starts processes |
+| 10 | Polling | While a run view is open, the interface asks for the run state every 3 s and says that the page may be closed | Until roadmap task 12 measures the load of the browser |
+| 11 | Order | Step E: the reading views and routes (GET); step F: the control routes (POST), the Plan step and the beginner mode | Nothing in step E can change a run; control comes when the views are checked |
+
+### 11.2 Components and communication
+
+![Web interface: components and communication](img/web_components.svg)
+
+- The browser talks to the server only, with HTTP and JSON under `/api/v1`.
+- A short command (state, run list, evaluation, report, machine check, model list, a request such as pause) runs as a
+  process; the server waits for its document on standard output and its exit code.
+- A long run runs as a detached process; the server only starts it and finds its id (section 11.5).
+- Both kinds of process call the same core functions as a user at the command line; the core writes the state files
+  as today (section 5 and section 10).
+
+### 11.3 Folder layout
+
+| Path | Task |
+|---|---|
+| `web/server/app.py` | The FastAPI application: registers the routes, checks Host and Origin, serves the built interface |
+| `web/server/bench_cli.py` | The only way to the core: runs `bench <command> --json`, turns its document and exit code into an HTTP answer |
+| `web/server/routes.py` | The route table: which route runs which command with which options; the parity test reads it |
+| `web/server/spawn.py` | Starts long runs as detached processes and finds the run id in `state/active.json` |
+| `web/server/requirements.txt` | The Python dependencies of the server, pinned |
+| `web/frontend/src/api/` | Typed client of the routes; the polling hook |
+| `web/frontend/src/i18n/` | `en.json`, `hu.json` and the `t()` function |
+| `web/frontend/src/theme/` | Design tokens as a Mantine theme and CSS variables, light and dark |
+| `web/frontend/src/components/` | Shared parts: state stripe, step bar, state tag, panel, chart frame |
+| `web/frontend/src/views/` | One folder per view: overview, machine, models, plan, measure, evaluate, attempt, beginner views |
+| `web/frontend/public/` | Fonts and icons served by the server itself |
+| `web/fixtures/` | Recorded `bench … --json` documents for tests and for the fake command line |
+| `web/tests/` | Server tests, the parity test and the import test |
+| `web/.runtime/` | Standard output and error of started runs (not in git) |
+
+### 11.4 Routes
+
+All routes are under `/api/v1`. "Needs" names a core or command line extension that has to come first.
+
+| Route | Command line | Step | Needs |
+|---|---|---|---|
+| `GET /runs` | `bench runs` | E | |
+| `GET /runs/current` | `bench status [--jobs]` | E | |
+| `GET /runs/{id}/status` | `bench status --run <id> [--jobs]` | E | WEB-31 |
+| `GET /runs/{id}/log?offset=` | direct read of `progress.log` | E | |
+| `GET /runs/{id}/evaluation` | `bench evaluate --run <id>` | E | |
+| `GET /agent-runs/{id}/report` | `bench agent report --run <id>` | E | |
+| `GET /agent-runs/{id}/attempts/{attempt}` | `bench agent show <id> <attempt> [--model]` | E | |
+| `GET /machine/check` | `bench check` | E | |
+| `GET /models` | `bench models list` | E | |
+| `GET /task-sets`, `GET /task-sets/{name}` | `bench agent tasks [<name>]` | E | |
+| `GET /grids` | `bench grids` | E | WEB-32 |
+| `GET /commands` | `bench commands` | E | |
+| `POST /plans`, `/agent-plans`, `/sequence-plans` | `bench run`, `bench agent run`, `bench sequence` with `--dry-run` | F | |
+| `POST /runs`, `/agent-runs`, `/sequences` | `bench run`, `bench agent run`, `bench sequence` (detached) | F | |
+| `POST /runs/{id}/resume` | `bench resume --run <id> --source web` (detached) | F | WEB-30 |
+| `POST /runs/current/pause`, `POST /runs/current/stop` | `bench pause`, `bench stop` with `--source web` | F | WEB-30 |
+| `POST /runs/{id}/close` | `bench close <id>` | F | |
+| `POST /models/refresh` | `bench models refresh` | F | |
+
+The Plan step builds its forms from `bench commands --json` (defaults, choices, descriptions), so the interface keeps
+no copy of the options. Export (web concept candidate C15) gets its route when its format is decided.
+
+### 11.5 Starting a long run
+
+![Web interface: starting a long run](img/web_start.svg)
+
+The server starts the command line as a detached process and then reads `state/active.json` every 0.25 s for at most
+10 s. When the lock names the process it started, it answers 202 with the run id. When the process ends first, it
+answers with the document of the process (a refusal, for example because another run is active). The server does not
+decide whether a `resume` continues a living paused run or starts a new process: the core decides, and the server
+returns what happened. A scripted agent run takes no lock (IF-13) and is not offered by the interface.
+
+### 11.6 Control requests and polling
+
+![Web interface: a control request and polling](img/web_control.svg)
+
+A pause, stop or resume request goes through the command line with `--source web`, so the run state shows that the
+request came from the web (IF-14). The runner reads the request at its next checkpoint, as for a request from the
+command line; the interface sees the result at its next poll.
+
+### 11.7 Answers and errors
+
+| Outcome of the command | HTTP status | Body |
+|---|---|---|
+| Exit code 0 | 200 | The document of the command |
+| Exit code 1 of `bench check` (machine not ready) | 200 | The document; its `ready` field says it |
+| Exit code 2 with an error document | 409 | The error document |
+| Exit code 2 without a document (an argument error of the parser) | 500 | The text of standard error: an error in the route table of the server |
+| A started long run ended within the waiting time | 200 or 409 | Its document, as above (exit code 3, aborted, also gives 200) |
+| No answer within the time limit of the route | 504 | An error document of the server |
+| Refused Host or Origin header | 403 | An error document of the server |
+
+### 11.8 Tests
+
+| Layer | Tool | What |
+|---|---|---|
+| Server | `unittest` with the FastAPI test client | Routes, error mapping, request checks; the command line replaced by a fake that answers from `web/fixtures/` |
+| Parity | `unittest` | Every route of the route table names a command that exists in `bench commands --json`; nothing in `web/` imports `bench.core` |
+| Components | Vitest with React Testing Library | Views and components with recorded documents; every text key in both languages |
+| End to end | Playwright (step F) | The interface with the server and the fake command line, without GPU and LM Studio; not run during a measurement |
+
+Tests name the requirement IDs they cover (roadmap task 25).

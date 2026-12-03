@@ -2,8 +2,8 @@
 
 [English](architecture.md)
 
-Utolsó frissítés: 2026-11-27. **Állapot:** a vezérlő interfész és az adatformátumok a roadmap D lépésében elfogadva
-(10. pont); a többi "Jelenlegi" rész a meglévő
+Utolsó frissítés: 2026-12-03. **Állapot:** a vezérlő interfész és az adatformátumok a roadmap D lépésében elfogadva
+(10. pont), a webes felület 2026-12-03-án (11. pont, még nincs megvalósítva); a többi "Jelenlegi" rész a meglévő
 kódot írják le, a "Cél" és "Tervezett" részek még nincsenek megvalósítva. A feladatlista: `docs/roadmap.hu.md`.
 
 ## 1. Alapelvek
@@ -321,7 +321,8 @@ egész sorozatra tartja, a két futás között is. A sorozat saját futás (`se
 
 ## 6. Parancsok és tervezett API
 
-Az API-útvonalak javaslatok, még nincsenek megvalósítva.
+Az API-útvonalak javaslatok, még nincsenek megvalósítva; a webes felület útvonalai a lépésükkel a 11.4 pontban
+szerepelnek.
 
 | CLI (jelenlegi) | API (tervezett) |
 |---|---|
@@ -429,6 +430,9 @@ A parancssor és az API ugyanazokat a core függvényeket hívja; egy core függ
 | 7 | Agent-futás leállítása | A vezérlőfájlon át is, a stdin-leállítás mellett; szünet nincs, egy próbálkozás nem darabolható | A felület le tudja állítani az agent-futást |
 | 8 | Az API stílusa | REST és JSON a `/api/v1` alatt, csak `127.0.0.1` címen | Korábbi döntések: FastAPI, helyi használat |
 
+**Pontosítva 2026-12-03-án** (11. pont): az API minden útvonalnál külön processként a parancssort futtatja `--json`
+kapcsolóval, és nem importálja a core függvényeit; egy útvonal és a CLI-parancsa továbbra is ugyanazt a JSON-t adja.
+
 **Adatformátumok és verzióik** (2026-11-27-i állapot):
 
 | Formátum | Hol | Verzió | Megjegyzés |
@@ -444,3 +448,126 @@ A parancssor és az API ugyanazokat a core függvényeket hívja; egy core függ
 | Parancskimenet | `--json` a standard outputon | `schema_version` 1 | 6. pont; az API ugyanezt a dokumentumot adja vissza |
 | Rácsfájl | `configs/*.json` | nincs | Felhasználói bemenet; a formátum a 4.1 pont |
 | Futásterv, futásállapot, vezérlés, zár | `state/runs/<id>/plan.json`, `status.json`, `control.json`, `state/active.json` | `schema_version` 1 (a D2e lépés óta) | A verzió nélküli fájlt a D2e előtt írták: 0-s verzió, úgy olvasható, mint az 1-es, és nem íródik át (a `resume` a tervét a verzióval írja vissza). Újabb verziónál az olvasás a fájl nevével megáll |
+
+## 11. Webes felület (tervezett, E és F lépés)
+
+Elfogadva 2026-12-03-án, a webes felület kódja előtt. Követelmények: [követelmények](requirements.hu.md), 12. pont
+(WEB-01–WEB-53). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
+nem tud többet a parancssornál (1. pont).
+
+### 11.1 Döntések
+
+| # | Téma | Döntés | Indok |
+|---|---|---|---|
+| 1 | Hozzáférés a core-hoz | A szerver minden útvonalnál külön processként futtatja a `python -m bench.cli <parancs> --json` parancsot, és annak JSON-dokumentumát adja vissza; a `web/` semmit nem importál a `bench.core`-ból | A CLI-paritás a felépítésből következik (IF-02); a vékony réteg szabálya teszttel ellenőrizhető; egy core-hiba nem állíthatja le a szervert |
+| 2 | Közvetlen fájlolvasás | Két csak olvasó kivétel: egy futás `progress.log` fájlja egy bájt-offsettől (10. pont, 5. döntés), és a `state/active.json` annak a futásnak az azonosítójához, amelyet a szerver épp elindított | Egyikhez sincs CLI-parancs; mindkét fájlt csak olvassa |
+| 3 | Hosszú futások | A `run`, `agent run`, `sequence` és `resume` a szervertől leválasztott processként indul; a szerver 10 mp-en belül a futásazonosítóval vagy a hibával válaszol (11.5 pont) | IF-04: a futás túléli a szerver vagy a böngésző újraindítását |
+| 4 | Frontend | React, Vite és TypeScript; Mantine; Apache ECharts az `echarts-for-react` csomagon át; ikonok: `lucide-react`; útválasztás: `react-router`; a szövegek egy saját `t()` függvényen át az `en.json` és `hu.json` fájlból | Korábbi döntések (roadmap 3. pont); minden futásnak saját címe van; ennyi szöveghez nem kell fordítókönyvtár |
+| 5 | ECharts-főverziók | Az ECharts csak akkor lép új főverzióra, ha a rögzített `echarts-for-react` támogatja (a peer dependency tartománya szerint); addig a régi főverzió marad, vagy külön döntéssel saját wrapper váltja az `echarts-for-react` csomagot | Az `echarts-for-react` közösségi projekt, és késéssel követi az ECharts főverzióit; egy saját wrapper kicsi, de több munka |
+| 6 | Backend | FastAPI, uvicornnal kiszolgálva (az a HTTP-szerver, amely a FastAPI-alkalmazást futtatja); a webes függőségek csak a `web/server/requirements.txt` és a `web/frontend/package.json` fájlban szerepelnek, rögzített verzióval, a tulajdonos telepíti őket | A core és a parancssor továbbra is csak a standard könyvtárat használja |
+| 7 | Buildelt frontend | Nincs gitben; a szerver kiszolgálja a `web/frontend/dist/` mappát, ha létezik; a tulajdonos buildeli, később release-asset lehet | A gitben tartott build-kimenet elavul; a felület használatához nem kell Node.js (követelmények 1. pont) |
+| 8 | Címek | A szerver és a buildelt felület a `127.0.0.1:8770` címen; a Vite fejlesztői szerver a `127.0.0.1:5173` címen, amely a `/api` kéréseket a szervernek adja tovább | Csak helyi használat (IF-03) |
+| 9 | Kérések ellenőrzése | A szerver elutasítja azt a kérést, amelynek a Host fejléce nem a saját címe, és azt a POST-ot, amelynek idegen az Origin fejléce; CORS-fejlécet nem küld | Különben egy másik weboldal ugyanabban a böngészőben kéréseket küldhetne egy processeket indító helyi szervernek |
+| 10 | Lekérdezés | Amíg egy futás nézete nyitva van, a felület 3 mp-enként lekéri a futás állapotát, és jelzi, hogy az oldal bezárható | Amíg a roadmap 12. feladata meg nem méri a böngésző terhelését |
+| 11 | Sorrend | E lépés: az olvasó nézetek és útvonalak (GET); F lépés: a vezérlő útvonalak (POST), a Terv lépés és a kezdő mód | Az E lépésben semmi nem változtathat egy futáson; a vezérlés az ellenőrzött nézetek után jön |
+
+### 11.2 Komponensek és kommunikáció
+
+![Webes felület: komponensek és kommunikáció](img/web_components.hu.svg)
+
+- A böngésző csak a szerverrel beszél, HTTP-n és JSON-nal a `/api/v1` alatt.
+- Egy rövid parancs (állapot, futáslista, kiértékelés, riport, gépellenőrzés, modellista, egy kérés, például a szünet)
+  processként fut; a szerver megvárja a standard outputon a dokumentumát és a kilépési kódját.
+- Egy hosszú futás leválasztott processként fut; a szerver csak elindítja és megkeresi az azonosítóját (11.5 pont).
+- Mindkét fajta process ugyanazokat a core függvényeket hívja, mint parancssori használatkor; a core a mai módon írja az
+  állapotfájlokat (5. és 10. pont).
+
+### 11.3 Mappaszerkezet
+
+| Útvonal | Feladat |
+|---|---|
+| `web/server/app.py` | A FastAPI-alkalmazás: regisztrálja az útvonalakat, ellenőrzi a Host és Origin fejlécet, kiszolgálja a buildelt felületet |
+| `web/server/bench_cli.py` | Az egyetlen út a core felé: futtatja a `bench <parancs> --json` parancsot, a dokumentumából és kilépési kódjából HTTP-választ készít |
+| `web/server/routes.py` | Az útvonaltábla: melyik útvonal melyik parancsot futtatja milyen kapcsolókkal; a parity teszt ezt olvassa |
+| `web/server/spawn.py` | Leválasztott processként indítja a hosszú futásokat, és a `state/active.json` fájlban megkeresi a futásazonosítót |
+| `web/server/requirements.txt` | A szerver Python-függőségei, rögzített verzióval |
+| `web/frontend/src/api/` | Az útvonalak típusos kliense; a lekérdező hook |
+| `web/frontend/src/i18n/` | `en.json`, `hu.json` és a `t()` függvény |
+| `web/frontend/src/theme/` | A design tokenek Mantine-témaként és CSS-változóként, világos és sötét változatban |
+| `web/frontend/src/components/` | Közös elemek: állapotsáv, lépéssor, állapotcímke, panel, grafikonkeret |
+| `web/frontend/src/views/` | Nézetenként egy mappa: áttekintés, gép, modellek, terv, mérés, kiértékelés, próbálkozás, kezdő nézetek |
+| `web/frontend/public/` | A szerver által kiszolgált betűk és ikonok |
+| `web/fixtures/` | Felvett `bench … --json` dokumentumok a tesztekhez és a hamis parancssorhoz |
+| `web/tests/` | Szervertesztek, a parity teszt és az importteszt |
+| `web/.runtime/` | Az elindított futások standard outputja és hibakimenete (nincs gitben) |
+
+### 11.4 Útvonalak
+
+Minden útvonal a `/api/v1` alatt van. A „Feltétel” oszlop azt a core- vagy parancssori bővítést nevezi meg, amelynek
+előbb el kell készülnie.
+
+| Útvonal | Parancssor | Lépés | Feltétel |
+|---|---|---|---|
+| `GET /runs` | `bench runs` | E | |
+| `GET /runs/current` | `bench status [--jobs]` | E | |
+| `GET /runs/{id}/status` | `bench status --run <id> [--jobs]` | E | WEB-31 |
+| `GET /runs/{id}/log?offset=` | a `progress.log` közvetlen olvasása | E | |
+| `GET /runs/{id}/evaluation` | `bench evaluate --run <id>` | E | |
+| `GET /agent-runs/{id}/report` | `bench agent report --run <id>` | E | |
+| `GET /agent-runs/{id}/attempts/{attempt}` | `bench agent show <id> <attempt> [--model]` | E | |
+| `GET /machine/check` | `bench check` | E | |
+| `GET /models` | `bench models list` | E | |
+| `GET /task-sets`, `GET /task-sets/{name}` | `bench agent tasks [<name>]` | E | |
+| `GET /grids` | `bench grids` | E | WEB-32 |
+| `GET /commands` | `bench commands` | E | |
+| `POST /plans`, `/agent-plans`, `/sequence-plans` | `bench run`, `bench agent run`, `bench sequence` a `--dry-run` kapcsolóval | F | |
+| `POST /runs`, `/agent-runs`, `/sequences` | `bench run`, `bench agent run`, `bench sequence` (leválasztva) | F | |
+| `POST /runs/{id}/resume` | `bench resume --run <id> --source web` (leválasztva) | F | WEB-30 |
+| `POST /runs/current/pause`, `POST /runs/current/stop` | `bench pause`, `bench stop` a `--source web` kapcsolóval | F | WEB-30 |
+| `POST /runs/{id}/close` | `bench close <id>` | F | |
+| `POST /models/refresh` | `bench models refresh` | F | |
+
+A Terv lépés az űrlapjait a `bench commands --json` kimenetéből építi (alapértékek, választható értékek, leírások), így
+a felület nem tart saját másolatot a kapcsolókról. Az export (a webes koncepció C15 jelöltje) akkor kap útvonalat, amikor
+a formátuma eldőlt.
+
+### 11.5 Hosszú futás indítása
+
+![Webes felület: hosszú futás indítása](img/web_start.hu.svg)
+
+A szerver leválasztott processként indítja a parancssort, majd 0,25 mp-enként, legfeljebb 10 mp-ig olvassa a
+`state/active.json` fájlt. Ha a zár az általa indított processt nevezi meg, 202-vel és a futásazonosítóval válaszol. Ha
+a process előbb kilép, a process dokumentumával válaszol (elutasítás, például mert másik futás aktív). A szerver nem
+dönti el, hogy egy `resume` egy élő, szüneteltetett futást folytat-e vagy új processt indít: ezt a core dönti el, a
+szerver azt adja vissza, ami történt. A szkriptelt agent-futás nem foglal zárat (IF-13), a felület nem kínálja.
+
+### 11.6 Vezérlő kérések és lekérdezés
+
+![Webes felület: vezérlő kérés és lekérdezés](img/web_control.hu.svg)
+
+A szünet-, leállítás- és folytatáskérés a parancssoron át megy a `--source web` kapcsolóval, így a futás állapota
+mutatja, hogy a kérés a webről jött (IF-14). A futtató a kérést a következő ellenőrzőpontján olvassa, mint a
+parancssorból jövő kérést; a felület az eredményt a következő lekérdezéskor látja.
+
+### 11.7 Válaszok és hibák
+
+| A parancs kimenete | HTTP-státusz | Tartalom |
+|---|---|---|
+| 0-s kilépési kód | 200 | A parancs dokumentuma |
+| A `bench check` 1-es kilépési kódja (a gép nem kész) | 200 | A dokumentum; a `ready` mezője mutatja |
+| 2-es kilépési kód hibadokumentummal | 409 | A hibadokumentum |
+| 2-es kilépési kód dokumentum nélkül (a parser argumentumhibája) | 500 | A standard error szövege: hiba a szerver útvonaltáblájában |
+| Egy elindított hosszú futás a várakozási időn belül véget ért | 200 vagy 409 | A dokumentuma, a fentiek szerint (a 3-as kilépési kód, megszakítva, is 200) |
+| Nincs válasz az útvonal időkorlátján belül | 504 | A szerver hibadokumentuma |
+| Elutasított Host vagy Origin fejléc | 403 | A szerver hibadokumentuma |
+
+### 11.8 Tesztek
+
+| Réteg | Eszköz | Mit |
+|---|---|---|
+| Szerver | `unittest` a FastAPI tesztkliensével | Útvonalak, hibaleképezés, a kérések ellenőrzése; a parancssor helyett egy hamis parancs, amely a `web/fixtures/` mappából válaszol |
+| Paritás | `unittest` | Az útvonaltábla minden útvonala olyan parancsot nevez meg, amely szerepel a `bench commands --json` kimenetében; a `web/` semmit nem importál a `bench.core`-ból |
+| Komponensek | Vitest és React Testing Library | Nézetek és komponensek felvett dokumentumokkal; minden szövegkulcs mindkét nyelven |
+| Végponttól végpontig | Playwright (F lépés) | A felület a szerverrel és a hamis parancssorral, GPU és LM Studio nélkül; mérés közben nem fut |
+
+A tesztek megnevezik az általuk lefedett követelmény-azonosítókat (roadmap 25. feladat).

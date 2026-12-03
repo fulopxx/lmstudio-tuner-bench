@@ -109,7 +109,7 @@ def run_states(lang):
 # Keep it current whenever modules, entry points or external processes change.
 STRUCT_TEXT = {
     "en": {"title": "Program structure", "cmd": "bench.cmd", "cli": "bench/cli", "cli_sub": "parsing, formatting",
-           "api": "API, web UI", "api_sub": "planned (steps D to F)", "core": "bench/core",
+           "api": "web/ (API, web UI)", "api_sub": "planned (steps E, F)", "core": "bench/core",
            "modules": [("sweep.py", "sweep runner, control"), ("evaluate.py", "sweep evaluation"),
                        ("smoke.py", "helpers, smoke test"), ("progress.py", "progress sink, errors"),
                        ("agent.py", "agent runs, checks"), ("agent_report.py", "agent report"),
@@ -124,7 +124,7 @@ STRUCT_TEXT = {
            "in": "configs/, tasks/ (input)", "outp": "state/, results/, report/ (output)",
            "legend": "dashed box: planned"},
     "hu": {"title": "A program felépítése", "cmd": "bench.cmd", "cli": "bench/cli", "cli_sub": "feldolgozás, formázás",
-           "api": "API, webes felület", "api_sub": "tervezett (D–F lépés)", "core": "bench/core",
+           "api": "web/ (API, webes felület)", "api_sub": "tervezett (E, F lépés)", "core": "bench/core",
            "modules": [("sweep.py", "sweep futtató, vezérlés"), ("evaluate.py", "sweep kiértékelése"),
                        ("smoke.py", "segédek, smoke teszt"), ("progress.py", "előrehaladás, hibák"),
                        ("agent.py", "agent-futás, ellenőrzés"), ("agent_report.py", "agent riport"),
@@ -174,7 +174,7 @@ def structure(lang):
                 mono=False)
     out.append(f'<path d="M220,42 H276" {line} marker-end="url(#a)"/>')
     out.append(f'<path d="M390,64 V96" {line} marker-end="url(#a)"/>')
-    out.append(f'<path d="M660,64 V96" {line} stroke-dasharray="5 4" marker-end="url(#a)"/>')
+    out.append(f'<path d="M560,42 H504" {line} stroke-dasharray="5 4" marker-end="url(#a)"/>')  # web/ runs the CLI
     out.append(f'<rect x="40" y="100" width="720" height="{170 + dy}" rx="12" fill="#f1f8ff" stroke="#1c7ed6" '
                'stroke-width="1.5"/>')
     out.append(f'<text x="56" y="122" font-size="14" font-weight="600" font-family="Consolas, monospace" '
@@ -207,7 +207,7 @@ def structure(lang):
 CONTROL_TEXT = {
     "en": {"title": "Control interface", "cli": "bench CLI", "cli_sub": "text or --json", "web": "Web (React)",
            "web_sub": "steps E and F", "api": "API (FastAPI)", "api_sub": "127.0.0.1, /api/v1",
-           "core": "bench/core", "core_sub": "one function = one CLI command = one API route, same JSON",
+           "core": "bench/core", "core_sub": "one function = one CLI command = one API route; the API runs the CLI, same JSON",
            "runner": "Runner process", "runner_sub": "python -m bench.cli run / agent run",
            "state": "state/runs/<id>/", "files": ["status.json: state, heartbeat", "control.json: request, source",
                                                   "progress.log: log for the interface", "plan, results, reports",
@@ -215,7 +215,7 @@ CONTROL_TEXT = {
            "lms": "harness, lms, LM Studio", "legend": "dashed: later steps"},
     "hu": {"title": "Vezérlő interfész", "cli": "bench CLI", "cli_sub": "szöveg vagy --json", "web": "Web (React)",
            "web_sub": "E és F lépés", "api": "API (FastAPI)", "api_sub": "127.0.0.1, /api/v1",
-           "core": "bench/core", "core_sub": "egy függvény = egy CLI-parancs = egy API-útvonal, azonos JSON",
+           "core": "bench/core", "core_sub": "egy függvény = egy CLI-parancs = egy API-útvonal; az API a CLI-t futtatja, azonos JSON",
            "runner": "Futtató folyamat", "runner_sub": "python -m bench.cli run / agent run",
            "state": "state/runs/<id>/", "files": ["status.json: állapot, szívverés", "control.json: kérés, forrás",
                                                   "progress.log: napló a felületnek", "terv, eredmények, riportok",
@@ -240,7 +240,7 @@ def control(lang):
     out.append(f'<path d="M500,44 H556" {line} stroke-dasharray="5 4" marker-end="url(#a)"/>')
     out += _box(40, 110, 720, 60, t["core"], t["core_sub"], fill="#f1f8ff", stroke="#1c7ed6")
     out.append(f'<path d="M150,68 V106" {line} marker-end="url(#a)"/>')
-    out.append(f'<path d="M660,68 V106" {line} stroke-dasharray="5 4" marker-end="url(#a)"/>')
+    out.append(f'<path d="M660,68 V88 H230 V72" {line} stroke-dasharray="5 4" marker-end="url(#a)"/>')  # runs the CLI
     out += _box(40, 220, 340, 48, t["runner"], t["runner_sub"], fill="#fff3bf", stroke="#f08c00", mono=False)
     out.append(f'<path d="M210,170 V216" {line} marker-end="url(#a)"/>')
     out.append('<rect x="440" y="210" width="320" height="150" rx="8" fill="#fff9db" stroke="#f08c00" '
@@ -349,11 +349,212 @@ def sequence_states(lang):
     return "\n".join(out) + "\n"
 
 
+# Web interface (architecture section 11, requirements section 12, agreed 2026-12-03). The server reaches the core only
+# through the command line (`bench ... --json`); it reads two state files directly. Keep it current with section 11.
+WEB_TEXT = {
+    "en": {"title": "Web interface: components and communication",
+           "browser": "Browser: web UI (React)", "browser_sub": "web/frontend: Mantine, ECharts, Lucide; en and hu",
+           "http": "HTTP and JSON under /api/v1, polling every 3 s",
+           "server": "web/server (FastAPI on uvicorn)", "server_sub": "127.0.0.1:8770; Host and Origin check; route table",
+           "short": "bench <command> --json", "short_sub": "short command: the server waits for its output",
+           "long": "bench run | agent run | sequence | resume", "long_sub": "long run: detached process, outlives the server",
+           "core": "bench/core", "core_sub": "the same core functions as for a user at the command line",
+           "state": "state/runs/<id>/: status.json, control.json, progress.log   state/active.json: GPU lock",
+           "state2": "results/, report/: result rows and reports",
+           "direct": "direct read: progress.log, active.json",
+           "legend_planned": "dashed box: planned (steps E, F)", "legend_read": "dotted: direct file read"},
+    "hu": {"title": "Webes felület: komponensek és kommunikáció",
+           "browser": "Böngésző: webes felület (React)", "browser_sub": "web/frontend: Mantine, ECharts, Lucide; en és hu",
+           "http": "HTTP és JSON a /api/v1 alatt, lekérdezés 3 mp-enként",
+           "server": "web/server (FastAPI, uvicornon)", "server_sub": "127.0.0.1:8770; Host- és Origin-ellenőrzés; útvonaltábla",
+           "short": "bench <parancs> --json", "short_sub": "rövid parancs: a szerver megvárja a kimenetét",
+           "long": "bench run | agent run | sequence | resume", "long_sub": "hosszú futás: leválasztott process, túléli a szervert",
+           "core": "bench/core", "core_sub": "ugyanazok a core-függvények, mint parancssori használatkor",
+           "state": "state/runs/<id>/: status.json, control.json, progress.log   state/active.json: GPU-zár",
+           "state2": "results/, report/: eredménysorok és riportok",
+           "direct": "közvetlen olvasás: progress.log, active.json",
+           "legend_planned": "szaggatott doboz: tervezett (E, F lépés)", "legend_read": "pontozott: közvetlen fájlolvasás"},
+}
+
+
+def web_components(lang):
+    t = WEB_TEXT[lang]
+    line = 'fill="none" stroke="#495057" stroke-width="1.5"'
+    out = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540" '
+        f'role="img" aria-label="{escape(t["title"])}" font-family="Segoe UI, Arial, sans-serif">',
+        '<rect width="800" height="540" fill="#ffffff"/>',
+        '<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" '
+        'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>',
+        f'<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">{escape(t["title"])}</text>',
+    ]
+    out += _box(180, 48, 440, 48, t["browser"], t["browser_sub"], dashed=True, mono=False, stroke="#868e96")
+    out.append(f'<path d="M400,96 V136" {line} marker-end="url(#a)"/>')
+    out.append(f'<text x="410" y="121" font-size="11.5" fill="#343a40">{escape(t["http"])}</text>')
+    out += _box(180, 140, 440, 48, t["server"], t["server_sub"], dashed=True, mono=False, stroke="#868e96")
+    out.append(f'<path d="M290,188 V236" {line} marker-end="url(#a)"/>')
+    out.append(f'<path d="M510,188 V236" {line} marker-end="url(#a)"/>')
+    out += _box(40, 240, 340, 48, t["short"], t["short_sub"], fill="#d0ebff", stroke="#1c7ed6")
+    out += _box(420, 240, 340, 48, t["long"], t["long_sub"], fill="#fff3bf", stroke="#f08c00")
+    out.append(f'<path d="M210,288 V326" {line} marker-end="url(#a)"/>')
+    out.append(f'<path d="M590,288 V326" {line} marker-end="url(#a)"/>')
+    out += _box(40, 330, 720, 48, t["core"], t["core_sub"], fill="#f1f8ff", stroke="#1c7ed6")
+    out.append(f'<path d="M400,378 V412" {line} marker-end="url(#a)"/>')
+    out.append('<rect x="40" y="416" width="720" height="62" rx="8" fill="#fff9db" stroke="#f08c00" '
+               'stroke-width="1.5"/>')
+    out.append(f'<text x="56" y="440" font-size="12" font-family="Consolas, monospace" fill="#212529">'
+               f'{escape(t["state"])}</text>')
+    out.append(f'<text x="56" y="464" font-size="12" font-family="Consolas, monospace" fill="#212529">'
+               f'{escape(t["state2"])}</text>')
+    out.append(f'<path d="M620,164 H782 V447 H764" {line} stroke-dasharray="2 3" marker-end="url(#a)"/>')
+    out.append(f'<text x="776" y="208" text-anchor="end" font-size="11.5" fill="#343a40">{escape(t["direct"])}</text>')
+    out += [
+        '<rect x="40" y="500" width="30" height="16" rx="4" fill="#ffffff" stroke="#868e96" stroke-width="1.5" '
+        'stroke-dasharray="5 4"/>',
+        f'<text x="78" y="512" font-size="12" fill="#495057">{escape(t["legend_planned"])}</text>',
+        '<path d="M400,508 H440" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 3"/>',
+        f'<text x="448" y="512" font-size="12" fill="#495057">{escape(t["legend_read"])}</text>',
+        "</svg>",
+    ]
+    return "\n".join(out) + "\n"
+
+
+def _sequence_diagram(title, actors, steps, legend):
+    """A small sequence diagram. actors: [(name, sub)]; steps: (kind, from, to, label) with kind "msg" (call),
+    "reply" (dashed), "read" (dotted, direct file read), "self" (action inside one actor) or "note" (a line of text
+    over the whole width; from and to are ignored)."""
+    n = len(actors)
+    xs = [80 + i * (640 / (n - 1)) for i in range(n)]
+    top, dy = 110, 38
+    h = top + dy * len(steps) + 70
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 {h}" width="800" height="{h}" '
+        f'role="img" aria-label="{escape(title)}" font-family="Segoe UI, Arial, sans-serif">',
+        f'<rect width="800" height="{h}" fill="#ffffff"/>',
+        '<defs><marker id="q" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" '
+        'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>',
+        f'<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">{escape(title)}</text>',
+    ]
+    w = min(150, 640 / (n - 1) - 12)
+    for x, (name, sub) in zip(xs, actors):
+        out.append(f'<line x1="{x}" y1="86" x2="{x}" y2="{h - 50}" stroke="#adb5bd" stroke-width="1.2" '
+                   'stroke-dasharray="4 4"/>')
+        out += _box(x - w / 2, 44, w, 42, name, sub, fill="#f1f8ff", stroke="#1c7ed6", mono=False)
+    for i, (kind, a, b, label) in enumerate(steps):
+        y = top + dy * i + 14
+        if kind == "note":
+            out.append(f'<rect x="30" y="{y - 15}" width="740" height="22" rx="4" fill="#f8f9fa" stroke="#dee2e6"/>')
+            out.append(f'<text x="40" y="{y}" font-size="11.5" font-style="italic" fill="#495057">{escape(label)}</text>')
+            continue
+        x1 = xs[a]
+        if kind == "self":
+            out.append(f'<path d="M{x1},{y - 6} H{x1 + 26} V{y + 8} H{x1 + 4}" fill="none" stroke="#495057" '
+                       'stroke-width="1.5" marker-end="url(#q)"/>')
+            out.append(f'<text x="{x1 + 32}" y="{y + 4}" font-size="11.5" fill="#343a40">{escape(label)}</text>')
+            continue
+        x2 = xs[b]
+        dash = {"msg": "", "reply": ' stroke-dasharray="5 4"', "read": ' stroke-dasharray="2 3"'}[kind]
+        end = x2 - 4 if x2 > x1 else x2 + 4
+        out.append(f'<path d="M{x1},{y + 6} H{end}" fill="none" stroke="#495057" stroke-width="1.5"{dash} '
+                   'marker-end="url(#q)"/>')
+        out.append(f'<text x="{min(x1, x2) + 8}" y="{y}" font-size="11.5" fill="#343a40">{escape(label)}</text>')
+    lx = 20
+    for style, text in legend:
+        out.append(f'<path d="M{lx},{h - 22} H{lx + 36}" stroke="#495057" stroke-width="1.5"{style}/>')
+        out.append(f'<text x="{lx + 44}" y="{h - 18}" font-size="12" fill="#495057">{escape(text)}</text>')
+        lx += 44 + 7 * len(text) + 30
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+WEB_SEQ_LEGEND = {
+    "en": [("", "call"), (' stroke-dasharray="5 4"', "answer"), (' stroke-dasharray="2 3"', "direct file read")],
+    "hu": [("", "hívás"), (' stroke-dasharray="5 4"', "válasz"), (' stroke-dasharray="2 3"', "közvetlen fájlolvasás")],
+}
+WEB_START_TEXT = {
+    "en": {"title": "Web interface: starting a long run",
+           "actors": [("Browser", "web UI"), ("web/server", "API"), ("bench CLI", "detached process"),
+                      ("bench/core", "and state/")],
+           "steps": [("msg", 0, 1, "POST /api/v1/runs: grid, models, options"),
+                     ("msg", 1, 2, "start detached: python -m bench.cli run … --json"),
+                     ("msg", 2, 3, "start_run: plan, GPU lock with its PID"),
+                     ("read", 1, 3, "read state/active.json every 0.25 s, at most 10 s"),
+                     ("note", 0, 0, "case A: the lock names the PID of the started process"),
+                     ("reply", 1, 0, "202: run id"),
+                     ("note", 0, 0, "case B: the process ends first (refused, e.g. another run is active)"),
+                     ("reply", 2, 1, "error document on stdout, exit code 2"),
+                     ("reply", 1, 0, "409: the same error document"),
+                     ("note", 0, 0, "the run goes on without the server; the browser follows it by polling"),
+                     ("self", 2, 2, "measures; writes status.json, progress.log")]},
+    "hu": {"title": "Webes felület: hosszú futás indítása",
+           "actors": [("Böngésző", "webes felület"), ("web/server", "API"), ("bench CLI", "leválasztott process"),
+                      ("bench/core", "és state/")],
+           "steps": [("msg", 0, 1, "POST /api/v1/runs: rács, modellek, opciók"),
+                     ("msg", 1, 2, "leválasztott indítás: python -m bench.cli run … --json"),
+                     ("msg", 2, 3, "start_run: terv, GPU-zár a PID-jével"),
+                     ("read", 1, 3, "state/active.json olvasása 0,25 mp-enként, legfeljebb 10 mp"),
+                     ("note", 0, 0, "A eset: a zár az elindított process PID-jét tartalmazza"),
+                     ("reply", 1, 0, "202: futásazonosító"),
+                     ("note", 0, 0, "B eset: a process előbb kilép (elutasítva, pl. másik futás aktív)"),
+                     ("reply", 2, 1, "hibadokumentum a stdouton, kilépési kód 2"),
+                     ("reply", 1, 0, "409: ugyanaz a hibadokumentum"),
+                     ("note", 0, 0, "a futás a szerver nélkül is megy; a böngésző lekérdezéssel követi"),
+                     ("self", 2, 2, "mér; írja: status.json, progress.log")]},
+}
+WEB_CONTROL_TEXT = {
+    "en": {"title": "Web interface: a control request and polling",
+           "actors": [("Browser", "web UI"), ("web/server", "API"), ("bench CLI", "short command"),
+                      ("state/runs/<id>/", "control, status"), ("Runner", "the running run")],
+           "steps": [("msg", 0, 1, "POST /runs/current/pause"),
+                     ("msg", 1, 2, "bench pause --source web --json"),
+                     ("msg", 2, 3, "control.json: pause, source web"),
+                     ("reply", 2, 1, "request JSON, exit 0"),
+                     ("reply", 1, 0, "200: the same JSON"),
+                     ("read", 4, 3, "reads control.json at its checkpoint"),
+                     ("self", 4, 4, "pauses"),
+                     ("msg", 4, 3, "status.json: paused"),
+                     ("note", 0, 0, "every 3 s while the run view is open:"),
+                     ("msg", 0, 1, "GET /runs/current"),
+                     ("msg", 1, 2, "bench status --json"),
+                     ("read", 2, 3, "status.json, control.json"),
+                     ("reply", 2, 1, "status JSON"),
+                     ("reply", 1, 0, "state paused, last request from web")]},
+    "hu": {"title": "Webes felület: vezérlő kérés és lekérdezés",
+           "actors": [("Böngésző", "webes felület"), ("web/server", "API"), ("bench CLI", "rövid parancs"),
+                      ("state/runs/<id>/", "control, status"), ("Futtató", "a futó futás")],
+           "steps": [("msg", 0, 1, "POST /runs/current/pause"),
+                     ("msg", 1, 2, "bench pause --source web --json"),
+                     ("msg", 2, 3, "control.json: pause, forrás web"),
+                     ("reply", 2, 1, "kérés JSON, kilépés 0"),
+                     ("reply", 1, 0, "200: ugyanaz a JSON"),
+                     ("read", 4, 3, "olvassa a control.json-t az ellenőrzőpontján"),
+                     ("self", 4, 4, "szünetel"),
+                     ("msg", 4, 3, "status.json: paused"),
+                     ("note", 0, 0, "3 mp-enként, amíg a futás nézete nyitva van:"),
+                     ("msg", 0, 1, "GET /runs/current"),
+                     ("msg", 1, 2, "bench status --json"),
+                     ("read", 2, 3, "status.json, control.json"),
+                     ("reply", 2, 1, "állapot JSON"),
+                     ("reply", 1, 0, "állapot paused, utolsó kérés a webről")]},
+}
+
+
+def web_start(lang):
+    t = WEB_START_TEXT[lang]
+    return _sequence_diagram(t["title"], t["actors"], t["steps"], WEB_SEQ_LEGEND[lang])
+
+
+def web_control(lang):
+    t = WEB_CONTROL_TEXT[lang]
+    return _sequence_diagram(t["title"], t["actors"], t["steps"], WEB_SEQ_LEGEND[lang])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for lang, suffix in (("en", ""), ("hu", ".hu")):
         for name, build in (("run_states", run_states), ("structure", structure), ("control", control),
-                            ("sequence_states", sequence_states)):
+                            ("sequence_states", sequence_states), ("web_components", web_components),
+                            ("web_start", web_start), ("web_control", web_control)):
             p = OUT / f"{name}{suffix}.svg"
             p.write_text(build(lang), encoding="utf-8")
             print("written", p)

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 598" width="800" height="598" role="img" aria-label="Web interface: starting a long run" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="598" fill="#ffffff"/>
+<defs><marker id="q" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">Web interface: starting a long run</text>
+<line x1="80.0" y1="86" x2="80.0" y2="548" stroke="#adb5bd" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="5.0" y="44" width="150" height="42" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="80.0" y="61" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Browser</text>
+<text x="80.0" y="79" text-anchor="middle" font-size="11" fill="#495057">web UI</text>
+<line x1="293.33333333333337" y1="86" x2="293.33333333333337" y2="548" stroke="#adb5bd" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="218.33333333333337" y="44" width="150" height="42" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="293.33333333333337" y="61" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">web/server</text>
+<text x="293.33333333333337" y="79" text-anchor="middle" font-size="11" fill="#495057">API</text>
+<line x1="506.6666666666667" y1="86" x2="506.6666666666667" y2="548" stroke="#adb5bd" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="431.6666666666667" y="44" width="150" height="42" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="506.6666666666667" y="61" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">bench CLI</text>
+<text x="506.6666666666667" y="79" text-anchor="middle" font-size="11" fill="#495057">detached process</text>
+<line x1="720.0" y1="86" x2="720.0" y2="548" stroke="#adb5bd" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="645.0" y="44" width="150" height="42" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="720.0" y="61" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">bench/core</text>
+<text x="720.0" y="79" text-anchor="middle" font-size="11" fill="#495057">and state/</text>
+<path d="M80.0,130 H289.33333333333337" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#q)"/>
+<text x="88.0" y="124" font-size="11.5" fill="#343a40">POST /api/v1/runs: grid, models, options</text>
+<path d="M293.33333333333337,168 H502.6666666666667" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#q)"/>
+<text x="301.33333333333337" y="162" font-size="11.5" fill="#343a40">start detached: python -m bench.cli run … --json</text>
+<path d="M506.6666666666667,206 H716.0" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#q)"/>
+<text x="514.6666666666667" y="200" font-size="11.5" fill="#343a40">start_run: plan, GPU lock with its PID</text>
+<path d="M293.33333333333337,244 H716.0" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#q)"/>
+<text x="301.33333333333337" y="238" font-size="11.5" fill="#343a40">read state/active.json every 0.25 s, at most 10 s</text>
+<rect x="30" y="261" width="740" height="22" rx="4" fill="#f8f9fa" stroke="#dee2e6"/>
+<text x="40" y="276" font-size="11.5" font-style="italic" fill="#495057">case A: the lock names the PID of the started process</text>
+<path d="M293.33333333333337,320 H84.0" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#q)"/>
+<text x="88.0" y="314" font-size="11.5" fill="#343a40">202: run id</text>
+<rect x="30" y="337" width="740" height="22" rx="4" fill="#f8f9fa" stroke="#dee2e6"/>
+<text x="40" y="352" font-size="11.5" font-style="italic" fill="#495057">case B: the process ends first (refused, e.g. another run is active)</text>
+<path d="M506.6666666666667,396 H297.33333333333337" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#q)"/>
+<text x="301.33333333333337" y="390" font-size="11.5" fill="#343a40">error document on stdout, exit code 2</text>
+<path d="M293.33333333333337,434 H84.0" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#q)"/>
+<text x="88.0" y="428" font-size="11.5" fill="#343a40">409: the same error document</text>
+<rect x="30" y="451" width="740" height="22" rx="4" fill="#f8f9fa" stroke="#dee2e6"/>
+<text x="40" y="466" font-size="11.5" font-style="italic" fill="#495057">the run goes on without the server; the browser follows it by polling</text>
+<path d="M506.6666666666667,498 H532.6666666666667 V512 H510.6666666666667" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#q)"/>
+<text x="538.6666666666667" y="508" font-size="11.5" fill="#343a40">measures; writes status.json, progress.log</text>
+<path d="M20,576 H56" stroke="#495057" stroke-width="1.5"/>
+<text x="64" y="580" font-size="12" fill="#495057">call</text>
+<path d="M122,576 H158" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="166" y="580" font-size="12" fill="#495057">answer</text>
+<path d="M238,576 H274" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 3"/>
+<text x="282" y="580" font-size="12" fill="#495057">direct file read</text>
+</svg>

@@ -13,9 +13,9 @@
 <path d="M500,44 H556" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
 <rect x="40" y="110" width="720" height="60" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
 <text x="400.0" y="127" text-anchor="middle" font-size="14" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench/core</text>
-<text x="400.0" y="145" text-anchor="middle" font-size="11" fill="#495057">one function = one CLI command = one API route, same JSON</text>
+<text x="400.0" y="145" text-anchor="middle" font-size="11" fill="#495057">one function = one CLI command = one API route; the API runs the CLI, same JSON</text>
 <path d="M150,68 V106" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
-<path d="M660,68 V106" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<path d="M660,68 V88 H230 V72" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
 <rect x="40" y="220" width="340" height="48" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
 <text x="210.0" y="237" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Runner process</text>
 <text x="210.0" y="255" text-anchor="middle" font-size="11" fill="#495057">python -m bench.cli run / agent run</text>

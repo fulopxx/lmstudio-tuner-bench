@@ -681,3 +681,83 @@ branchen szándékosan hiányzó harness-csomagokkal (CI-08).
 **Nem része a 31. feladatnak:** Linux- vagy macOS-futtató, élő tesztek, branch-védelmi szabályok (repository-beállítás,
 a tulajdonos dönt róla), kiadás-automatizálás, konténerek (a roadmap „Konténerek” döntése), automatikus
 függőségfrissítés.
+
+## 12. Webes felület (E és F lépés)
+
+Elfogadva 2026-12-03-án ([architektúra](architecture.hu.md), 11. pont). Mit kell tudnia a `web/` mappában lévő webes
+felületnek és a szerverének, és milyen core- és parancssori bővítésekre van előbb szüksége (WEB-30–WEB-34; ahogy a 8.
+pontban, mindegyik előbb a core-ba és a CLI-be kerül, mielőtt egy útvonal használja). Az IF-02–IF-04 (8. pont) a
+szerverre is vonatkozik. Állapot 2026-12-03-án (tény): a `web/` mappa nem létezik; a `bench pause`, `bench stop` és
+`bench resume` a `cli` forrást rögzíti, más forráshoz nincs kapcsolója; a `bench status` csak az aktív futást vagy a
+legutóbbi sweepet mutatja; nincs parancs, amely a rácsfájlokat listázza; a `bench evaluate` nem jelöl Pareto-frontot; a
+Python-rész csak a standard könyvtárat használja.
+
+**Szerver és hozzáférés a core-hoz**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-01 | A szervernek a core minden adatát a `bench` parancssor `--json` kapcsolós, külön processként való futtatásával kell megszereznie | Egy út a core felé; a CLI-paritás a felépítésből következik (IF-02) | teszt | ⚪ |
+| WEB-02 | A `web/` egyetlen modulja sem importálhatja a `bench.core` vagy `bench.cli` csomagot | A vékony réteg szabályát (roadmap 3. pont) teszt ellenőrzi, nem csak átnézés | teszt | ⚪ |
+| WEB-03 | A szervernek minden API-útvonalat egyetlen útvonaltáblában kell felsorolnia, a futtatott paranccsal együtt | Egy hely a parity tesztnek és a dokumentációnak ([architektúra](architecture.hu.md), 11.4 pont) | teszt | ⚪ |
+| WEB-04 | Az útvonaltáblában megnevezett minden parancsnak szerepelnie kell a `bench commands --json` parancsfájában | A CLI-megfelelő nélküli API-műveletet teszt találja meg (a roadmap „Grafikus réteg” döntése) | teszt | ⚪ |
+| WEB-05 | Ha egy parancs 0-s kóddal lép ki, a szervernek a JSON-dokumentumát változatlanul, 200-as státusszal kell visszaadnia | A felület ugyanazt az adatot látja, mint a `--json` (IF-01, IF-02) | teszt | ⚪ |
+| WEB-06 | Ha egy parancs 2-es kóddal lép ki és hibadokumentumot ír, a szervernek ezt a dokumentumot 409-es státusszal kell visszaadnia | A core elutasításai az üzenetükkel együtt jutnak el a felülethez | teszt | ⚪ |
+| WEB-07 | Ha egy parancs 2-es kóddal, JSON-dokumentum nélkül lép ki, a szervernek 500-as státusszal és a standard error szövegével kell válaszolnia | Az argumentumhiba az útvonaltábla hibája, és nem tűnhet a core elutasításának | teszt | ⚪ |
+| WEB-08 | Amikor a szerver egy futás `progress.log` fájlját olvassa, a kért bájt-offsettől kezdődő sorokat és az új offsetet kell visszaadnia, és nem írhat a fájlba | A napló követhető anélkül, hogy minden alkalommal az elejéről olvasnánk ([architektúra](architecture.hu.md), 10. pont, 5. döntés) | teszt | ⚪ |
+
+**Hosszú futások**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-10 | Ha egy útvonal sweepet, agent-futást, sorozatot vagy folytatást indít, a szervernek a parancssort olyan processként kell indítania, amely a szerver leállása után is fut tovább | IF-04: a futás túléli a szerver újraindítását | teszt, élő | ⚪ |
+| WEB-11 | Egy ilyen process indítása után a szervernek 10 mp-en belül válaszolnia kell: 202-es státusszal és a futásazonosítóval, ha a `state/active.json` a processt nevezi meg, különben a process dokumentumával, ha az már kilépett | A felület azonnal tudja, melyik futást indította, vagy miért utasították el az indítást | teszt | ⚪ |
+| WEB-12 | A felület nem kínálhat szkriptelt agent-futást (`--scripted`) | A szkriptelt futás nem foglal zárat, így az azonosítója így nem található meg; ez tesztelőeszköz (IF-13) | átnézés | ⚪ |
+
+**A kérések ellenőrzése**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-20 | Ha egy kérés Host fejléce nem a szerver `127.0.0.1:<port>` vagy `localhost:<port>` címe, a szervernek 403-as státusszal el kell utasítania | Védelem a DNS rebinding ellen: a szerver processeket indít | teszt | ⚪ |
+| WEB-21 | Ha egy POST kérés Origin fejléce nem a szerver saját originje, a szervernek 403-as státusszal el kell utasítania | Egy másik weboldal ugyanabban a böngészőben nem indíthat és nem vezérelhet futást | teszt | ⚪ |
+| WEB-22 | A szerver nem küldhet CORS-fejlécet | Más origin nem olvashatja a válaszokat | teszt | ⚪ |
+
+**Core- és parancssori bővítések**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-30 | A `bench pause`, `bench stop` és `bench resume` parancsnak el kell fogadnia a `--source` kapcsolót a `cli` (alapérték) és `web` értékkel, és ezt az értéket kell a kérés forrásaként rögzítenie | A webről jövő kérés annak is látszik (IF-14); a szerver a parancssort futtatja (WEB-01) | teszt | ⚪ |
+| WEB-31 | A `bench status --run <id>` parancsnak a megadott futás állapotát kell kiírnia, ugyanazokkal a mezőkkel, mint a `bench status` az aktív futásnál | A felület egy leállított vagy kész futást a Mérés nézetében nyit meg | teszt | ⚪ |
+| WEB-32 | A `bench grids` parancsnak a `configs/` minden rácsfájlját listáznia kell a nevével és a jobok számával; azt a fájlt, amelyet egy futás elutasítana, a problémájával együtt kell listáznia | A Terv lépés úgy kínálja a rácsokat, hogy maga nem olvas fájlokat | teszt | ⚪ |
+| WEB-33 | A `bench evaluate` parancsnak modellenként meg kell jelölnie a VRAM-csúcs és a becsült idő Pareto-frontján lévő konfigurációkat | A Pareto-grafikon (1. pont) a core adatait rajzolja (a webes koncepció C13 jelöltje) | teszt | ⚪ |
+| WEB-34 | A repositorynak tartalmaznia kell egy kezdő rácsot a 4096, 8192 és 16384 kontextushosszal | Kezdő mód (a webes koncepció K3 döntése; a 3 ismétlést a `--repeats` adja); a rács többi betöltési beállításáról a megírásakor döntünk | átnézés | ⚪ |
+
+**Felület**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-40 | Amíg egy futás nézete nyitva van, a felületnek 3 mp-enként le kell kérnie a futás állapotát | A webes koncepció döntése, amíg a roadmap 12. feladata meg nem méri a böngésző terhelését | teszt | ⚪ |
+| WEB-41 | Lekérdezés közben a felületnek jeleznie kell, hogy az oldal a futás befolyásolása nélkül bezárható | A futás nem függ a böngészőtől | teszt | ⚪ |
+| WEB-42 | A felületnek a terv kapcsolóinak alapértékét, választható értékeit és leírását a `bench commands --json` kimenetéből kell vennie | Nincs a kapcsolóknak második másolata, amely eltérhetne a parancssortól (CL-08) | teszt | ⚪ |
+| WEB-43 | A felület minden szövegének az `en.json` és `hu.json` nyelvi fájlból kell jönnie; egy tesztnek hibát kell adnia, ha egy kulcs valamelyikből hiányzik | Kétnyelvű felület, alapértelmezetten angol (1. pont) | teszt | ⚪ |
+| WEB-44 | Ha egy dokumentum `schema_version` értékét a felület nem ismeri, a nézet helyett a dokumentumot megnevező hibát kell mutatnia | Az ismeretlen formátum kiderül, nem rosszul olvasódik (IF-23) | teszt | ⚪ |
+| WEB-45 | A felület nem küldhet kérést a saját szerverén kívüli hostra; a betűket és ikonokat a szervernek kell kiszolgálnia | Helyi használat; mérés közben nincs külső kérés | teszt | ⚪ |
+| WEB-46 | Ha a `web/frontend/dist/` létezik, a szervernek ki kell szolgálnia a buildelt felületet | A felület használatához nem kell Node.js (1. pont) | teszt | ⚪ |
+| WEB-47 | Egy futás és egy sorozat minden állapotában ([architektúra](architecture.hu.md), 5. pont) a felület csak azokat a műveleteket kínálhatja, amelyeket a parancssor abban az állapotban elfogad | A felület nem kínálhatja, amit a core elutasít (roadmap F lépés); az állapotok és műveletek táblázata az F lépésben, a vezérlő nézetek előtt készül | teszt | ⚪ |
+
+**Függőségek és tesztek**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-50 | Minden webes függőséget pontosan egy verzióra kell rögzíteni a `web/server/requirements.txt` fájlban, vagy a `web/frontend/package.json` fájlban a lock fájljával | A függőségeket a tulajdonos telepíti, rögzített verzióval | átnézés | ⚪ |
+| WEB-51 | Az ECharts csak akkor léphet új főverzióra, ha a rögzített `echarts-for-react` a peer dependency tartományában támogatja azt a verziót | Az `echarts-for-react` késéssel követi az ECharts főverzióit ([architektúra](architecture.hu.md), 11.1 pont, 5. döntés) | átnézés | ⚪ |
+| WEB-52 | A szervertesztek és a végponttól végpontig tartó tesztek egy hamis parancssor ellen fussanak, amely felvett dokumentumokból válaszol, GPU és LM Studio nélkül | A webes tesztek fejlesztés közben és a CI-ben is futtathatók (CI-07) | teszt | ⚪ |
+| WEB-53 | A WEB-52 felvett dokumentumait egy szkriptnek kell előállítania, amely a valódi parancssort előkészített állapotfájlokon futtatja | A hamis parancs válaszai nem térhetnek el észrevétlenül a valódi `--json` kimenettől | átnézés | ⚪ |
+
+**Ellenőrzési terv:** offline tesztek azonosítónként, mindegyik megnevezi az azonosítóit; az F lépés után élő
+ellenőrzés egy kis modellel: indítás, szünet, leállítás és folytatás a webről, a `web` forrás a `bench status`
+kimenetében, a szerver újraindítása futás közben (WEB-10, WEB-11, WEB-30).
+
+**Nyitott, még nem követelmény:** az export formátuma (a webes koncepció C15 jelöltje: Markdown és CSV a core-ból, vagy
+grafikonos Excel-munkafüzet, amelyhez új függőség kell, például az `openpyxl`; az export tervezésekor dől el); becsült
+futásidő az indítás előtt (C5), a kezdő rács mért idejével együtt (K3); a „dashboard nyitva volt” jelző és a böngésző
+terhelése (1. pont, roadmap 12. feladat); a webes tesztek futtatása a CI workflow-ban.
