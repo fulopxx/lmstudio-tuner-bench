@@ -1,0 +1,51 @@
+// Typed client of the server routes (architecture section 11.4). Every document is checked for its schema_version
+// before a view uses it (WEB-44); an error document of the command line or the server becomes an ApiError.
+
+export const API = "/api/v1";
+export const KNOWN_SCHEMA_VERSION = 1;
+
+/** An answer the view cannot use: an error document (409, 422, 500, ...), an unknown version or a broken answer. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly route: string,
+    readonly status: number | null,
+    readonly kind: "error" | "version" | "network",
+  ) {
+    super(message);
+  }
+}
+
+type Params = Record<string, string | number | boolean | undefined>;
+
+function url(route: string, params?: Params): string {
+  const query = new URLSearchParams();
+  for (const [k, v] of Object.entries(params ?? {})) if (v !== undefined) query.set(k, String(v));
+  const q = query.toString();
+  return `${API}${route}${q ? `?${q}` : ""}`;
+}
+
+/** GET a route and return its document, checked for its version. */
+export async function getDoc<T extends { schema_version: number }>(route: string, params?: Params): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url(route, params), { headers: { Accept: "application/json" } });
+  } catch (e) {
+    throw new ApiError(e instanceof Error ? e.message : String(e), route, null, "network");
+  }
+  let doc: unknown;
+  try {
+    doc = await res.json();
+  } catch {
+    throw new ApiError(`answer of ${route} is not JSON (HTTP ${res.status})`, route, res.status, "network");
+  }
+  const d = doc as { schema_version?: unknown; error?: { message?: unknown } };
+  if (d && typeof d === "object" && d.error && typeof d.error === "object") {
+    throw new ApiError(String(d.error.message ?? "error"), route, res.status, "error");
+  }
+  if (!res.ok) throw new ApiError(`HTTP ${res.status}`, route, res.status, "error");
+  if (d?.schema_version !== KNOWN_SCHEMA_VERSION) {
+    throw new ApiError(`schema_version ${String(d?.schema_version)}`, route, res.status, "version");
+  }
+  return doc as T;
+}

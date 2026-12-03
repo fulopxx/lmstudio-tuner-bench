@@ -9,6 +9,7 @@ import { ModeProvider, type Mode } from "./mode";
 import { cssVariablesResolver, theme } from "./theme/theme";
 import { NotFound } from "./views/NotFound";
 import { Overview } from "./views/overview/Overview";
+import { RunView } from "./views/run/RunView";
 
 export function Providers(props: { children: ReactNode; lang?: Lang; mode?: Mode; scheme?: "light" | "dark" }) {
   return (
@@ -26,6 +27,7 @@ export function AppRoutes() {
       <Header />
       <Routes>
         <Route path="/" element={<Overview />} />
+        <Route path="/runs/:run" element={<RunView />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

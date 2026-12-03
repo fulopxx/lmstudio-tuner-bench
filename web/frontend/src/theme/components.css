@@ -57,3 +57,63 @@ a { color: var(--accent-text); }
   text-transform: uppercase; color: var(--accent-text); }
 .page-head .page-title { margin: 0; font-size: var(--font-size-title); line-height: 1.15; font-weight: var(--weight-strong); }
 .page-head .subtitle { margin: 0; color: var(--text-muted); }
+
+/* ---- Step E3: Overview parts (from the visual reference, parts 2 and 4) ---- */
+.cols { display: grid; gap: var(--space-4); }
+.cols.c-3-2 { grid-template-columns: 3fr 2fr; }
+@media (max-width: 1100px) { .cols.c-3-2 { grid-template-columns: 1fr; } }
+.lead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Buttons; a link may look like a button */
+.btn { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-height); padding: 0 var(--space-4);
+  border-radius: var(--radius-md); border: var(--border-width) solid var(--border-control); background: var(--surface);
+  color: var(--text); font: inherit; font-size: var(--font-size-sm); white-space: nowrap; cursor: pointer; text-decoration: none; }
+.btn:hover { background: var(--surface-hover); }
+.btn.small { height: 26px; padding: 0 var(--space-3); font-size: var(--font-size-xs); }
+.btn:disabled { color: var(--text-disabled); border-style: dashed; background: transparent; cursor: not-allowed; }
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-3); }
+
+/* Fields */
+.field { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); }
+.select { height: var(--control-height); padding: 0 var(--space-3); border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border-control); background: var(--surface); color: var(--text);
+  font: inherit; font-size: var(--font-size-sm); }
+.unit { color: var(--text-muted); font-size: var(--font-size-xs); }
+.check { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+/* State tags: colour, dot and text, never colour alone (T5) */
+.tag { display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2);
+  border-radius: var(--radius-sm); border: var(--border-width) solid; font-size: var(--font-size-xs);
+  font-weight: var(--weight-strong); white-space: nowrap; }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.tag:has(> svg)::before { display: none; } /* an icon replaces the dot */
+.tag.run    { color: var(--run);    background: var(--run-bg);    border-color: var(--run-border); }
+.tag.pause  { color: var(--pause);  background: var(--pause-bg);  border-color: var(--pause-border); }
+.tag.done   { color: var(--done);   background: var(--done-bg);   border-color: var(--done-border); }
+.tag.fail   { color: var(--fail);   background: var(--fail-bg);   border-color: var(--fail-border); }
+.tag.stop   { color: var(--stop);   background: var(--stop-bg);   border-color: var(--stop-border); }
+.tag.closed { color: var(--closed); background: var(--closed-bg); border-color: var(--closed-border); }
+
+/* Progress bar */
+.progress { height: 8px; border-radius: 4px; background: var(--interval-track); overflow: hidden; margin-top: var(--space-3); }
+.progress > div { height: 100%; background: var(--accent); }
+
+/* Tables */
+.table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+.table th { text-align: left; font-weight: var(--weight-strong); color: var(--text-muted); background: var(--surface-2);
+  height: var(--table-row-height); padding: 0 var(--space-3); border-bottom: var(--border-width) solid var(--border); white-space: nowrap; }
+.table th.num { text-align: right; }
+.table td { height: var(--table-row-height); padding: 0 var(--space-3); border-bottom: var(--border-width) solid var(--border); }
+.table td.num, .table td.mono, .table td .tag { white-space: nowrap; }
+.table tbody tr:hover { background: var(--surface-hover); }
+
+/* Openable ids (comparison, section 7) */
+a.open { display: inline-flex; align-items: center; gap: 2px; }
+
+/* An answer a view cannot use */
+.error-note { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--fail-border); border-left-width: 4px; border-radius: var(--radius-md);
+  background: var(--fail-bg); color: var(--text); font-size: var(--font-size-sm); }
+.error-note > svg { color: var(--fail); flex: none; margin-top: 2px; }
