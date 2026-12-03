@@ -194,7 +194,7 @@ def cmd_run(a):
 
 
 def cmd_resume(a):
-    result = sweep.resume_run(a.run, a.from_job, a.redo_failed, a.allow_env_change)
+    result = sweep.resume_run(a.run, a.from_job, a.redo_failed, a.allow_env_change, a.source)
     if a.json:
         return out_json(result, result["exit_code"])
     if result["message"]:
@@ -225,7 +225,7 @@ def cmd_status(a):
 
 def cmd_control(a):
     try:
-        result = sweep.request_control(a.cmd, a.now)
+        result = sweep.request_control(a.cmd, a.now, a.source)
     except CoreError as e:
         if a.json:
             return error_json(e, e.code)
@@ -325,6 +325,7 @@ def add_sweep_commands(sub):
                        ("stop", "ask the active run to stop; a sweep can be resumed later, also after a reboot")):
         p = command(sub, name, text)
         p.add_argument("--now", action="store_true", help=f"{name} at once instead of after the current job")
+        add_source_option(p)
     m = command(sub, "resume", "continue a sweep or a sequence: the same process if it is paused, otherwise restart "
                                "it from disk")
     option(m, "--run", help="run id (see `bench runs`)", rule="the latest sweep")
@@ -332,6 +333,7 @@ def add_sweep_commands(sub):
     m.add_argument("--redo-failed", action="store_true", help="measure the failed jobs again")
     m.add_argument("--allow-env-change", action="store_true",
                    help="continue even if the runtime or driver differs from the one the run started with")
+    add_source_option(m)
     e = command(sub, "evaluate", "rank configurations of a finished sweep (offline)")
     option(e, "--run", help="run id (see `bench runs`)", rule="the latest sweep")
     e.add_argument("--in-tokens", type=int, default=2000,
@@ -345,6 +347,12 @@ def add_sweep_commands(sub):
     x = command(sub, "close", "mark an unfinished run or sequence as closed (IF-22, IF-48)")
     x.add_argument("run", help="run id (see `bench runs`)")
     x.add_argument("--reason", help="why the run is closed (kept in its status)")
+
+
+def add_source_option(parser):
+    """WEB-30: who asks (IF-14); the web server runs the command line with `--source web`."""
+    parser.add_argument("--source", choices=("cli", "web"), default="cli",
+                        help="the source recorded with the request: the command line or the web interface")
 
 
 def add_sweep_options(r, dry_run_help):

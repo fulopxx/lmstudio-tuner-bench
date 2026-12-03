@@ -329,9 +329,9 @@ szerepelnek.
 | `bench run --dry-run` | `POST /plans` |
 | `bench run [--grid] [--models] [--where] [--repeats] [--gen-tokens] [--prompt-lines] [--load-timeout] [--gen-timeout] [--min-free-mib] [--max-util] [--busy-retry]` | `POST /runs` |
 | `bench status [--run] [--watch] [--jobs]` | `GET /runs/current`, `GET /runs/{id}/status` |
-| `bench pause [--now]` | `POST /runs/current/pause` |
-| `bench resume [--run] [--from N] [--redo-failed] [--allow-env-change]` | `POST /runs/{id}/resume` |
-| `bench stop [--now]` (sweep- és agent-futás) | `POST /runs/current/stop` |
+| `bench pause [--now] [--source]` | `POST /runs/current/pause` |
+| `bench resume [--run] [--from N] [--redo-failed] [--allow-env-change] [--source]` | `POST /runs/{id}/resume` |
+| `bench stop [--now] [--source]` (sweep- és agent-futás) | `POST /runs/current/stop` |
 | `bench evaluate [--run] [--in-tokens] [--out-tokens]` | `GET /runs/{id}/evaluation` |
 | `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted] [--dry-run]` | `POST /agent-runs` |
 | `bench sequence [a bench run kapcsolói] [--agent-<a bench agent run kapcsolója> ...] [--dry-run]` | `POST /sequences` |

@@ -363,8 +363,9 @@ class Runner:
             time.sleep(1)
 
 
-def execute(run_id, redo_failed=False):
-    """Runs the jobs of a planned sweep in this process. The caller holds the GPU lock (runstate.acquire)."""
+def execute(run_id, redo_failed=False, source=None):
+    """Runs the jobs of a planned sweep in this process. The caller holds the GPU lock (runstate.acquire). `source`:
+    who asked for a restart (`bench resume`, IF-14, WEB-30), recorded as the request that started it."""
     run_dir = runstate.run_dir(run_id)
     plan = runstate.read_state(run_dir / "plan.json")
     if not plan:
@@ -374,6 +375,8 @@ def execute(run_id, redo_failed=False):
     report_path = ROOT / "report" / f"sweep_{run_id}.md"
     jobs = plan["jobs"]
     runstate.init_files(run_id)
+    if source:
+        send(run_id, "run", source=source)
     base = {"kind": "sweep", "state": "starting", "phase": "starting", "reason": "", "total": len(jobs),
             "started": time.time()}
     if plan.get("parent"):  # IF-41: a sweep started by a sequence carries the id of the sequence
@@ -716,7 +719,8 @@ def resume_run(run=None, from_job=None, redo_failed=False, allow_env_change=Fals
     try:
         prepare_resume(run_id, plan, from_job, allow_env_change)
         with runstate.logging_to(run_id):
-            return {"run": run_id, "exit_code": execute(run_id, redo_failed=redo_failed), "message": None}
+            return {"run": run_id, "exit_code": execute(run_id, redo_failed=redo_failed, source=source),
+                    "message": None}
     finally:
         runstate.release(run_id)
 

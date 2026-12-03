@@ -52,6 +52,7 @@ ask the running sweep to pause; the GPU is freed (model unloaded, a server start
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
 | `--now` | — | — | pause at once instead of after the current job |
+| `--source` | `SOURCE` (str) | `cli` | the source recorded with the request: the command line or the web interface |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ## bench stop
@@ -61,6 +62,7 @@ ask the active run to stop; a sweep can be resumed later, also after a reboot
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
 | `--now` | — | — | stop at once instead of after the current job |
+| `--source` | `SOURCE` (str) | `cli` | the source recorded with the request: the command line or the web interface |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ## bench resume
@@ -73,6 +75,7 @@ continue a sweep or a sequence: the same process if it is paused, otherwise rest
 | `--from` | `N` (int) | — | redo job N and every job after it |
 | `--redo-failed` | — | — | measure the failed jobs again |
 | `--allow-env-change` | — | — | continue even if the runtime or driver differs from the one the run started with |
+| `--source` | `SOURCE` (str) | `cli` | the source recorded with the request: the command line or the web interface |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ## bench evaluate
