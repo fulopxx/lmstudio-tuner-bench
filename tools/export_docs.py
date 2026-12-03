@@ -32,7 +32,7 @@ STATES = {"done": "done", "partial": "partial", "in progress": "running", "open"
           "kész": "done", "részben": "partial", "folyamatban": "running", "nyitott": "open"}
 STATUS_HEADERS = ("status", "állapot")
 STATUS_ICONS = "✅🟡🔵⚪ "  # done, partial, in progress, open
-NOWRAP_HEADERS = ("Source", "Forrás")
+NOWRAP_HEADERS = ("Source", "Forrás", "Option", "Opció")
 CONTENTS = {"en": "Contents", "hu": "Tartalom"}
 FOOTER = {"en": "Generated: {stamp} · source: {path}", "hu": "Generálva: {stamp} · forrás: {path}"}
 

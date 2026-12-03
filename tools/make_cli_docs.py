@@ -69,7 +69,7 @@ def option_row(o, t):
 
 def section(node, t, lines):
     depth = min(2 + node["path"].count(" ") - 1, 4) if node["path"] != "bench" else 2
-    lines += ["", f"{'#' * depth} {code(node['path'])}", "", cell(node["description"])]
+    lines += ["", f"{'#' * depth} {node['path']}", "", cell(node["description"])]
     if node["commands"]:
         lines += ["", f"{t['subcommands']}: " + ", ".join(code(c["path"]) for c in node["commands"])]
     if node["options"]:
