@@ -82,6 +82,9 @@ indító tesztek üzenettel kimaradnak, a `bench agent run` pedig leáll, és ki
 |---|---|
 | `.\bench agent run --scripted tests\agent_scripted.json` | A példa agent-feladatokat scriptelt modellválaszokkal futtatja: nem kell hozzá GPU és LM Studio, a teljes utat megmutatja (az egyik scriptelt válasz szándékosan elbukik) |
 | `.\bench run --dry-run` | Listázza a gyors sweep jobjait, nem indít semmit |
+| `.\bench --help` | Minden parancs egysoros leírással; a `.\bench <parancs> --help` a parancs kapcsolóit listázza az alapértékükkel |
+| `.\bench commands` | A teljes parancsfa minden kapcsolóval és alapértékkel (`--json`: egyetlen JSON-dokumentumként); ugyanez a [parancsreferencia](docs/cli.hu.md) |
+| `.\bench --version` | A program és a harness verziója |
 
 ### Sebesség- és memóriasweep
 
@@ -222,8 +225,8 @@ kvantálás, maximális context, méret); a saját címkék, például `mtp`, a 
 | `harness\` | TypeScript kód a LM Studio SDK-ra építve: a két futás közös modellbetöltője, az agent harness (`run-tasks.ts` és `agent\`: tool loop, toolok, sandbox, trace) és a próbák. Ide kerülnek majd a keresés, git és shell toolok, sandbox-korlátozással |
 | `tasks\` | Agent-feladatok az ellenőrzéseikkel, és a feladatonkénti sandboxba másolt fixture-fájlok |
 | `tests\` | Offline tesztek (GPU nélkül) és egy GPU-t használó live vezérlési teszt |
-| `tools\` | A dokumentumok PDF-exportja és az ábragenerátor |
-| `docs\` | [Roadmap](docs/roadmap.hu.md), [követelmények](docs/requirements.hu.md), [architektúra](docs/architecture.hu.md), [megállapítások](docs/findings.hu.md), [hibataxonómia](docs/failure_taxonomy.hu.md) és [load paraméterek](docs/lmstudio_load_parameters.hu.md), angolul és magyarul |
+| `tools\` | A dokumentumok PDF-exportja, az ábragenerátor és a parancsreferencia generátora |
+| `docs\` | [Roadmap](docs/roadmap.hu.md), [követelmények](docs/requirements.hu.md), [architektúra](docs/architecture.hu.md), [megállapítások](docs/findings.hu.md), [hibataxonómia](docs/failure_taxonomy.hu.md), [load paraméterek](docs/lmstudio_load_parameters.hu.md) és [parancsreferencia](docs/cli.hu.md), angolul és magyarul |
 
 Futás közben keletkeznek, a git nem követi őket:
 

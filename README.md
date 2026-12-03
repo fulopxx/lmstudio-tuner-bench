@@ -78,6 +78,9 @@ harness are skipped with a message, and `bench agent run` stops with the command
 |---|---|
 | `.\bench agent run --scripted tests\agent_scripted.json` | Runs the example agent tasks with scripted model replies: no GPU and no LM Studio needed, shows the whole path (one scripted reply fails its checks on purpose) |
 | `.\bench run --dry-run` | Lists the jobs of the quick sweep without starting anything |
+| `.\bench --help` | Every command with a one-line description; `.\bench <command> --help` lists its options with their defaults |
+| `.\bench commands` | The whole command tree with every option and default (`--json`: as one JSON document); the same as the [command reference](docs/cli.md) |
+| `.\bench --version` | The program and harness versions |
 
 ### Speed and memory sweep
 
@@ -214,8 +217,8 @@ quantization, maximum context, size); own tags such as `mtp` go into `configs\mo
 | `harness\` | TypeScript code on the LM Studio SDK: the model loader used by both runs, the agent harness (`run-tasks.ts` and `agent\`: tool loop, tools, sandbox, trace) and the probes. Search, git and shell tools are planned here, behind a sandbox restriction |
 | `tasks\` | Agent tasks with their checks, and the fixture files copied into each task's sandbox |
 | `tests\` | Offline tests (no GPU) and one live control test that uses the GPU |
-| `tools\` | PDF export of the documents and the diagram generator |
-| `docs\` | [Roadmap](docs/roadmap.md), [requirements](docs/requirements.md), [architecture](docs/architecture.md), [findings](docs/findings.md), [failure taxonomy](docs/failure_taxonomy.md) and [load parameters](docs/lmstudio_load_parameters.md), in English and Hungarian |
+| `tools\` | PDF export of the documents, the diagram generator and the generator of the command reference |
+| `docs\` | [Roadmap](docs/roadmap.md), [requirements](docs/requirements.md), [architecture](docs/architecture.md), [findings](docs/findings.md), [failure taxonomy](docs/failure_taxonomy.md), [load parameters](docs/lmstudio_load_parameters.md) and [command reference](docs/cli.md), in English and Hungarian |
 
 Created while running, not tracked by git:
 

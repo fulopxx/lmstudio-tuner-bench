@@ -280,7 +280,11 @@ Az API-útvonalak javaslatok, még nincsenek megvalósítva.
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
 
 A `run` és a `resume` kilépési kódja: 0, ha a futás lefutott vagy a felhasználó állította le, 3, ha megszakadt, 2
-használhatatlan argumentumoknál. A `bench <parancs> --help` listázza a kapcsolókat; az alapértékek többségét még nem mutatja (a roadmap 30. feladata).
+használhatatlan argumentumoknál. A `bench <parancs> --help` listázza az alparancsokat és a kapcsolókat, mindegyiket
+egysoros leírással és az alapértékével; a futáskor számolt alapértéknél a szabályt mutatja (30. feladat). A
+`bench commands` kiírja a teljes parancsfát (`--json`-nal egyetlen JSON-dokumentumként, ugyanazokból a
+parserdefiníciókból), a `bench --version` a program verzióját (a `bench` csomag `__version__` állandója) és a harness
+verzióját. A [parancsreferenciát](cli.hu.md) a `tools/make_cli_docs.py` generálja a `bench commands --json` kimenetéből.
 
 **`--json` (IF-01, D2c lépés).** Minden fenti parancs elfogadja a `--json` kapcsolót, és ekkor pontosan egy
 JSON-dokumentumot ír a standard outputra: a core függvénye adatát, a legfelső szinten `schema_version` mezővel (most

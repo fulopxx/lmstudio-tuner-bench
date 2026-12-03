@@ -36,11 +36,14 @@ def plain(data):
 
 class EveryCommandTest(unittest.TestCase):
     def test_every_subcommand_accepts_json(self):
-        for name, parser in (("bench", cli.sweep_parser()), ("bench agent", cli.agent_parser()),
+        def leaves(name, parser):  # the commands without subcommands; a group such as `bench agent` has no result
+            children = cli.subcommands(parser)
+            return [x for cmd, p, _ in children for x in leaves(f"{name} {cmd}", p)] if children else [(name, parser)]
+
+        for root, parser in (("bench", cli.bench_parser()), ("bench agent", cli.agent_parser()),
                              ("bench models", cli.models_parser())):
-            sub = next(a for a in parser._actions if a.dest == "cmd")
-            for cmd, p in sub.choices.items():
-                with self.subTest(command=f"{name} {cmd}"):
+            for name, p in leaves(root, parser):
+                with self.subTest(command=name):
                     self.assertIn("--json", p._option_string_actions)
 
 

@@ -1,0 +1,197 @@
+# Parancsreferencia
+
+[English](cli.md)
+
+A `bench` 0.1.0 parancsai és opciói (harness 0.2.0). A `tools/make_cli_docs.py` írja a `bench commands --json` kimenetéből; kézzel ne szerkeszd. A leírások angolok, mert a kódból származnak. Egy parancs súgója: `bench <parancs> --help`.
+
+## `bench`
+
+measure and compare local LLMs in LM Studio: speed sweeps over load settings, an agent harness and the model registry
+
+Alparancsok: `bench run`, `bench status`, `bench pause`, `bench stop`, `bench resume`, `bench evaluate`, `bench check`, `bench runs`, `bench close`, `bench agent`, `bench models`, `bench commands`
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--version` | — | — | print the program and harness versions and exit |
+
+## `bench run`
+
+start a sweep: measure every model of the grid with every load configuration
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--grid` | `GRID` (str) | configs/quick.local.json if it exists, else configs/quick.json | grid file with the models and load configurations |
+| `--models` | `MODELS` (str) | the models of the grid | comma separated model keys |
+| `--where` | `WHERE` (str) | — | capability filter on the model registry, comma separated terms that all must hold: name (true), !name (false), name=value; e.g. tool_use,!vision or architecture=qwen3. Selects from --models if given, otherwise from every registered model |
+| `--dry-run` | — | — | list the jobs of the run without starting anything |
+| `--repeats` | `REPEATS` (int) | `2` | measurements per job |
+| `--gen-tokens` | `GEN_TOKENS` (int) | `200` | tokens generated per measurement |
+| `--prompt-lines` | `PROMPT_LINES` (int) | `60` | lines of the generated test prompt |
+| `--load-timeout` | `LOAD_TIMEOUT` (int) | `240` | seconds allowed for loading a model |
+| `--gen-timeout` | `GEN_TIMEOUT` (int) | `180` | seconds allowed for one generation, in total and between two chunks |
+| `--min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | free VRAM in MiB the machine check requires |
+| `--max-util` | `MAX_UTIL` (int) | `30` | GPU load in percent above which the machine check fails |
+| `--busy-retry` | `BUSY_RETRY_S` (int) | `90` | seconds between automatic re-checks while paused for a busy GPU (0: wait for resume) |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench status`
+
+the state of the active run (sweep or agent), otherwise of the latest sweep
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--watch` | — | — | refresh every 3 s until no runner is alive |
+| `--jobs` | — | — | list every job of the sweep with its status |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench pause`
+
+ask the running sweep to pause; the GPU is freed (model unloaded, a server started by the run stopped)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--now` | — | — | pause at once instead of after the current job |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench stop`
+
+ask the active run to stop; a sweep can be resumed later, also after a reboot
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--now` | — | — | stop at once instead of after the current job |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench resume`
+
+continue a sweep: the same process if it is paused, otherwise restart it from disk
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--run` | `RUN` (str) | the latest sweep | run id (see `bench runs`) |
+| `--from` | `N` (int) | — | redo job N and every job after it |
+| `--redo-failed` | — | — | measure the failed jobs again |
+| `--allow-env-change` | — | — | continue even if the runtime or driver differs from the one the run started with |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench evaluate`
+
+rank configurations of a finished sweep (offline)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--run` | `RUN` (str) | the latest sweep | run id (see `bench runs`) |
+| `--in-tokens` | `IN_TOKENS` (int) | `2000` | prompt tokens of the request the ranking estimates the time of |
+| `--out-tokens` | `OUT_TOKENS` (int) | `500` | generated tokens of the request the ranking estimates the time of |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench check`
+
+the machine check of a run, without measuring (IF-20)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | free VRAM in MiB the machine check requires |
+| `--max-util` | `MAX_UTIL` (int) | `30` | GPU load in percent above which the machine check fails |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench runs`
+
+every sweep and agent run with its state (IF-21)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench close`
+
+mark an unfinished run as closed (IF-22)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `run` (kötelező) | `run` (str) | — | run id (see `bench runs`) |
+| `--reason` | `REASON` (str) | — | why the run is closed (kept in its status) |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench agent`
+
+the agent harness: run task sets on models, report and show the results
+
+Alparancsok: `bench agent run`, `bench agent report`, `bench agent show`
+
+### `bench agent run`
+
+run a task set on one or more models through the harness
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--model` | `MODEL` (str) | — | model key from `lms ls` |
+| `--models` | `MODELS` (str) | — | comma separated model keys, run one after another (FA-40) |
+| `--where` | `WHERE` (str) | — | capability filter on the model registry, comma separated terms that all must hold: name (true), !name (false), name=value; e.g. tool_use,!vision or architecture=qwen3. Selects from --models if given, otherwise from every registered model |
+| `--tasks` | `TASKS` (str) | tasks/examples.json in the program folder | task set file |
+| `--only` | `ONLY` (str) | every task of the set | comma separated task ids |
+| `--repeats` | `REPEATS` (int) | `5` | attempts per task |
+| `--context` | `CONTEXT` (int) | `8192` | context length the model is loaded with |
+| `--temperature` | `TEMPERATURE` (float) | the temperature of the sampling profile | overrides the temperature of the model's sampling profile |
+| `--load-timeout` | `LOAD_TIMEOUT` (int) | `240` | seconds allowed for loading a model |
+| `--run-timeout` | `RUN_TIMEOUT` (int) | computed: per attempt the wall time limit of its task + 5 s, times --repeats, plus 120 s | seconds per model for the whole task set |
+| `--min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | free VRAM in MiB the machine check requires |
+| `--max-util` | `MAX_UTIL` (int) | `30` | GPU load in percent above which the machine check fails |
+| `--scripted` | `SCRIPTED` (str) | — | JSON file with scripted replies per task id (offline, no model) |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+### `bench agent report`
+
+aggregate one or more runs: pass rates, categories, chains (offline)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--run` (ismételhető) | `RUN` (str) | the latest agent run | run id (repeatable) |
+| `--tasks` | `TASKS` (str) | the copy in the run folder | judge with this task file instead of the copy in the run folder |
+| `--k` | `K` (int) | `5` | k of pass^k |
+| `--reliable` | `RELIABLE` (float) | `0.8` | pass rate a chain length needs to count as reliable |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+### `bench agent show`
+
+the steps of one attempt with the evidence of its category (offline)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `run` (kötelező) | `run` (str) | — | run id |
+| `attempt` (kötelező) | `attempt` (str) | — | <task>-<number>, e.g. chain-3a-2 |
+| `--model` | `MODEL` (str) | — | model key, when the run has several models |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench models`
+
+the model registry: installed models with their capability fields and own tags
+
+Alparancsok: `bench models refresh`, `bench models list`
+
+### `bench models refresh`
+
+update the registry from the installed models (`lms ls`)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+### `bench models list`
+
+every installed model with its capability fields, own tags and the new flag
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--where` | `WHERE` (str) | — | capability filter on the model registry, comma separated terms that all must hold: name (true), !name (false), name=value; e.g. tool_use,!vision or architecture=qwen3. Selects from --models if given, otherwise from every registered model |
+| `--new` | `[DAYS]` (int, elhagyható: 7) | — | only models first seen within DAYS days (DAYS without a value: 7) |
+| `--refresh` | — | — | update the registry first |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## `bench commands`
+
+the whole command tree: every command with its options and defaults (CL-08)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--json` | — | — | print the result as one JSON document (IF-01) |
