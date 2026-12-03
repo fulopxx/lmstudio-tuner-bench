@@ -563,3 +563,51 @@ default value is shown.
 
 **Not part of task 30:** listing the task sets (web concept N4) and listing the environment (N8) are separate
 candidates; the LM Studio SDK version is not printed by `--version`.
+
+## 10. Control interface, part 2: web interface candidates
+
+Agreed on 2026-12-03. Core and command line extensions the web interface needs before it is built (web concept
+candidates N1, N2, N4 and N9); as in section 8, every item goes into the core and the CLI first. State on 2026-12-03
+(fact): `bench agent run` has no `--dry-run`; during an agent run the run state holds only the current model with its
+index and the number of models; the harness prints one line when an attempt ends and none when it starts; attempts are
+judged after all attempts of a model have ended; the task files are `tasks/examples.json` (the default of `bench agent
+run`) and `tasks/m1.json`, without the descriptor of TS-01; a sweep and an agent run each take the same GPU lock (IF-13).
+
+**Agent preview (N1)**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| IF-24 | `bench agent run --dry-run` must resolve the models, the tasks and the repeats exactly as a real run with the same options and print the resulting plan | The Plan step (H3) shows what will run before the start, as for the sweep | test | ⚪ |
+| IF-25 | `bench agent run --dry-run` must not load a model, start the harness, take the GPU lock or create a run | A preview must not change the machine or the run list | test | ⚪ |
+| IF-26 | The plan of IF-24 must contain the models, the task file with its hash, the task ids, the repeats, the number of attempts per model and in total, the context length, the sampling profile per model and the time limit per model | These are the values the owner checks before a long run | test | ⚪ |
+| IF-27 | When the options are unusable (no model, a task id of `--only` not in the task file, a harness problem), `bench agent run --dry-run` must report the same error as a real run | The preview must not accept what the run refuses | test | ⚪ |
+
+**Agent details while running (N2)**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| IF-28 | During an agent run, the run state must show the current model with its index and the number of models, the current task id and the current repeat number | The Measure view of an agent run (H4) shows where the run is | test, live | ⚪ |
+| IF-29 | During an agent run, the run state must show the number of finished attempts of the current model and of the whole run | Progress in attempts, not only in models | test, live | ⚪ |
+| IF-30 | During an agent run, the run state must list the last 5 finished attempts with task id, repeat number, harness status, rounds and seconds | The latest attempts in H4; pass or fail is not shown during the run, because attempts are judged after the model (decision 2026-12-03) | test, live | ⚪ |
+| IF-31 | `bench status` must print the details of IF-28 to IF-30 for an active agent run | CLI parity: the interface shows nothing the CLI cannot | test | ⚪ |
+
+**Task sets (N4)**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| IF-32 | `bench agent tasks` must list every task file of `tasks/` with its name, number of tasks, `schema_version`, comment and content hash | The Models and Plan steps (H2, H3) offer the task sets; a viewpoint is a task set (web concept K15) | test | ⚪ |
+| IF-33 | `bench agent tasks <name>` must list the tasks of that set with id, chain length and tools | The task filter of H3 needs the task ids | test | ⚪ |
+
+**Sweep and agent run in sequence (N9)**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| IF-34 | One command must start a sweep and, after it, an agent run, each with its own options | The advanced user can choose both kinds with one start (web concept K14); the interface cannot do it without control logic of its own | test, live | ⚪ |
+| IF-35 | When the sweep of a sequence ends in a state other than `done`, the agent run must not start, and the sequence must report the state of the sweep as the reason | A failed or stopped sweep must not be followed by a long agent run | test | ⚪ |
+| IF-36 | While a sequence is active, including the time between its two runs, the core must refuse to start any other run that uses the GPU | The GPU must not be taken by another run between the two parts | test | ⚪ |
+
+- **Open for N9** (decided after a state diagram is shown to the owner, by the process of web concept section 9, before
+  implementing): the command name; pause and resume in the middle of a sequence; what a stop does to the run not yet
+  started; whether `bench runs` shows the sequence as its own row.
+- **Not changed now:** the default task file of `bench agent run`; what the Plan step preselects is decided in the web
+  work.

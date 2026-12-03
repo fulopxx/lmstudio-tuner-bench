@@ -582,3 +582,52 @@ látszik.
 
 **Nem része a 30. feladatnak:** a feladatkészletek listázása (webes koncepció N4) és a környezet listázása (N8) külön
 jelöltek; a `--version` nem írja ki a LM Studio SDK verzióját.
+
+## 10. Vezérlő interfész, 2. rész: a webes felület jelöltjei
+
+Elfogadva 2026-12-03-án. A core és a parancssor bővítései, amelyekre a webes felületnek az elkészülte előtt szüksége
+van (a webes koncepció N1, N2, N4 és N9 jelöltje); ahogy a 8. pontban, minden pont előbb a core-ban és a CLI-ben készül
+el. Állapot 2026-12-03-án (tény): a `bench agent run` parancsnak nincs `--dry-run` kapcsolója; agent-futás közben a
+futásállapot csak az aktuális modellt tartalmazza a sorszámával és a modellek számával; a harness egy próbálkozás végén
+ír egy sort, az elején semmit; a próbálkozások értékelése egy modell összes próbálkozása után készül; a feladatfájlok a
+`tasks/examples.json` (a `bench agent run` alapértéke) és a `tasks/m1.json`, a TS-01 szerinti leíró nélkül; a sweep és
+az agent-futás ugyanazt a GPU-zárat foglalja (IF-13).
+
+**Agent-előnézet (N1)**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| IF-24 | A `bench agent run --dry-run` parancsnak a modelleket, a feladatokat és az ismétléseket pontosan úgy kell feloldania, mint egy azonos kapcsolójú valódi futásnak, és ki kell írnia az így kapott tervet | A Terv lépés (H3) indítás előtt mutatja, mi fog futni, mint a sweepnél | teszt | ⚪ |
+| IF-25 | A `bench agent run --dry-run` parancs nem tölthet be modellt, nem indíthatja el a harnesst, nem foglalhatja a GPU-zárat, és nem hozhat létre futást | Az előnézet nem változtathat a gépen és a futáslistán | teszt | ⚪ |
+| IF-26 | Az IF-24 tervének tartalmaznia kell a modelleket, a feladatfájlt a hash-ével, a feladatazonosítókat, az ismétléseket, a próbálkozások számát modellenként és összesen, a kontextushosszt, a mintavételi profilt modellenként és az időkorlátot modellenként | Ezeket az értékeket nézi meg a tulajdonos egy hosszú futás előtt | teszt | ⚪ |
+| IF-27 | Használhatatlan kapcsolóknál (nincs modell, az `--only` egy feladatazonosítója nincs a feladatfájlban, harness-hiba) a `bench agent run --dry-run` parancsnak ugyanazt a hibát kell jeleznie, mint egy valódi futásnak | Az előnézet nem fogadhatja el, amit a futás elutasít | teszt | ⚪ |
+
+**Agent-részletek futás közben (N2)**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| IF-28 | Agent-futás közben a futásállapotnak mutatnia kell az aktuális modellt a sorszámával és a modellek számával, az aktuális feladat azonosítóját és az aktuális ismétlés számát | Az agent-futás Mérés nézete (H4) mutatja, hol tart a futás | teszt, élő | ⚪ |
+| IF-29 | Agent-futás közben a futásállapotnak mutatnia kell a befejezett próbálkozások számát az aktuális modellen belül és a teljes futásban | Haladás próbálkozásokban, nem csak modellekben | teszt, élő | ⚪ |
+| IF-30 | Agent-futás közben a futásállapotnak fel kell sorolnia az utolsó 5 befejezett próbálkozást a feladat azonosítójával, az ismétlés számával, a harness-állapottal, a körök számával és az idővel | A legutóbbi próbálkozások a H4-ben; a sikeresség futás közben nem látszik, mert a próbálkozások a modell után kapnak értékelést (döntés 2026-12-03) | teszt, élő | ⚪ |
+| IF-31 | A `bench status` parancsnak aktív agent-futásnál ki kell írnia az IF-28–IF-30 részleteit | CLI-paritás: a felület semmit nem mutat, amit a CLI nem | teszt | ⚪ |
+
+**Feladatkészletek (N4)**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| IF-32 | A `bench agent tasks` parancsnak fel kell sorolnia a `tasks/` mappa minden feladatfájlját a nevével, a feladatok számával, a `schema_version` értékkel, a leírással és a tartalom hash-ével | A Modellek és a Terv lépés (H2, H3) a feladatkészleteket kínálja fel; a nézőpont egy feladatkészlet (webes koncepció K15) | teszt | ⚪ |
+| IF-33 | A `bench agent tasks <név>` parancsnak fel kell sorolnia a készlet feladatait az azonosítóval, a lánchosszal és az eszközökkel | A H3 feladatszűrőjéhez kellenek a feladatazonosítók | teszt | ⚪ |
+
+**Sweep és agent-futás egymás után (N9)**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| IF-34 | Egy parancsnak el kell indítania egy sweepet, majd utána egy agent-futást, mindkettőt a saját kapcsolóival | A haladó felhasználó egy indítással választhatja mindkét fajtát (webes koncepció K14); a felület saját vezérlési logika nélkül erre nem képes | teszt, élő | ⚪ |
+| IF-35 | Ha egy sorozat sweepje nem `done` állapotban ér véget, az agent-futás nem indulhat el, és a sorozatnak okként a sweep állapotát kell jeleznie | Egy hibás vagy leállított sweep után ne induljon hosszú agent-futás | teszt | ⚪ |
+| IF-36 | Amíg egy sorozat aktív, a két futása közötti időben is, a core-nak el kell utasítania minden más, GPU-t használó futás indítását | A két rész között más futás nem foglalhatja el a GPU-t | teszt | ⚪ |
+
+- **Nyitott az N9-hez** (a megvalósítás előtt dől el, miután a tulajdonos látta az állapotábrát, a webes koncepció 9.
+  pontjának folyamata szerint): a parancs neve; szünet és folytatás a sorozat közepén; mit tesz a leállítás a még el
+  nem indult futással; a `bench runs` külön sorként mutatja-e a sorozatot.
+- **Most nem változik:** a `bench agent run` alapértelmezett feladatfájlja; hogy a Terv lépés mit választ elő, a webes
+  munkában dől el.
