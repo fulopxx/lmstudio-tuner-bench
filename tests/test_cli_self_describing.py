@@ -14,8 +14,8 @@ import bench  # noqa: E402
 from bench.cli import main as cli  # noqa: E402
 from bench.core import machine, progress  # noqa: E402
 
-TOP_LEVEL = ["run", "status", "pause", "stop", "resume", "evaluate", "check", "runs", "close", "agent", "models",
-             "commands"]
+TOP_LEVEL = ["run", "status", "pause", "stop", "resume", "evaluate", "check", "runs", "close", "sequence", "agent",
+             "models", "commands"]
 
 
 def call(argv):

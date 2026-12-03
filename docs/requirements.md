@@ -602,9 +602,9 @@ run`) and `tasks/m1.json`, without the descriptor of TS-01; a sweep and an agent
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-34 | One command must start a sweep and, after it, an agent run, each with its own options | The advanced user can choose both kinds with one start (web concept K14); the interface cannot do it without control logic of its own | test, live | ⚪ |
-| IF-35 | When the sweep of a sequence ends in a state other than `done`, the agent run must not start, and the sequence must report the state of the sweep as the reason | A failed or stopped sweep must not be followed by a long agent run | test | ⚪ |
-| IF-36 | While a sequence is active, including the time between its two runs, the core must refuse to start any other run that uses the GPU | The GPU must not be taken by another run between the two parts | test | ⚪ |
+| IF-34 | One command must start a sweep and, after it, an agent run, each with its own options | The advanced user can choose both kinds with one start (web concept K14); the interface cannot do it without control logic of its own | test, live | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`, the sweep faked and the agent run scripted through the harness; live check pending) |
+| IF-35 | When the sweep of a sequence ends in a state other than `done`, the agent run must not start, and the sequence must report the state of the sweep as the reason | A failed or stopped sweep must not be followed by a long agent run | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-36 | While a sequence is active, including the time between its two runs, the core must refuse to start any other run that uses the GPU | The GPU must not be taken by another run between the two parts | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
 
 The state machine of a sequence was shown to the owner as a diagram and agreed on 2026-12-03 (process of web concept
 section 9); states and transitions: [architecture](architecture.md), section 5, "Sequence". The command is `bench
@@ -612,17 +612,17 @@ sequence`; a plan with only one kind runs as today with `bench run` or `bench ag
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-37 | `bench sequence` must refuse to start unless both a sweep part and an agent part are given, and must name `bench run` or `bench agent run` for a plan with one kind | One way to start each kind of plan; no second path for a single run (decision 2026-12-03) | test | ⚪ |
-| IF-38 | The options of the agent part of `bench sequence` must be the options of `bench agent run` with the prefix `--agent-` | The two option sets do not collide, and the command tree of CL-08 stays consistent | test | ⚪ |
-| IF-39 | `bench sequence --dry-run` must print the plan of the sweep and the plan of the agent run (IF-24) without loading a model, taking the GPU lock or creating a run | The Plan step shows both parts before the start | test | ⚪ |
-| IF-40 | A sequence must be recorded as its own run of kind `sequence`, with its own state files and the ids of its two runs | The sequence has a state of its own (paused, stopped, phase) that neither run holds | test | ⚪ |
-| IF-41 | Every run started by a sequence must carry the id of its sequence | A run can be traced back to its sequence | test | ⚪ |
-| IF-42 | `bench runs` must list a sequence as its own row, next to the rows of its two runs | The Overview shows the sequence and its parts (decision 2026-12-03) | test | ⚪ |
-| IF-43 | When stop is requested in the sweep phase of a sequence, the sweep must stop, the agent run must not be created, and the sequence must end as `stopped` with the phase `sweep` | A stop ends the whole sequence; the second part is cancelled (decision 2026-12-03) | test, live | ⚪ |
-| IF-44 | When pause is requested in the sweep phase of a sequence, the sweep must pause and the sequence must show `paused` | Pause works as for a sweep | test | ⚪ |
-| IF-45 | When pause is requested in the agent phase of a sequence, the core must refuse it | An agent run cannot pause (IF-15) | test | ⚪ |
-| IF-46 | `bench resume --run <sequence>` must continue a sequence that is `stopped` or `aborted` in the sweep phase: first the sweep by its own resume rules, then the agent run | A long sweep is not lost because of a stop; the agent part still follows | test, live | ⚪ |
-| IF-47 | `bench resume --run <sequence>` must refuse a sequence that ended in the agent phase | An agent run cannot be resumed | test | ⚪ |
-| IF-48 | `bench close` must accept a sequence that is `stopped`, `aborted`, gone or `unknown`, and put it into `closed` | Unfinished sequences can be put aside like runs (IF-22) | test | ⚪ |
+| IF-37 | `bench sequence` must refuse to start unless both a sweep part and an agent part are given, and must name `bench run` or `bench agent run` for a plan with one kind | One way to start each kind of plan; no second path for a single run (decision 2026-12-03) | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-38 | The options of the agent part of `bench sequence` must be the options of `bench agent run` with the prefix `--agent-` | The two option sets do not collide, and the command tree of CL-08 stays consistent | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-39 | `bench sequence --dry-run` must print the plan of the sweep and the plan of the agent run (IF-24) without loading a model, taking the GPU lock or creating a run | The Plan step shows both parts before the start | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-40 | A sequence must be recorded as its own run of kind `sequence`, with its own state files and the ids of its two runs | The sequence has a state of its own (paused, stopped, phase) that neither run holds | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-41 | Every run started by a sequence must carry the id of its sequence | A run can be traced back to its sequence | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-42 | `bench runs` must list a sequence as its own row, next to the rows of its two runs | The Overview shows the sequence and its parts (decision 2026-12-03) | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-43 | When stop is requested in the sweep phase of a sequence, the sweep must stop, the agent run must not be created, and the sequence must end as `stopped` with the phase `sweep` | A stop ends the whole sequence; the second part is cancelled (decision 2026-12-03) | test, live | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`, the sweep faked and the agent run scripted through the harness; live check pending) |
+| IF-44 | When pause is requested in the sweep phase of a sequence, the sweep must pause and the sequence must show `paused` | Pause works as for a sweep | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-45 | When pause is requested in the agent phase of a sequence, the core must refuse it | An agent run cannot pause (IF-15) | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-46 | `bench resume --run <sequence>` must continue a sequence that is `stopped`, `aborted` or gone (its process ended without an end state) in the sweep phase: first the sweep by its own resume rules, then the agent run | A long sweep is not lost because of a stop or a reboot; the agent part still follows (gone added on 2026-12-03: resume after a reboot is the main use of resume for sweeps) | test, live | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`, the sweep faked and the agent run scripted through the harness; live check pending) |
+| IF-47 | `bench resume --run <sequence>` must refuse a sequence that ended in the agent phase | An agent run cannot be resumed | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-48 | `bench close` must accept a sequence that is `stopped`, `aborted`, gone or `unknown`, and put it into `closed` | Unfinished sequences can be put aside like runs (IF-22) | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
 - **Not changed now:** the default task file of `bench agent run`; what the Plan step preselects is decided in the web
   work.

@@ -116,7 +116,8 @@ STRUCT_TEXT = {
                        ("failures.py", "taxonomy, categorizer"),
                        ("results.py", "result format, migration"), ("machine.py", "paths, env fingerprint"),
                        ("models.py", "model registry"), ("runstate.py", "run state, GPU lock"),
-                       ("check.py", "machine check"), ("runs.py", "run list, close")],
+                       ("check.py", "machine check"), ("runs.py", "run list, close"),
+                       ("sequence.py", "sweep, then agent run")],
            "ext": [("harness (Node)", "load-model, run-tasks"), ("lms.exe", "list, ps, unload, server"),
                    ("REST server", "generation, measurement"), ("nvidia-smi", "VRAM, GPU load")],
            "lms": "LM Studio (application, SDK, models)", "gpu": "GPU",
@@ -130,7 +131,8 @@ STRUCT_TEXT = {
                        ("failures.py", "taxonómia, kategorizáló"),
                        ("results.py", "eredményformátum, migráció"), ("machine.py", "útvonalak, ujjlenyomat"),
                        ("models.py", "modellregiszter"), ("runstate.py", "futásállapot, GPU-zár"),
-                       ("check.py", "gépellenőrzés"), ("runs.py", "futáslista, lezárás")],
+                       ("check.py", "gépellenőrzés"), ("runs.py", "futáslista, lezárás"),
+                       ("sequence.py", "sweep, majd agent-futás")],
            "ext": [("harness (Node)", "load-model, run-tasks"), ("lms.exe", "lista, ps, unload, szerver"),
                    ("REST szerver", "generálás, mérés"), ("nvidia-smi", "VRAM, GPU-terhelés")],
            "lms": "LM Studio (alkalmazás, SDK, modellek)", "gpu": "GPU",
@@ -260,8 +262,8 @@ def control(lang):
     return "\n".join(out) + "\n"
 
 
-# Sequence of a sweep and an agent run (web concept N9, requirements IF-34 to IF-48), agreed 2026-12-03; planned, not
-# implemented yet. Transition numbers T1 to T14 are listed in docs/architecture.md, section 5.
+# Sequence of a sweep and an agent run (web concept N9, requirements IF-34 to IF-48), agreed 2026-12-03, implemented
+# 2026-12-03 (bench/core/sequence.py). Transition numbers T1 to T14 are listed in docs/architecture.md, section 5.
 SEQ_NODES = {  # key: (x, y, w, h, fill, stroke, dashed)
     "starting": (60, 50, 190, 44, "#e7f5ff", "#4dabf7", False),
     "sweep": (60, 140, 190, 56, "#d0ebff", "#1c7ed6", False),
@@ -284,6 +286,7 @@ SEQ_EDGES = [  # (path, dashed, colour)
     ("M250,300 L537,248", False, "#495057"),      # T8
     ("M250,320 L537,375", False, "#495057"),      # T9
     ("M635,205 V170 H254", True, "#495057"),      # T10
+    ("M300,420 V230 L253,195", True, "#495057"),  # T10 from a gone process in the sweep phase (2026-12-03)
     ("M635,396 V468", False, "#7048e8"),          # close from aborted
     ("M730,233 H760 V492 H733", False, "#7048e8"),  # close from stopped
     ("M490,460 L537,482", False, "#7048e8"),      # close from gone

@@ -40,6 +40,7 @@ frissül.
 | `bench/core/runstate.py` | Futásonkénti állapotfájlok (`state/runs/<id>/`: állapot, vezérlés, előrehaladás-napló) és a `state/active.json` zár, amely egyszerre egy GPU-futást enged, sweep- és agent-futásnál is |
 | `bench/core/check.py` | Egy futás gépellenőrzése megállapításokként (`ok`, `warn`, `fail`): betöltött modellek, szabad VRAM, GPU-terhelés, runtime, harness, aktív futás; a `bench check` számára csak olvasó, a sweep- és az agent-futtató ugyanezeket a szabályokat használja |
 | `bench/core/runs.py` | Minden sweep- és agent-futás az állapotával (`bench runs`) és egy befejezetlen futás lezárása (`bench close`) |
+| `bench/core/sequence.py` | Egy sweep, majd egy agent-futás egyetlen indítással (`bench sequence`): a `sequence` fajtájú futás, az állapotgépe, a kérések továbbítása a fázis futásának |
 | `bench/core/sweep.py` | Adatot visszaadó sweep-műveletek (`plan_run`, `start_run`, `resume_run`, `run_status`, `request_control`, `evaluate_run`), futtató, szünet és folytatás kezelése, táblázatos riport |
 | `bench/core/evaluate.py` | A sweep eredményeinek kiértékelése: becsült válaszidő, figyelmeztetések, ajánlások |
 | `bench/core/smoke.py` | A futtató által használt közös segédfüggvények (parancsfuttatás, HTTP, streamelt mérés, VRAM-mintavétel) és egy önálló smoke teszt |
@@ -79,6 +80,7 @@ bench agent run  (agent process; ugyanazt a GPU-zárat veszi fel, mint a sweep)
   |-- node load-model.ts  betölti a modellt (identifier: bench-agent)
   |-- node run-tasks.ts   a harness: spec és leállítás a stdinen, haladás, ATTEMPT és RESULT a stdouton, próbálkozásonként egy trace
   |-- lms.exe             betöltött modellek, unload
+bench sequence  (egy process: a sweep, majd az agent-futás, mindkettő a fentiek szerint; végig tartja a GPU-zárat)
 ```
 
 ### Egy job
@@ -168,8 +170,8 @@ indul. A `configs/*.local.json` fájlok a felhasználó saját, nem követett r�
 
 | Fájl | Tartalom |
 |---|---|
-| `state/active.json` | `schema_version` (az alábbi JSON-fájlokban is; 10. pont). A GPU-t foglaló futás: `run`, `kind` (`sweep` / `agent`), `pid`, `pid_created`, `started`; induláskor kizárólagosan jön létre, a végén törlődik; az a zár, amelynek folyamata már nem él, szabadnak számít |
-| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`, `task`, `repeat`, valamint a modell `attempts_done` és `attempts_total` értéke), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; agent-futásnál `scripted`, a futás `attempts_done` és `attempts_total` értéke, valamint `last_attempts` is (az utolsó 5 befejezett próbálkozás: `model`, `task`, `repeat`, a harness `status` értéke, `rounds`, `seconds`; sikeres vagy sikertelen nincs benne, a próbálkozásokat a modelljük után bírálja el; IF-28–IF-30) |
+| `state/active.json` | `schema_version` (az alábbi JSON-fájlokban is; 10. pont). A GPU-t foglaló futás: `run`, `kind` (`sweep` / `agent` / `sequence`), `pid`, `pid_created`, `started`; induláskor kizárólagosan jön létre, a végén törlődik; az a zár, amelynek folyamata már nem él, szabadnak számít |
+| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`, `task`, `repeat`, valamint a modell `attempts_done` és `attempts_total` értéke), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; a sorozat által indított futásnál `parent` is (a sorozat azonosítója); agent-futásnál `scripted`, a futás `attempts_done` és `attempts_total` értéke, valamint `last_attempts` is (az utolsó 5 befejezett próbálkozás: `model`, `task`, `repeat`, a harness `status` értéke, `rounds`, `seconds`; sikeres vagy sikertelen nincs benne, a próbálkozásokat a modelljük után bírálja el; IF-28–IF-30) |
 | `state/runs/<run>/control.json` | Az utolsó kérés: `cmd` (`run` / `pause` / `stop`), `now`, `source` (`cli` / `web` a felhasználótól, `runner` magától a futástól: indulás, automatikus szünet és folytatás), `ts`; ha a futtató nyugtázza a felhasználó `resume` kérését, a forrás megmarad |
 | `state/runs/<run>/progress.log` | A futás minden előrehaladás-sora úgy, ahogy a parancssor mutatja, `HH:MM:SS` időbélyeggel (a dátum a futás azonosítójában van), a harness soraival együtt; csak a futás saját processze fűz hozzá |
 | `state/latest.txt` | A legutóbbi sweep azonosítója (az indulás ideje, `YYYYMMDD_HHMMSS`) |
@@ -262,10 +264,10 @@ figyelmeztet, ha a loadok előtti VRAM-foglalás 500 MiB-nál többet ingadozott
 
 A gráfot a `tools/make_diagrams.py` generálja.
 
-### Sorozat: sweep, majd agent-futás (tervezett)
+### Sorozat: sweep, majd agent-futás
 
-Elfogadva 2026-12-03-án (a webes koncepció N9 jelöltje, [követelmények](requirements.hu.md) IF-34–IF-48); még nincs
-megvalósítva. A `bench sequence` egy processben futtat egy sweepet, majd egy agent-futást; a process a GPU-zárat az
+Elfogadva 2026-12-03-án (a webes koncepció N9 jelöltje, [követelmények](requirements.hu.md) IF-34–IF-48); megvalósítva
+2026-12-03-án (`bench/core/sequence.py`). A `bench sequence` egy processben futtat egy sweepet, majd egy agent-futást; a process a GPU-zárat az
 egész sorozatra tartja, a két futás között is. A sorozat saját futás (`sequence` fajta); a két futása megtartja a saját
 állapotfájljait és állapotgépét (fenti táblázat), és hordozza a sorozat azonosítóját. Az egyfajtás terv nem sorozat: a
 `bench run` vagy a `bench agent run` paranccsal fut.
@@ -283,12 +285,39 @@ egész sorozatra tartja, a két futás között is. A sorozat saját futás (`se
 | T7 | fut, sweep fázis → `aborted` | a sweep `aborted` állapotban ér véget; az agent-futás nem jön létre |
 | T8 | fut, agent fázis → `stopped` | leállítás |
 | T9 | fut, agent fázis → `aborted` | az agent-futás `aborted` állapotban ér véget |
-| T10 | sweep fázisban `stopped` vagy `aborted` → fut, sweep fázis | `bench resume --run <sorozat>`: új process folytatja a sweepet a saját szabályai szerint, utána indítja az agent-futást |
+| T10 | sweep fázisban `stopped`, `aborted` vagy eltűnt process → fut, sweep fázis | `bench resume --run <sorozat>`: új process folytatja a sweepet a saját szabályai szerint, utána indítja az agent-futást |
 | T11 | bármely aktív állapot → process gone | levezetett, mint a futásoknál |
 | T12–T14 | `stopped`, `aborted`, process gone → `closed` | `bench close` |
 
 - Agent fázisban a szünetkérés elutasítást kap; az agent fázisban véget ért sorozat nem folytatható, csak lezárható.
 - A `stopped` és az `aborted` megőrzi a fázist (`sweep` vagy `agent`), amelyben a sorozat véget ért.
+- **Fájlok.** A `state/runs/<sorozat>/plan.json` mindkét részt tartalmazza (`sweep`: grid, modellek, `where` és a
+  `bench run` kapcsolói; `agent`: a `bench agent run` kapcsolói); a `status.json` az állapotot, a fázist (`phase`:
+  `starting`, `sweep`, `agent`), valamint a `sweep_run` és az `agent_run` értéket. A `state/active.json` zár az
+  elejétől a végéig a sorozatot nevezi meg (`sequence` fajta). A két futás állapotában és a sweep tervében ott a
+  `parent`.
+- **Indítás.** Indulás előtt mindkét rész feloldódik: a sweep terve úgy, mint a `bench run --dry-run`, az agent-rész
+  úgy, mint a `bench agent run --dry-run`. Használhatatlan kapcsolóknál a kilépési kód 2, és futás nem jön létre. A
+  sweep rész a `--grid`, a `--models` vagy a `--where` megadásával számít megadottnak (IF-37). Az agent-kapcsolók a
+  `bench agent run` feldolgozójából jönnek létre (IF-38), a `--dry-run` és a `--json` nélkül, mert ezek az egész
+  parancsra vonatkoznak. Az `--agent-scripted` mellett is lefoglalja a sorozat a GPU-zárat, mert a sweep része
+  használja a GPU-t (a scriptelt `bench agent run` nem foglalja, IF-13).
+- **Kérések.** A `bench pause`, a `bench stop` és a `bench resume` a sorozat vezérlőfájljába ír; a sorozat figyelő
+  szála minden új kérést a forrásával együtt továbbad az aktuális fázis futásának, amint annak megvannak az
+  állapotfájljai (0,25 s-onként néz rá), és a sweep állapotát (fut vagy szünetel) a sorozat állapotaként mutatja. A
+  `bench pause` és a `bench stop` parancsnak nincs `--run` kapcsolója: mindig az aktív futáshoz, vagyis a sorozathoz
+  megy; az élő sorozat egyik futásának azonosítójával kiadott `bench resume --run` szintén a sorozathoz megy.
+- **Leállítás a két futás között.** Ha a leállítási kérés azután érkezik, hogy a sweep `done` állapotban véget ért,
+  de az agent-futás még nem jött létre, a sorozat agent fázisban `stopped` állapotban ér véget, agent-futás nélkül
+  (T8); az oka megnevezi, hogy az agent-rész a `bench agent run` paranccsal önmagában elindítható.
+- **Folytatás.** A `bench resume --run <sorozat>` a `--from`, a `--redo-failed` és az `--allow-env-change`
+  kapcsolót a sweepre alkalmazza. Az a sorozat, amelynek a processe a sweep fázisban tűnt el (újraindítás után), úgy
+  folytatható, mint egy leállított; ez az eset 2026-12-03-án került a T10-be, mert a sweepeknél a `resume` fő
+  felhasználása az újraindítás utáni folytatás. Az agent fázisban eltűnt sorozat csak lezárható. A `--run` nélküli `bench resume` az élő, szünetelő sorozatot kéri a folytatásra. A kilépési kódok olyanok,
+  mint a `bench run` parancsnál: 0 lefutott vagy leállították, 3 megszakadt, 2 használhatatlan argumentumok.
+- **Megjelenítés.** A `bench status` a fázis futása fölött egy sorban mutatja a sorozatot (a legutóbbi sweepnél is,
+  ha sorozat indította); a `bench runs` a sorozatot a fázisával, a futásai azonosítójával és a `done` állapotban
+  véget ért futásai számával listázza, a futásait pedig `in sequence <azonosító>` jelöléssel.
 
 ## 6. Parancsok és tervezett API
 
@@ -304,6 +333,7 @@ Az API-útvonalak javaslatok, még nincsenek megvalósítva.
 | `bench stop [--now]` (sweep- és agent-futás) | `POST /runs/current/stop` |
 | `bench evaluate [--run] [--in-tokens] [--out-tokens]` | `GET /runs/{id}/evaluation` |
 | `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted] [--dry-run]` | `POST /agent-runs` |
+| `bench sequence [a bench run kapcsolói] [--agent-<a bench agent run kapcsolója> ...] [--dry-run]` | `POST /sequences` |
 | `bench agent tasks [<name>]` | `GET /task-sets`, `GET /task-sets/{name}` |
 | `bench agent report [--run ...] [--k] [--reliable]` | `GET /agent-runs/{id}/report` |
 | `bench agent show <run> <task-attempt> [--model]` | `GET /agent-runs/{id}/attempts/{task-attempt}` |

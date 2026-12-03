@@ -435,22 +435,28 @@ def plan_tasks(a):
                        for m in r["models"]]}
 
 
-def run_tasks(a, on_model_done=None):
+def run_tasks(a, on_model_done=None, parent=None, on_start=None):
     """Runs a task set on the models of `a` (an options object with the fields of `bench agent run`). After the
     attempts of a model are judged, on_model_done(model, rows, stopped) is called. Returns the run id, the results
-    file and the rows."""
+    file and the rows. A run started by a sequence carries its id as `parent` (IF-41) and takes no lock of its own:
+    the sequence holds it (IF-36); on_start(run_id) is called once the run's state files exist."""
     r = resolve(a)
     data, task_hash, tasks, models = r["data"], r["task_hash"], r["tasks"], r["models"]
     run_id = runstate.new_run_id()
     USER_STOP.clear()
-    gpu = not a.scripted  # IF-13: a scripted run uses no GPU, so it does not take the lock
+    gpu = not a.scripted and not parent  # IF-13: a scripted run uses no GPU, so it does not take the lock
     if gpu:
         runstate.acquire(run_id, "agent")
     try:
         runstate.new_run_dir(run_id)
         runstate.init_files(run_id)
-        status = runstate.Status(run_id, {"kind": "agent", "state": "starting", "phase": "starting", "reason": "",
-                                          "total": len(models), "started": time.time(), "scripted": not gpu})
+        base = {"kind": "agent", "state": "starting", "phase": "starting", "reason": "", "total": len(models),
+                "started": time.time(), "scripted": bool(a.scripted)}
+        if parent:
+            base["parent"] = parent
+        status = runstate.Status(run_id, base)
+        if on_start:
+            on_start(run_id)
         final, reason = "aborted", ""
         try:
             with runstate.logging_to(run_id):

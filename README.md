@@ -157,6 +157,22 @@ Behaviour:
 - Results: one JSON line per attempt in `results\agent_<run>.jsonl`; the trace of every attempt (each prediction, tool
   call and result) and its sandbox below `results\agent\<run>\`.
 
+### Sweep, then agent run
+
+| Command | What it does |
+|---|---|
+| `.\bench sequence --grid configs\quick.json --agent-models qwen3-8b --agent-tasks tasks\m1.json` | A sweep and, once it is done, an agent run, with one start; the sweep takes the options of `bench run`, the agent run those of `bench agent run` with the prefix `--agent-` |
+| `.\bench sequence ... --dry-run` | The plans of both parts, nothing started |
+| `.\bench resume --run <sequence>` | Continues a sequence stopped, aborted or cut off (for example by a reboot) during its sweep: the sweep, then the agent run |
+| `.\bench runs` | Every run; a sequence has a row of its own with its phase and the ids of its two runs |
+
+Behaviour:
+
+- One process holds the GPU for the whole sequence, also between the two runs; no other run can start meanwhile.
+- If the sweep does not end `done` (stopped, aborted), the agent run is not started.
+- `bench pause`, `bench stop` and `bench status` work as for a single run; in the agent phase pause is refused, and a
+  sequence that ended in the agent phase cannot be resumed, only closed (`bench close`).
+
 ### Results: M1 agent task set
 
 20 tasks (direct and chained tool calls, argument handling, tool errors, limits, tasks that need no tool), ten

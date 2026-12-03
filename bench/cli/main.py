@@ -24,12 +24,13 @@ same exit code as without --json. Progress lines then go to standard error.
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
 
 from bench import __version__
-from bench.core import agent, check, machine, progress, runs, sweep
+from bench.core import agent, check, machine, progress, runs, sequence, sweep
 from bench.core import models as registry
 from bench.core.progress import CoreError
 from bench.core.smoke import StepError
@@ -89,7 +90,17 @@ WHERE_HELP = ("capability filter on the model registry, comma separated terms th
 
 # ---------------------------------------------------------------- sweep commands
 def status_text(st, show_jobs):
-    """Formats sweep.run_status()."""
+    """Formats sweep.run_status(); a sequence gets a line of its own above the run of its phase."""
+    seq = st.get("sequence")
+    if seq:
+        state = "NOT RUNNING (process gone)" if seq["gone"] else seq["state"]
+        head = (f"sequence {seq['run']}   state: {state.upper() if seq['alive'] else state}   phase: {seq['phase']}"
+                f"   sweep {seq['sweep_run'] or '-'}, agent {seq['agent_run'] or '-'}")
+        if seq["reason"] and not seq["alive"]:
+            head += f"\nsequence reason: {seq['reason']}"
+        if not st["run"]:
+            return head + "\n(the run of this phase is starting)"
+        return head + "\n" + status_text({**st, "sequence": None}, show_jobs)
     if not st["run"]:
         return "no run yet"
     if st["kind"] == "agent":
@@ -222,7 +233,10 @@ def cmd_control(a):
         return e.code
     if a.json:
         return out_json(result)
-    if result["kind"] == "agent":
+    if result["kind"] == "sequence":
+        print(f"{a.cmd} requested for sequence {result['run']} ({result['phase']} phase"
+              + (", now)" if a.now else ", after the current job)" if result["phase"] != "agent" else ")"))
+    elif result["kind"] == "agent":
         print(f"stop requested for agent run {result['run']}: the current attempt stops, no further model starts")
     else:
         print(f"{a.cmd} requested ({'now' if a.now else 'after the current job'})")
@@ -255,11 +269,16 @@ def cmd_runs(a):
     result = runs.list_runs()
     if a.json:
         return out_json(result)
-    print(f"{'run':<16} {'kind':<6} {'state':<9} {'started':<20} done")
+    print(f"{'run':<16} {'kind':<8} {'state':<9} {'started':<20} done")
     for r in result["runs"]:
         done = f"{r['done']}/{r['total']}" if r["total"] else str(r["done"])
-        unit = "jobs" if r["kind"] == "sweep" else "attempts"
-        print(f"{r['run']:<16} {r['kind']:<6} {r['state']:<9} {(r['started'] or '-'):<20} {done} {unit}")
+        unit = {"sweep": "jobs", "sequence": "runs"}.get(r["kind"], "attempts")
+        extra = ""
+        if r["kind"] == "sequence":
+            extra = f"  phase {r['phase'] or '-'}: sweep {r['sweep_run'] or '-'}, agent {r['agent_run'] or '-'}"
+        elif r.get("parent"):
+            extra = f"  in sequence {r['parent']}"
+        print(f"{r['run']:<16} {r['kind']:<8} {r['state']:<9} {(r['started'] or '-'):<20} {done} {unit}{extra}")
     print(f"{len(result['runs'])} run(s)")
     return 0
 
@@ -278,21 +297,8 @@ def cmd_close(a):
 def add_sweep_commands(sub):
     """The sweep and run commands of `bench`."""
     r = command(sub, "run", "start a sweep: measure every model of the grid with every load configuration")
-    option(r, "--grid", default=sweep.default_grid(), help="grid file with the models and load configurations",
-           rule="configs/quick.local.json if it exists, else configs/quick.json")
-    option(r, "--models", help="comma separated model keys", rule="the models of the grid")
-    r.add_argument("--where", help=WHERE_HELP)
-    r.add_argument("--dry-run", action="store_true", help="list the jobs of the run without starting anything")
-    r.add_argument("--repeats", type=int, default=2, help="measurements per job")
-    r.add_argument("--gen-tokens", type=int, default=200, help="tokens generated per measurement")
-    r.add_argument("--prompt-lines", type=int, default=60, help="lines of the generated test prompt")
-    r.add_argument("--load-timeout", type=int, default=240, help="seconds allowed for loading a model")
-    r.add_argument("--gen-timeout", type=int, default=180,
-                   help="seconds allowed for one generation, in total and between two chunks")
-    add_check_options(r)
-    r.add_argument("--busy-retry", dest="busy_retry_s", type=int, default=sweep.BUSY_RETRY_S,
-                   help="seconds between automatic re-checks while paused for a busy GPU (0: wait for resume)")
-    s = command(sub, "status", "the state of the active run (sweep or agent), otherwise of the latest sweep")
+    add_sweep_options(r, "list the jobs of the run without starting anything")
+    s = command(sub, "status", "the state of the active run (sweep, agent or sequence), otherwise of the latest sweep")
     s.add_argument("--watch", action="store_true", help="refresh every 3 s until no runner is alive")
     s.add_argument("--jobs", action="store_true", help="list every job of the sweep with its status")
     for name, text in (("pause", "ask the running sweep to pause; the GPU is freed (model unloaded, a server "
@@ -300,7 +306,8 @@ def add_sweep_commands(sub):
                        ("stop", "ask the active run to stop; a sweep can be resumed later, also after a reboot")):
         p = command(sub, name, text)
         p.add_argument("--now", action="store_true", help=f"{name} at once instead of after the current job")
-    m = command(sub, "resume", "continue a sweep: the same process if it is paused, otherwise restart it from disk")
+    m = command(sub, "resume", "continue a sweep or a sequence: the same process if it is paused, otherwise restart "
+                               "it from disk")
     option(m, "--run", help="run id (see `bench runs`)", rule="the latest sweep")
     m.add_argument("--from", dest="from_job", type=int, metavar="N", help="redo job N and every job after it")
     m.add_argument("--redo-failed", action="store_true", help="measure the failed jobs again")
@@ -314,10 +321,99 @@ def add_sweep_commands(sub):
                    help="generated tokens of the request the ranking estimates the time of")
     c = command(sub, "check", "the machine check of a run, without measuring (IF-20)")
     add_check_options(c)
-    command(sub, "runs", "every sweep and agent run with its state (IF-21)")
-    x = command(sub, "close", "mark an unfinished run as closed (IF-22)")
+    command(sub, "runs", "every sweep, agent run and sequence with its state (IF-21, IF-42)")
+    x = command(sub, "close", "mark an unfinished run or sequence as closed (IF-22, IF-48)")
     x.add_argument("run", help="run id (see `bench runs`)")
     x.add_argument("--reason", help="why the run is closed (kept in its status)")
+
+
+def add_sweep_options(r, dry_run_help):
+    """The options of `bench run`; `bench sequence` has the same ones for its sweep part (IF-34)."""
+    option(r, "--grid", default=sweep.default_grid(), help="grid file with the models and load configurations",
+           rule="configs/quick.local.json if it exists, else configs/quick.json")
+    option(r, "--models", help="comma separated model keys", rule="the models of the grid")
+    r.add_argument("--where", help=WHERE_HELP)
+    r.add_argument("--dry-run", action="store_true", help=dry_run_help)
+    r.add_argument("--repeats", type=int, default=2, help="measurements per job")
+    r.add_argument("--gen-tokens", type=int, default=200, help="tokens generated per measurement")
+    r.add_argument("--prompt-lines", type=int, default=60, help="lines of the generated test prompt")
+    r.add_argument("--load-timeout", type=int, default=240, help="seconds allowed for loading a model")
+    r.add_argument("--gen-timeout", type=int, default=180,
+                   help="seconds allowed for one generation, in total and between two chunks")
+    add_check_options(r)
+    r.add_argument("--busy-retry", dest="busy_retry_s", type=int, default=sweep.BUSY_RETRY_S,
+                   help="seconds between automatic re-checks while paused for a busy GPU (0: wait for resume)")
+
+
+# ---------------------------------------------------------------- sequence (IF-34 to IF-48)
+AGENT_PREFIX = "--agent-"
+AGENT_NOT_COPIED = ("help", "json", "dry_run")  # options of the whole command, not of the agent part
+
+
+def agent_run_options():
+    """The options of `bench agent run` that the agent part of `bench sequence` takes, read from its parser."""
+    run = next(p for name, p, _ in subcommands(agent_parser()) if name == "run")
+    return [a for a in options(run) if a.dest not in AGENT_NOT_COPIED]
+
+
+def add_sequence_command(sub):
+    """IF-34, IF-38: the options of `bench run` for the sweep part, and the options of `bench agent run` with the
+    prefix --agent- for the agent part, generated from the agent parser so the two cannot drift apart."""
+    q = command(sub, "sequence", "start a sweep and, when it is done, an agent run, with one start; one process holds "
+                                 "the GPU for both (IF-34)")
+    q.description += (". The sweep part needs --grid, --models or --where, the agent part --agent-model, "
+                      "--agent-models, --agent-where or --agent-scripted (IF-37)")
+    add_sweep_options(q, "print the plans of the sweep and of the agent run without starting anything (IF-39)")
+    q.set_defaults(grid=None)  # IF-37: the sweep part counts as given only with --grid, --models or --where
+    agent_flags = {f for a in agent_run_options() for f in a.option_strings if f.startswith("--")}
+
+    def prefixed(text):  # the texts name the agent options by their names in this command
+        return text and re.sub(r"--[a-z][a-z-]*", lambda m: AGENT_PREFIX + m.group(0)[2:]
+                               if m.group(0) in agent_flags else m.group(0), text)
+
+    for a in agent_run_options():
+        copy = __import__("copy").copy(a)
+        copy.option_strings = [AGENT_PREFIX + f[2:] for f in a.option_strings if f.startswith("--")]
+        copy.dest = "agent_" + a.dest
+        copy.help = "agent part: " + (prefixed(a.help) or "")
+        if getattr(a, "default_rule", None):
+            copy.default_rule = prefixed(a.default_rule)
+        if copy.metavar is None and copy.nargs != 0:
+            copy.metavar = a.dest.upper()
+        q._add_action(copy)
+
+
+def sequence_parts(a):
+    """The sweep part and the options object of the agent part of `bench sequence`."""
+    sweep_part = {"grid": a.grid, "models": a.models, "where": a.where,
+                  **{k: getattr(a, k) for k in sweep.RUN_OPTIONS}}
+    agent_opts = argparse.Namespace(**{o.dest: getattr(a, "agent_" + o.dest) for o in agent_run_options()})
+    return sweep_part, agent_opts
+
+
+def cmd_sequence(a):
+    sweep_part, agent_opts = sequence_parts(a)
+    if a.dry_run:
+        plan = sequence.plan_sequence(sweep_part, agent_opts)
+        if a.json:
+            return out_json(plan)
+        print(f"sweep part: grid {plan['sweep']['grid']}")
+        for j in plan["sweep"]["jobs"]:
+            print(f"{j['n']:3d} {j['model']} / {j['config']}")
+        print(f"{len(plan['sweep']['jobs'])} jobs")
+        if plan["sweep"]["warning"]:
+            say(sweep.stamp(f"WARNING: {plan['sweep']['warning']}"))
+        print("")
+        print("agent part, after the sweep is done:")
+        print(agent_plan_text(plan["agent"]))
+        return 0
+    result = sequence.start_sequence(sweep_part, agent_opts)
+    if a.json:
+        return out_json(result, result["exit_code"])
+    say(sweep.stamp(f"sequence {result['run']}: {result['state']} in the {result['phase']} phase"
+                    + (f" ({result['reason']})" if result["reason"] else "")))
+    say(f"sweep run: {result['sweep_run'] or '-'}   agent run: {result['agent_run'] or '-'}")
+    return result["exit_code"]
 
 
 def add_check_options(p):
@@ -333,6 +429,7 @@ def bench_parser():
     ap.add_argument("--version", action=VersionAction)
     sub = ap.add_subparsers(dest="cmd", required=True, title="commands", metavar="<command>")
     add_sweep_commands(sub)
+    add_sequence_command(sub)
     add_agent_commands(command(sub, "agent", AGENT_HELP).add_subparsers(
         dest="cmd", required=True, title="commands", metavar="<command>"))
     add_models_commands(command(sub, "models", MODELS_HELP).add_subparsers(
@@ -752,7 +849,7 @@ def main(argv=None):
     json_mode(a)
     commands = {"run": cmd_run, "resume": cmd_resume, "status": cmd_status, "evaluate": cmd_evaluate,
                 "pause": cmd_control, "stop": cmd_control, "check": cmd_check, "runs": cmd_runs, "close": cmd_close,
-                "commands": cmd_commands}
+                "sequence": cmd_sequence, "commands": cmd_commands}
     try:
         return commands[a.cmd](a)
     except CoreError as e:

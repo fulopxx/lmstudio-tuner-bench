@@ -373,8 +373,11 @@ def execute(run_id, redo_failed=False):
     report_path = ROOT / "report" / f"sweep_{run_id}.md"
     jobs = plan["jobs"]
     runstate.init_files(run_id)
-    status = runstate.Status(run_id, {"kind": "sweep", "state": "starting", "phase": "starting", "reason": "",
-                                      "total": len(jobs), "started": time.time()})
+    base = {"kind": "sweep", "state": "starting", "phase": "starting", "reason": "", "total": len(jobs),
+            "started": time.time()}
+    if plan.get("parent"):  # IF-41: a sweep started by a sequence carries the id of the sequence
+        base["parent"] = plan["parent"]
+    status = runstate.Status(run_id, base)
     runner = Runner(run_id, plan, status)
     final, reason, code, consecutive_timeouts = "aborted", "", 3, 0
     try:
@@ -444,16 +447,47 @@ def execute(run_id, redo_failed=False):
 
 # ---------------------------------------------------------------- operations (called by the CLI, later by the API)
 def run_status(show_jobs=False):
-    """State of the active run (sweep or agent), otherwise of the latest sweep, as data; `finished` is true when no
-    runner is alive."""
+    """State of the active run (sweep, agent or sequence), otherwise of the latest sweep, as data; `finished` is true
+    when no runner is alive. For a sequence, and for a run started by one, the data is that of the sweep or agent run
+    of the current phase, with the state of the sequence under `sequence`."""
     lock = runstate.active()
     run_id = lock["run"] if lock else latest_run()
     if not run_id:
         return {"run": None, "kind": None, "finished": True}
+    if lock and lock.get("kind") == "sequence":
+        seq = sequence_info(run_id)
+        child = seq["sweep_run"] if seq["phase"] in ("starting", "sweep") else seq["agent_run"]
+        if child and runstate.read_status(child):
+            out = status_of(child, None, show_jobs)
+        else:  # the run of this phase is not created yet
+            out = {"run": None, "kind": None, "state": seq["state"], "alive": seq["alive"], "gone": False,
+                   "current": None, "reason": seq["reason"], "warning": None, "heartbeat_late_s": None,
+                   "pid": None, "requested": None, "last_request": last_request(run_id)}
+        out.update(sequence=seq, finished=not seq["alive"])
+        return out
+    out = status_of(run_id, lock, show_jobs)
+    parent = (runstate.read_status(run_id) or {}).get("parent")
+    if parent:
+        out["sequence"] = sequence_info(parent)
+    return out
+
+
+def sequence_info(seq_id):
+    """IF-40: the state of a sequence (phase, its two runs), as `bench status` shows it."""
+    st = runstate.read_status(seq_id) or {}
+    alive = runner_alive(st)
+    state = st.get("state", "?")
+    return {"run": seq_id, "state": state, "alive": alive, "gone": state in ACTIVE and not alive,
+            "phase": st.get("phase"), "reason": st.get("reason"), "sweep_run": st.get("sweep_run"),
+            "agent_run": st.get("agent_run")}
+
+
+def status_of(run_id, lock, show_jobs):
+    """run_status() of one sweep or agent run."""
     st = runstate.read_status(run_id)
     alive = runner_alive(st)
     now = time.time()
-    out = {"run": run_id, "kind": (lock or st or {}).get("kind", "sweep"), "state": (st or {}).get("state", "?"),
+    out = {"run": run_id, "kind": (st or lock or {}).get("kind", "sweep"), "state": (st or {}).get("state", "?"),
            "alive": alive, "gone": (st or {}).get("state") in ACTIVE and not alive, "current": None,
            "reason": (st or {}).get("reason"), "warning": (st or {}).get("warning"), "heartbeat_late_s": None,
            "pid": (st or {}).get("pid"), "requested": None, "last_request": last_request(run_id),
@@ -527,6 +561,17 @@ RUN_OPTIONS = ("repeats", "gen_tokens", "prompt_lines", "load_timeout", "gen_tim
                "busy_retry_s")
 
 
+def create_sweep(run_id, grid_path, jobs, options, parent=None):
+    """The folder and plan of a new sweep, which becomes the latest sweep; `parent` is the id of the sequence that
+    started it (IF-41)."""
+    runstate.new_run_dir(run_id)
+    plan = {"grid": grid_path, "jobs": jobs, "options": {k: options[k] for k in RUN_OPTIONS}, "env": environment()}
+    if parent:
+        plan["parent"] = parent
+    runstate.write_state(runstate.run_dir(run_id) / "plan.json", plan)
+    latest_path().write_text(run_id)
+
+
 def start_run(grid_path, models, options, where=None):
     """Starts a sweep and runs it to the end in this process; progress goes to the progress sink. Refuses to start
     while another sweep or agent run holds the GPU (IF-13)."""
@@ -534,11 +579,7 @@ def start_run(grid_path, models, options, where=None):
     run_id = runstate.new_run_id()
     runstate.acquire(run_id, "sweep")
     try:
-        runstate.new_run_dir(run_id)
-        runstate.write_state(runstate.run_dir(run_id) / "plan.json",
-                   {"grid": grid_path, "jobs": jobs, "options": {k: options[k] for k in RUN_OPTIONS},
-                    "env": environment()})
-        latest_path().write_text(run_id)
+        create_sweep(run_id, grid_path, jobs, options)
         with runstate.logging_to(run_id):
             return {"run": run_id, "exit_code": execute(run_id)}
     finally:
@@ -546,8 +587,23 @@ def start_run(grid_path, models, options, where=None):
 
 
 def resume_run(run=None, from_job=None, redo_failed=False, allow_env_change=False, source="cli"):
-    """Resumes a run: asks a living runner to continue, or restarts a stopped one from disk in this process."""
+    """Resumes a run: asks a living runner to continue, or restarts a stopped one from disk in this process. A
+    sequence is resumed by bench.core.sequence (IF-46, IF-47)."""
     lock = runstate.active()
+    if lock and lock.get("kind") == "sequence":  # a living sequence: the request goes to its current sweep
+        seq = sequence_info(lock["run"])
+        if run and run not in (lock["run"], seq["sweep_run"], seq["agent_run"]):
+            raise CoreError(f"another run is active: sequence {lock['run']}; wait for it or stop it first")
+        if from_job or redo_failed or allow_env_change:
+            raise CoreError("the sequence is still active; `bench stop` first, then resume with these options")
+        if seq["phase"] == "agent":
+            raise CoreError(f"sequence {lock['run']} is in its agent phase; an agent run cannot be paused or resumed")
+        send(lock["run"], "run", source=source)
+        return {"run": lock["run"], "exit_code": 0, "message":
+                "resume requested" if seq["state"] == "paused" else "sequence is active; pending pause cancelled"}
+    if not lock and run and (runstate.read_status(run) or {}).get("kind") == "sequence":
+        from . import sequence  # sequence imports this module
+        return sequence.resume_sequence(run, from_job, redo_failed, allow_env_change, source)
     if lock:
         if lock.get("kind") != "sweep" or (run and run != lock["run"]):
             raise CoreError(f"another run is active: {lock.get('kind')} run {lock['run']}; wait for it or stop it first")
@@ -566,20 +622,25 @@ def resume_run(run=None, from_job=None, redo_failed=False, allow_env_change=Fals
         raise CoreError("nothing to resume")
     runstate.acquire(run_id, "sweep")
     try:
-        plan["options"]["allow_env_change"] = allow_env_change
-        runstate.write_state(run_dir / "plan.json", plan)
-        if from_job:
-            path = ROOT / "results" / f"sweep_{run_id}.jsonl"
-            have = latest_results(path)
-            for j in plan["jobs"]:
-                if j["n"] >= from_job and j["id"] in have:
-                    append_row(path, results.envelope("sweep", run_id, {"job_id": j["id"], "status": "invalidated"},
-                                                      machine.fingerprint()))
-        latest_path().write_text(run_id)
+        prepare_resume(run_id, plan, from_job, allow_env_change)
         with runstate.logging_to(run_id):
             return {"run": run_id, "exit_code": execute(run_id, redo_failed=redo_failed), "message": None}
     finally:
         runstate.release(run_id)
+
+
+def prepare_resume(run_id, plan, from_job=None, allow_env_change=False):
+    """Before a stopped sweep runs again: its options, the jobs redone by --from, and the latest sweep."""
+    plan["options"]["allow_env_change"] = allow_env_change
+    runstate.write_state(runstate.run_dir(run_id) / "plan.json", plan)
+    if from_job:
+        path = ROOT / "results" / f"sweep_{run_id}.jsonl"
+        have = latest_results(path)
+        for j in plan["jobs"]:
+            if j["n"] >= from_job and j["id"] in have:
+                append_row(path, results.envelope("sweep", run_id, {"job_id": j["id"], "status": "invalidated"},
+                                                  machine.fingerprint()))
+    latest_path().write_text(run_id)
 
 
 def request_control(cmd, now=False, source="cli"):
@@ -588,6 +649,14 @@ def request_control(cmd, now=False, source="cli"):
     lock = runstate.active()
     if not lock or not runner_alive(runstate.read_status(lock["run"])):
         raise CoreError("no active run")
+    if lock.get("kind") == "sequence":  # the sequence passes the request on to the run of its phase (IF-43 to IF-45)
+        seq = sequence_info(lock["run"])
+        if seq["phase"] == "agent" and cmd != "stop":
+            raise CoreError(f"sequence {lock['run']} is in its agent phase; an agent run cannot be paused, only "
+                            "stopped")
+        send(lock["run"], cmd, now, source)
+        return {"run": lock["run"], "kind": "sequence", "phase": seq["phase"], "cmd": cmd, "now": now,
+                "source": source}
     if lock.get("kind") != "sweep" and cmd != "stop":
         raise CoreError(f"agent run {lock['run']} is active; an agent run cannot be paused, only stopped")
     send(lock["run"], cmd, now, source)

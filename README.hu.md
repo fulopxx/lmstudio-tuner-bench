@@ -163,6 +163,22 @@ Viselkedés:
 - Eredmények: próbálkozásonként egy JSON sor a `results\agent_<run>.jsonl` fájlban; minden próbálkozás trace-e (minden
   predikció, tool-hívás és eredmény) és sandboxa a `results\agent\<run>\` mappában.
 
+### Sweep, majd agent-futás
+
+| Parancs | Mit csinál |
+|---|---|
+| `.\bench sequence --grid configs\quick.json --agent-models qwen3-8b --agent-tasks tasks\m1.json` | Egy sweep, majd ha lefutott, egy agent-futás, egyetlen indítással; a sweep a `bench run` kapcsolóit kapja, az agent-futás a `bench agent run` kapcsolóit `--agent-` előtaggal |
+| `.\bench sequence ... --dry-run` | Mindkét rész terve, semmi sem indul el |
+| `.\bench resume --run <sorozat>` | Folytatja a sweep közben leállított, megszakadt vagy (például újraindítás miatt) félbeszakadt sorozatot: a sweepet, majd az agent-futást |
+| `.\bench runs` | Minden futás; a sorozat saját sort kap a fázisával és a két futása azonosítójával |
+
+Viselkedés:
+
+- Egy process tartja a GPU-t az egész sorozatra, a két futás között is; közben más futás nem indulhat.
+- Ha a sweep nem `done` állapotban ér véget (leállították, megszakadt), az agent-futás nem indul el.
+- A `bench pause`, a `bench stop` és a `bench status` úgy működik, mint egy futásnál; agent fázisban a szünetkérés
+  elutasítást kap, és az agent fázisban véget ért sorozat nem folytatható, csak lezárható (`bench close`).
+
 ### Eredmények: az M1 agent-feladatkészlet
 
 20 feladat (közvetlen és láncolt tool-hívás, argumentumkezelés, tool-hibák, korlátok, toolt nem igénylő feladatok),

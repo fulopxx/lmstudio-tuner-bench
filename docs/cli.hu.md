@@ -8,7 +8,7 @@ A `bench` 0.1.0 parancsai és opciói (harness 0.3.0). A `tools/make_cli_docs.py
 
 measure and compare local LLMs in LM Studio: speed sweeps over load settings, an agent harness and the model registry
 
-Alparancsok: `bench run`, `bench status`, `bench pause`, `bench stop`, `bench resume`, `bench evaluate`, `bench check`, `bench runs`, `bench close`, `bench agent`, `bench models`, `bench commands`
+Alparancsok: `bench run`, `bench status`, `bench pause`, `bench stop`, `bench resume`, `bench evaluate`, `bench check`, `bench runs`, `bench close`, `bench sequence`, `bench agent`, `bench models`, `bench commands`
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
@@ -36,7 +36,7 @@ start a sweep: measure every model of the grid with every load configuration
 
 ## bench status
 
-the state of the active run (sweep or agent), otherwise of the latest sweep
+the state of the active run (sweep, agent or sequence), otherwise of the latest sweep
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
@@ -64,7 +64,7 @@ ask the active run to stop; a sweep can be resumed later, also after a reboot
 
 ## bench resume
 
-continue a sweep: the same process if it is paused, otherwise restart it from disk
+continue a sweep or a sequence: the same process if it is paused, otherwise restart it from disk
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
@@ -97,7 +97,7 @@ the machine check of a run, without measuring (IF-20)
 
 ## bench runs
 
-every sweep and agent run with its state (IF-21)
+every sweep, agent run and sequence with its state (IF-21, IF-42)
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
@@ -105,12 +105,45 @@ every sweep and agent run with its state (IF-21)
 
 ## bench close
 
-mark an unfinished run as closed (IF-22)
+mark an unfinished run or sequence as closed (IF-22, IF-48)
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
 | `run` (kötelező) | `run` (str) | — | run id (see `bench runs`) |
 | `--reason` | `REASON` (str) | — | why the run is closed (kept in its status) |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## bench sequence
+
+start a sweep and, when it is done, an agent run, with one start; one process holds the GPU for both (IF-34)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `--grid` | `GRID` (str) | configs/quick.local.json if it exists, else configs/quick.json | grid file with the models and load configurations |
+| `--models` | `MODELS` (str) | the models of the grid | comma separated model keys |
+| `--where` | `WHERE` (str) | — | capability filter on the model registry, comma separated terms that all must hold: name (true), !name (false), name=value; e.g. tool_use,!vision or architecture=qwen3. Selects from --models if given, otherwise from every registered model |
+| `--dry-run` | — | — | print the plans of the sweep and of the agent run without starting anything (IF-39) |
+| `--repeats` | `REPEATS` (int) | `2` | measurements per job |
+| `--gen-tokens` | `GEN_TOKENS` (int) | `200` | tokens generated per measurement |
+| `--prompt-lines` | `PROMPT_LINES` (int) | `60` | lines of the generated test prompt |
+| `--load-timeout` | `LOAD_TIMEOUT` (int) | `240` | seconds allowed for loading a model |
+| `--gen-timeout` | `GEN_TIMEOUT` (int) | `180` | seconds allowed for one generation, in total and between two chunks |
+| `--min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | free VRAM in MiB the machine check requires |
+| `--max-util` | `MAX_UTIL` (int) | `30` | GPU load in percent above which the machine check fails |
+| `--busy-retry` | `BUSY_RETRY_S` (int) | `90` | seconds between automatic re-checks while paused for a busy GPU (0: wait for resume) |
+| `--agent-model` | `MODEL` (str) | — | agent part: model key from `lms ls` |
+| `--agent-models` | `MODELS` (str) | — | agent part: comma separated model keys, run one after another (FA-40) |
+| `--agent-where` | `WHERE` (str) | — | agent part: capability filter on the model registry, comma separated terms that all must hold: name (true), !name (false), name=value; e.g. tool_use,!vision or architecture=qwen3. Selects from --agent-models if given, otherwise from every registered model |
+| `--agent-tasks` | `TASKS` (str) | tasks/examples.json in the program folder | agent part: task set file |
+| `--agent-only` | `ONLY` (str) | every task of the set | agent part: comma separated task ids |
+| `--agent-repeats` | `REPEATS` (int) | `5` | agent part: attempts per task |
+| `--agent-context` | `CONTEXT` (int) | `8192` | agent part: context length the model is loaded with |
+| `--agent-temperature` | `TEMPERATURE` (float) | the temperature of the sampling profile | agent part: overrides the temperature of the model's sampling profile |
+| `--agent-load-timeout` | `LOAD_TIMEOUT` (int) | `240` | agent part: seconds allowed for loading a model |
+| `--agent-run-timeout` | `RUN_TIMEOUT` (int) | computed: per attempt the wall time limit of its task + 5 s, times --agent-repeats, plus 120 s | agent part: seconds per model for the whole task set |
+| `--agent-min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | agent part: free VRAM in MiB the machine check requires |
+| `--agent-max-util` | `MAX_UTIL` (int) | `30` | agent part: GPU load in percent above which the machine check fails |
+| `--agent-scripted` | `SCRIPTED` (str) | — | agent part: JSON file with scripted replies per task id (offline, no model) |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ## bench agent

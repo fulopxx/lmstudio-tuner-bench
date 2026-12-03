@@ -53,6 +53,9 @@
 <rect x="56" y="346" width="160" height="48" rx="8" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
 <text x="136.0" y="363" text-anchor="middle" font-size="14" font-weight="600" font-family="Consolas, monospace" fill="#212529">runs.py</text>
 <text x="136.0" y="381" text-anchor="middle" font-size="11" fill="#495057">run list, close</text>
+<rect x="228" y="346" width="160" height="48" rx="8" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="308.0" y="363" text-anchor="middle" font-size="14" font-weight="600" font-family="Consolas, monospace" fill="#212529">sequence.py</text>
+<text x="308.0" y="381" text-anchor="middle" font-size="11" fill="#495057">sweep, then agent run</text>
 <rect x="40" y="440" width="165" height="48" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
 <text x="122.5" y="457" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">harness (Node)</text>
 <text x="122.5" y="475" text-anchor="middle" font-size="11" fill="#495057">load-model, run-tasks</text>
