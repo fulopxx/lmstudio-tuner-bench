@@ -44,6 +44,7 @@ bias-vizsgálat, feladatkészletek, core és eredményformátum, vezérlő inter
 | 28 | Csak olvasó MCP szerver a mérési eredményekhez: vékony réteg a core felett, minden tool egy CLI-parancsnak felel meg; először stdio transport, MCP Inspectorral kipróbálva. Az SDK verzióját felvétel előtt ellenőrizzük, a tulajdonos telepíti rögzített verzióval. Az MCP-n kiszolgált mock toolok a 7. feladathoz tartoznak | ⚪ nyitott (a publikálás után) |
 | 29 | Modellismertető: egy jól átlátható dokumentum minden addig tesztelt modellről, benne minden, amit tudunk és mértünk róla (képességek a forrásukkal: LM Studio vagy modellkártya; modellkártya-adatok; mintavételi profil; saját címkék; sebesség és ajánlott load-beállítás; agent- és minőségeredmények a bizonytalanságukkal), hogy egy adott problémára kiolvasható legyen belőle, melyik modelleket ajánljuk, és ha van ilyen, melyik a legjobb. A core állítja elő a regiszterből és az eredményekből, először a CLI mutatja | ⚪ nyitott (a cél 2026-11-27-én rögzítve; a követelmények még megírandók) |
 | 30 | Önleíró parancssor: `bench --version` (és a harness verziója), minden parancs és alparancs kilistázza az alparancsait és kapcsolóit egysoros leírással és alapértékkel, és a teljes parancsfa gépileg olvasható kiírása egy adott verzióra, hogy a dokumentáció kiadásonként rögzíthesse a parancsokat. A követelmények 2026-12-03-án elkészültek ([követelmények](requirements.hu.md), 9. pont, CL-01–CL-10) | ✅ kész (2026-12-03: `bench --version`, teljes súgó alapértékekkel, `bench commands`, [parancsreferencia](cli.hu.md); a CL-03 és a CL-10 a 0.2.0 kiadáskor ellenőrizve) |
+| 31 | Folyamatos integráció: az offline tesztek (Python unittestek, a dokumentumpár-teszt, a harness tesztjei) minden pushnál és pull requestnél lefutnak GitHub Actionsön, a GitHub által adott Windows-futtatón, GPU és LM Studio nélkül. Az élő mérések kézi indításúak maradnak: a mérőgépen nincs self-hosted runner, mert publikus repóban idegen pull requestek kódja futhatna rajta | ⚪ nyitott (2026-12-03; az F lépés előtt vagy közben jöhet, a webes munkát védi) |
 | K | **Külön feladat:** agent skillek (pl. session-export) átvitele úgy, hogy LM Studióban kompatibilisen működjenek | ⚪ nyitott (még nem vizsgált) |
 
 ### Tervezett fejlesztések
@@ -136,6 +137,8 @@ lépéssel együtt.
 |---|---|
 | Fókusz | A projekt megkülönböztetője a hibataxonómia és a trace-alapú diagnosztika; a sebességmérés az alap |
 | Licenc | MIT |
+| Kiadások | Kiadás egy roadmap-lépés lezárásakor jön, a tartalma a kiadáskor a commitokból készül; v0.3.0 = az F lépés (webes vezérlőfelület) kész, az E-vel együtt, ha addig elkészül; közben 0.2.x csak javításra. Minden kiadás a kiadási ellenőrzőlistát követi (2026-12-03) |
+| Konténerek | A mérőmag nem kerül konténerbe: a Windows-gazdagépen futó LM Studiót és a GPU-t használja. A Docker a webes felülettel együtt kerül vizsgálatra (webszerver, Linuxos tesztkörnyezet); Kubernetes nem tervezett, a projekt egy gépen fut (2026-12-03) |
 
 ## 4. Nyitott műszaki pontok
 
