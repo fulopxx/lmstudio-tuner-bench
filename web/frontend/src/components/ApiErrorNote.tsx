@@ -5,12 +5,11 @@ import { useI18n } from "../i18n/i18n";
 
 export function ApiErrorNote({ error }: { error: ApiError }) {
   const { t } = useI18n();
+  if (error.kind === "network") return null; // no answer from the server: one notice for the page (WEB-61)
   const text =
     error.kind === "version"
       ? t("error.version", { route: error.route, detail: error.message })
-      : error.kind === "network"
-        ? t("error.network", { route: error.route, detail: error.message })
-        : t("error.refused", { route: error.route, detail: error.message });
+      : t("error.refused", { route: error.route, detail: error.message });
   return (
     <p className="error-note" role="alert">
       <TriangleAlert size={16} aria-hidden="true" />

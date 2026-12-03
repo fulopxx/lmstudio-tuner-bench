@@ -453,7 +453,7 @@ every route and does not import the core functions; a route and its CLI command 
 ## 11. Web interface (planned, steps E and F)
 
 Agreed on 2026-12-03, before any code of the web interface. Requirements: [requirements](requirements.md), section 12
-(WEB-01 to WEB-58). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
+(WEB-01 to WEB-63). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
 and can do no more than the command line (section 1).
 
 ### 11.1 Decisions
@@ -550,6 +550,12 @@ returns what happened. A scripted agent run takes no lock (IF-13) and is not off
 A pause, stop or resume request goes through the command line with `--source web`, so the run state shows that the
 request came from the web (IF-14). The runner reads the request at its next checkpoint, as for a request from the
 command line; the interface sees the result at its next poll.
+
+**When the server does not answer** (WEB-59 to WEB-63): every request tells a shared connection state whether it got
+an answer. Without one, the polled views ask again every 3 s, for 2 minutes at most; one notice under the header
+offers "Try again now". The button and the first answer after a loss load every view's data again. The interface
+cannot start the server, because a browser page cannot start a process on the machine; the notice names the command
+that starts it. Runs go on independently of the server (WEB-10).
 
 ### 11.7 Answers and errors
 

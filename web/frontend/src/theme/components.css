@@ -119,6 +119,13 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 .findings li.warn { border-color: var(--pause); background: var(--pause-bg); }
 .findings .mono { color: var(--text-muted); margin-right: var(--space-1); }
 
+/* No answer from the server: one notice under the header (WEB-61) */
+.connection { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5);
+  background: var(--fail-bg); border-bottom: var(--border-width) solid var(--fail-border); font-size: var(--font-size-sm); }
+.connection > svg { color: var(--fail); flex: none; }
+.connection p { margin: 0; }
+.connection .btn { margin-left: auto; }
+
 /* An answer a view cannot use */
 .error-note { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--fail-border); border-left-width: 4px; border-radius: var(--radius-md);

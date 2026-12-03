@@ -3,6 +3,7 @@
 // lines are kept (a value to be checked live, requirements section 12, deviations).
 import { useEffect, useState } from "react";
 import { ApiError, getDoc } from "./client";
+import { connection, useConnection } from "./connection";
 import type { LogDoc } from "./types";
 
 export const MAX_LINES = 200;
@@ -18,6 +19,7 @@ export function keepLast(lines: string[], more: string[], max = MAX_LINES): stri
 
 export function useLog(run: string | null, intervalMs: number | null): LogTail {
   const [tail, setTail] = useState<LogTail>({ lines: [], received: 0, missing: false, error: null });
+  const { epoch } = useConnection(); // "Try again" and the first answer after a loss read the log again
 
   useEffect(() => {
     if (!run) return;
@@ -46,7 +48,7 @@ export function useLog(run: string | null, intervalMs: number | null): LogTail {
           return;
         }
         setTail({ lines, received, missing: false, error: err });
-        if (intervalMs !== null) timer = setTimeout(step, intervalMs);
+        if (intervalMs !== null && !connection().gaveUp) timer = setTimeout(step, intervalMs); // WEB-59
         return;
       }
       if (cancelled) return;
@@ -72,7 +74,7 @@ export function useLog(run: string | null, intervalMs: number | null): LogTail {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [run, intervalMs]);
+  }, [run, intervalMs, epoch]);
 
   return tail;
 }

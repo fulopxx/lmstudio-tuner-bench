@@ -1,6 +1,7 @@
 // jsdom lacks matchMedia, which Mantine's colour scheme manager reads.
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { resetConnection } from "./api/connection";
 
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>
@@ -19,4 +20,5 @@ if (!window.matchMedia) {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  resetConnection();
 });

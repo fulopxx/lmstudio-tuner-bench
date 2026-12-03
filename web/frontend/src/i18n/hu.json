@@ -65,7 +65,6 @@
   "overview.runsNote": "Haladás: a sweep kész jobjai, az agent-futás értékelt próbálkozásai, a sorozat kész futásai.",
   "poll.closeNote": "Az oldal bezárható: a futás nélküle is folytatódik.",
   "error.version": "{route}: a dokumentum verziója ismeretlen ({detail}); a nézet nem tudja megjeleníteni.",
-  "error.network": "{route}: nincs válasz a szervertől ({detail}).",
   "error.refused": "{route}: {detail}",
   "run.title": "{run} futás",
   "measure.title": "Mérés · {kind}",
@@ -122,5 +121,11 @@
   "overview.runsScroll": "Futások, {n} sor; a lista görgethető",
   "measure.toEnd": "Az utolsó sorhoz",
   "measure.toEndNew": "{n} új sor: az utolsó sorhoz",
-  "overview.problems": "Hibás és figyelmeztető ellenőrzések"
+  "overview.problems": "Hibás és figyelmeztető ellenőrzések",
+  "connection.lost": "{time} óta nincs válasz a szervertől.",
+  "connection.runsGoOn": "A futások nélküle is folytatódnak; a látott adatok elavultak lehetnek.",
+  "connection.start": "Indítsd el a repó mappájában (web/README.hu.md):",
+  "connection.asking": "az oldal 2 percig 3 mp-enként újra kérdez.",
+  "connection.stopped": "az oldal 2 perc után abbahagyta a kérdezést.",
+  "connection.retry": "Újrapróbálás most"
 }

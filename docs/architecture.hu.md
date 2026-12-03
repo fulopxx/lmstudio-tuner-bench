@@ -458,7 +458,7 @@ kapcsolóval, és nem importálja a core függvényeit; egy útvonal és a CLI-p
 ## 11. Webes felület (tervezett, E és F lépés)
 
 Elfogadva 2026-12-03-án, a webes felület kódja előtt. Követelmények: [követelmények](requirements.hu.md), 12. pont
-(WEB-01–WEB-58). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
+(WEB-01–WEB-63). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
 nem tud többet a parancssornál (1. pont).
 
 ### 11.1 Döntések
@@ -557,6 +557,12 @@ szerver azt adja vissza, ami történt. A szkriptelt agent-futás nem foglal zá
 A szünet-, leállítás- és folytatáskérés a parancssoron át megy a `--source web` kapcsolóval, így a futás állapota
 mutatja, hogy a kérés a webről jött (IF-14). A futtató a kérést a következő ellenőrzőpontján olvassa, mint a
 parancssorból jövő kérést; a felület az eredményt a következő lekérdezéskor látja.
+
+**Ha a szerver nem válaszol** (WEB-59–WEB-63): minden kérés jelzi egy közös kapcsolatállapotnak, kapott-e választ. Válasz
+nélkül a lekérdezett nézetek 3 mp-enként, de legfeljebb 2 percig kérdeznek újra; a fejléc alatt egyetlen értesítés
+jelenik meg „Újrapróbálás most” gombbal. A gomb és a kiesés utáni első válasz minden nézetadatot újratölt. A felület a
+szervert nem tudja elindítani, mert egy böngészőoldal nem indíthat folyamatot a gépen; az értesítés az indító parancsot
+nevezi meg. A futások a szervertől függetlenül folytatódnak (WEB-10).
 
 ### 11.7 Válaszok és hibák
 

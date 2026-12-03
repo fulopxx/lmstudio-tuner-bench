@@ -3,6 +3,7 @@
 import { MantineProvider } from "@mantine/core";
 import type { ReactNode } from "react";
 import { Route, Routes } from "react-router";
+import { ConnectionNotice } from "./components/ConnectionNotice";
 import { Header } from "./components/Header";
 import { I18nProvider, type Lang } from "./i18n/i18n";
 import { ModeProvider, type Mode } from "./mode";
@@ -25,6 +26,7 @@ export function AppRoutes() {
   return (
     <>
       <Header />
+      <ConnectionNotice />
       <Routes>
         <Route path="/" element={<Overview />} />
         <Route path="/runs/:run" element={<RunView />} />

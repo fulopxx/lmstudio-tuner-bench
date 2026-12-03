@@ -1,6 +1,8 @@
 // Typed client of the server routes (architecture section 11.4). Every document is checked for its schema_version
 // before a view uses it (WEB-44); an error document of the command line or the server becomes an ApiError.
 
+import { reportAnswer, reportNoAnswer } from "./connection";
+
 export const API = "/api/v1";
 export const KNOWN_SCHEMA_VERSION = 1;
 
@@ -31,14 +33,17 @@ export async function getDoc<T extends { schema_version: number }>(route: string
   try {
     res = await fetch(url(route, params), { headers: { Accept: "application/json" } });
   } catch (e) {
+    reportNoAnswer();
     throw new ApiError(e instanceof Error ? e.message : String(e), route, null, "network");
   }
   let doc: unknown;
   try {
     doc = await res.json();
   } catch {
+    reportNoAnswer(); // e.g. the development proxy answering for a server that is down
     throw new ApiError(`answer of ${route} is not JSON (HTTP ${res.status})`, route, res.status, "network");
   }
+  reportAnswer();
   const d = doc as { schema_version?: unknown; error?: { message?: unknown } };
   if (d && typeof d === "object" && d.error && typeof d.error === "object") {
     throw new ApiError(String(d.error.message ?? "error"), route, res.status, "error");
