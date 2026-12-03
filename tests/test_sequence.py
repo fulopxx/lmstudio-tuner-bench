@@ -214,6 +214,15 @@ class PartsTest(SequenceTest):
         self.assertIsNone(runstate.active())
         self.assertEqual(self.sweep_fake.calls + self.agent_fake.calls, [])
 
+    def test_the_final_line_is_printed_once(self):  # found in the live check of 2026-12-03
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = cli.main(["sequence", "--grid", sweep_part()["grid"], "--models", "m", "--agent-model", "x"])
+        text = out.getvalue()
+        self.assertEqual(code, 0, text)
+        self.assertEqual(text.count("in the agent phase"), 1, text)
+        self.assertIn("sweep run: 20260101_", text)
+
     def test_agent_part_errors_are_checked_before_the_start(self):  # IF-27 for the agent part
         with self.assertRaisesRegex(CoreError, "agent part: no task matches --only nope"):
             self.start(only="nope")

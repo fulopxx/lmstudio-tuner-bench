@@ -410,8 +410,7 @@ def cmd_sequence(a):
     result = sequence.start_sequence(sweep_part, agent_opts)
     if a.json:
         return out_json(result, result["exit_code"])
-    say(sweep.stamp(f"sequence {result['run']}: {result['state']} in the {result['phase']} phase"
-                    + (f" ({result['reason']})" if result["reason"] else "")))
+    # the core has already printed the final line of the sequence (also into its progress.log); only the ids follow
     say(f"sweep run: {result['sweep_run'] or '-'}   agent run: {result['agent_run'] or '-'}")
     return result["exit_code"]
 
