@@ -8,7 +8,8 @@ import type { LogDoc } from "./types";
 export const MAX_LINES = 200;
 export const TAIL_BYTES = 64 * 1024;
 
-export type LogTail = { lines: string[]; missing: boolean; error: ApiError | null };
+/** `received` counts every line read since the view opened, also those no longer kept (WEB-49 counts new lines). */
+export type LogTail = { lines: string[]; received: number; missing: boolean; error: ApiError | null };
 
 export function keepLast(lines: string[], more: string[], max = MAX_LINES): string[] {
   const all = lines.concat(more);
@@ -16,7 +17,7 @@ export function keepLast(lines: string[], more: string[], max = MAX_LINES): stri
 }
 
 export function useLog(run: string | null, intervalMs: number | null): LogTail {
-  const [tail, setTail] = useState<LogTail>({ lines: [], missing: false, error: null });
+  const [tail, setTail] = useState<LogTail>({ lines: [], received: 0, missing: false, error: null });
 
   useEffect(() => {
     if (!run) return;
@@ -26,7 +27,8 @@ export function useLog(run: string | null, intervalMs: number | null): LogTail {
     let first = true;
     let dropPartial = false;
     let lines: string[] = [];
-    setTail({ lines: [], missing: false, error: null });
+    let received = 0;
+    setTail({ lines: [], received: 0, missing: false, error: null });
 
     const step = async () => {
       if (document.hidden && intervalMs !== null && !first) {
@@ -40,10 +42,10 @@ export function useLog(run: string | null, intervalMs: number | null): LogTail {
         if (cancelled) return;
         const err = e instanceof ApiError ? e : new ApiError(String(e), `/runs/${run}/log`, null, "network");
         if (err.status === 404) {
-          setTail({ lines: [], missing: true, error: null }); // a run without its own log (older than per-run state)
+          setTail({ lines: [], received: 0, missing: true, error: null }); // a run without its own log (older than per-run state)
           return;
         }
-        setTail({ lines, missing: false, error: err });
+        setTail({ lines, received, missing: false, error: err });
         if (intervalMs !== null) timer = setTimeout(step, intervalMs);
         return;
       }
@@ -60,7 +62,8 @@ export function useLog(run: string | null, intervalMs: number | null): LogTail {
       dropPartial = false;
       offset = doc.offset;
       lines = keepLast(lines, got);
-      setTail({ lines, missing: false, error: null });
+      received += got.length;
+      setTail({ lines, received, missing: false, error: null });
       if (doc.offset < doc.size && doc.lines.length > 0) void step(); // more to read now
       else if (intervalMs !== null) timer = setTimeout(step, intervalMs);
     };

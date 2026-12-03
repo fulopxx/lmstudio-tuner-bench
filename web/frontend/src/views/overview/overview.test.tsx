@@ -1,7 +1,7 @@
 // The Overview of step E3 against a mocked server: polling of the active run (WEB-40), the close note (WEB-41), the
 // version check (WEB-44), errors of the command line, the run list with its filters (decision Á1) and the machine
 // check on request.
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "../../App";
@@ -106,6 +106,27 @@ describe("Overview", () => {
     fireEvent.click(screen.getByRole("button", { name: /Check the machine/ }));
     expect(await screen.findByText("Ready for a run.")).toBeTruthy();
     expect(screen.getByText("1 warnings")).toBeTruthy();
+  });
+});
+
+describe("run list length (WEB-58)", () => {
+  const many = (count: number): RunRow[] => Array.from({ length: count }, (_, i) => ({
+    ...RUNS[1], run: `20261201_${String(100000 + i)}`, started: "2026-12-01T10:00:00",
+  }));
+
+  it("up to 15 rows: no scrolling box", async () => {
+    mockServer({ "/runs/current": { body: IDLE }, "/runs": { body: { ...SV, runs: many(15) } } });
+    show(100000);
+    await screen.findByText("20261201_100014");
+    expect(screen.queryByRole("region", { name: /the list scrolls/ })).toBeNull();
+  });
+
+  it("more than 15 rows: the list scrolls inside its panel and every row is there", async () => {
+    mockServer({ "/runs/current": { body: IDLE }, "/runs": { body: { ...SV, runs: many(32) } } });
+    show(100000);
+    const box = await screen.findByRole("region", { name: "Runs, 32 rows; the list scrolls" });
+    expect(box.className).toContain("scroll");
+    expect(within(box).getAllByRole("row")).toHaveLength(33);
   });
 });
 

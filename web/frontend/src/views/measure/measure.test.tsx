@@ -1,7 +1,7 @@
 // The Measure views of step E4 against a mocked server: sweep, agent and the part of a sequence, read only. Polling
 // of the run state (WEB-40), the close note (WEB-41), the pending request with its source (IF-14), the job list read
 // with --jobs, the latest results and attempts, and the tail of the log.
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "../../App";
@@ -174,6 +174,46 @@ describe("Measure, finished and refused", () => {
       ? { status: 409, body: { ...SV, error: { message: "no run 19990101_000000 (see `bench runs`)", code: 2 } } } : undefined);
     show("19990101_000000");
     expect(await screen.findByText(/no run 19990101_000000/)).toBeTruthy();
+  });
+});
+
+describe("log panel scrolling (WEB-48, WEB-49, WEB-57)", () => {
+  /** A box of 100 px showing lines of 20 px; scrollTop is kept as the browser would. */
+  function geometry(el: HTMLElement) {
+    let top = 0;
+    Object.defineProperty(el, "clientHeight", { configurable: true, get: () => 100 });
+    Object.defineProperty(el, "scrollHeight", { configurable: true, get: () => (el.textContent ?? "").split("\n").length * 20 });
+    Object.defineProperty(el, "scrollTop", { configurable: true, get: () => top, set: (v: number) => { top = Math.min(v, el.scrollHeight - 100); } });
+    return { top: () => top, lines: () => (el.textContent ?? "").split("\n").length };
+  }
+
+  it("follows new lines at the end, keeps the place when scrolled up, counts new lines and goes back to the end", async () => {
+    let n = 0;
+    mockServer((c) => {
+      if (c.path.endsWith("/status")) return { body: c.query.get("jobs") === "true" ? SWEEP_JOBS : SWEEP };
+      if (c.path.endsWith("/log")) {
+        n += 1;
+        return { body: { ...SV, run: SWEEP.run, offset: n * 10, size: n * 10, lines: [`line ${n}`] } };
+      }
+    });
+    show(SWEEP.run, 30);
+    const el = await screen.findByLabelText("Log");
+    const box = geometry(el);
+    // WEB-57: at the end, each new line is scrolled into view
+    await waitFor(() => expect(box.lines()).toBeGreaterThanOrEqual(8));
+    await waitFor(() => expect(box.top()).toBe(el.scrollHeight - 100));
+    // WEB-48: scrolled up, new lines do not move the box
+    el.scrollTop = 0;
+    fireEvent.scroll(el);
+    const before = box.lines();
+    await waitFor(() => expect(box.lines()).toBeGreaterThanOrEqual(before + 3));
+    expect(box.top()).toBe(0);
+    // WEB-49: the number of new lines, with a button to the last line
+    const button = await screen.findByRole("button", { name: /new lines: to the last line/ });
+    expect(Number(/(\d+) new lines/.exec(button.textContent ?? "")?.[1])).toBeGreaterThanOrEqual(3);
+    fireEvent.click(button);
+    expect(box.top()).toBe(el.scrollHeight - 100);
+    expect(screen.queryByRole("button", { name: /to the last line/ })).toBeNull();
   });
 });
 

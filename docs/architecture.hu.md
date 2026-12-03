@@ -458,7 +458,7 @@ kapcsolóval, és nem importálja a core függvényeit; egy útvonal és a CLI-p
 ## 11. Webes felület (tervezett, E és F lépés)
 
 Elfogadva 2026-12-03-án, a webes felület kódja előtt. Követelmények: [követelmények](requirements.hu.md), 12. pont
-(WEB-01–WEB-56). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
+(WEB-01–WEB-58). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
 nem tud többet a parancssornál (1. pont).
 
 ### 11.1 Döntések

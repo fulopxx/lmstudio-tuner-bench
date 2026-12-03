@@ -10,6 +10,8 @@ import { StateTag, stateLabelKey } from "../../components/StateTag";
 import { useI18n } from "../../i18n/i18n";
 
 const KINDS: readonly Kind[] = ["sweep", "agent", "sequence"];
+/** WEB-58: above this many rows the list scrolls inside its panel; the height is set in components.css (.scroll.rows) */
+export const RUN_LIST_ROWS = 15;
 
 /** "2026-12-03T06:58:27" -> "12-03 06:58" */
 export function shortTime(iso: string | null): string {
@@ -60,6 +62,12 @@ export function RunList({ runs, error }: { runs: RunRow[] | null; error: ApiErro
       </div>
       {error && <ApiErrorNote error={error} />}
       {runs && !error && (
+        <div
+          className={rows.length > RUN_LIST_ROWS ? "scroll rows" : undefined}
+          role={rows.length > RUN_LIST_ROWS ? "region" : undefined}
+          aria-label={rows.length > RUN_LIST_ROWS ? t("overview.runsScroll", { n: rows.length }) : undefined}
+          tabIndex={rows.length > RUN_LIST_ROWS ? 0 : undefined}
+        >
         <table className="table">
           <thead>
             <tr>
@@ -90,6 +98,7 @@ export function RunList({ runs, error }: { runs: RunRow[] | null; error: ApiErro
             )}
           </tbody>
         </table>
+        </div>
       )}
       <p className="note">{t("overview.runsNote")}</p>
     </section>
