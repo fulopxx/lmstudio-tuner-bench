@@ -123,6 +123,8 @@ Behaviour:
 | `.\bench agent run --model qwen3-8b --repeats 3 --only file-marker` | Selected tasks, several attempts each |
 | `.\bench agent run --model qwen3-8b --tasks <file> --context 16384` | Another task file, another context length |
 | `.\bench agent run --models qwen3-8b,qwen3.5-4b-mtp --tasks tasks\m1.json` | The M1 task set (20 tasks) on several models, one after another |
+| `.\bench agent run --models qwen3-8b,qwen3.5-4b-mtp --tasks tasks\m1.json --dry-run` | The plan of that run (models, tasks, attempts, sampling profile and time limit per model) without starting anything |
+| `.\bench agent tasks` | The task sets of `tasks\` with the number of tasks, format version, hash and comment; `.\bench agent tasks m1` lists the tasks of one set with chain length and tools |
 | `.\bench agent report` | Report of the latest run: pass rates with intervals, failure categories, longest reliable chain (offline) |
 | `.\bench agent show <run> chain-3a-2` | The steps of one attempt, with the trace event that decided its category marked (offline) |
 
@@ -154,6 +156,22 @@ Behaviour:
   answer gives the user no sign of the problem ([failure taxonomy](docs/failure_taxonomy.md)).
 - Results: one JSON line per attempt in `results\agent_<run>.jsonl`; the trace of every attempt (each prediction, tool
   call and result) and its sandbox below `results\agent\<run>\`.
+
+### Sweep, then agent run
+
+| Command | What it does |
+|---|---|
+| `.\bench sequence --grid configs\quick.json --agent-models qwen3-8b --agent-tasks tasks\m1.json` | A sweep and, once it is done, an agent run, with one start; the sweep takes the options of `bench run`, the agent run those of `bench agent run` with the prefix `--agent-` |
+| `.\bench sequence ... --dry-run` | The plans of both parts, nothing started |
+| `.\bench resume --run <sequence>` | Continues a sequence stopped, aborted or cut off (for example by a reboot) during its sweep: the sweep, then the agent run |
+| `.\bench runs` | Every run; a sequence has a row of its own with its phase and the ids of its two runs |
+
+Behaviour:
+
+- One process holds the GPU for the whole sequence, also between the two runs; no other run can start meanwhile.
+- If the sweep does not end `done` (stopped, aborted), the agent run is not started.
+- `bench pause`, `bench stop` and `bench status` work as for a single run; in the agent phase pause is refused, and a
+  sequence that ended in the agent phase cannot be resumed, only closed (`bench close`).
 
 ### Results: M1 agent task set
 

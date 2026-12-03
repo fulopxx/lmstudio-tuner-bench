@@ -14,8 +14,8 @@ import bench  # noqa: E402
 from bench.cli import main as cli  # noqa: E402
 from bench.core import machine, progress  # noqa: E402
 
-TOP_LEVEL = ["run", "status", "pause", "stop", "resume", "evaluate", "check", "runs", "close", "agent", "models",
-             "commands"]
+TOP_LEVEL = ["run", "status", "pause", "stop", "resume", "evaluate", "check", "runs", "close", "sequence", "agent",
+             "models", "commands"]
 
 
 def call(argv):
@@ -70,7 +70,7 @@ class HelpTest(unittest.TestCase):
     def test_the_tree_parser_has_the_commands_main_runs(self):  # CL-04: agent and models are parsed apart
         names = [n for n, _, _ in cli.subcommands(cli.bench_parser())]
         self.assertEqual(names, TOP_LEVEL)
-        self.assertEqual([n for n, _, _ in cli.subcommands(cli.agent_parser())], ["run", "report", "show"])
+        self.assertEqual([n for n, _, _ in cli.subcommands(cli.agent_parser())], ["run", "tasks", "report", "show"])
         self.assertEqual([n for n, _, _ in cli.subcommands(cli.models_parser())], ["refresh", "list"])
 
     def test_every_subcommand_has_a_one_line_description_in_its_parents_help(self):  # CL-05

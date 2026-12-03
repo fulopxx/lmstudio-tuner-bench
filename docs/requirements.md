@@ -577,34 +577,34 @@ run`) and `tasks/m1.json`, without the descriptor of TS-01; a sweep and an agent
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-24 | `bench agent run --dry-run` must resolve the models, the tasks and the repeats exactly as a real run with the same options and print the resulting plan | The Plan step (H3) shows what will run before the start, as for the sweep | test | ⚪ |
-| IF-25 | `bench agent run --dry-run` must not load a model, start the harness, take the GPU lock or create a run | A preview must not change the machine or the run list | test | ⚪ |
-| IF-26 | The plan of IF-24 must contain the models, the task file with its hash, the task ids, the repeats, the number of attempts per model and in total, the context length, the sampling profile per model and the time limit per model | These are the values the owner checks before a long run | test | ⚪ |
-| IF-27 | When the options are unusable (no model, a task id of `--only` not in the task file, a harness problem), `bench agent run --dry-run` must report the same error as a real run | The preview must not accept what the run refuses | test | ⚪ |
+| IF-24 | `bench agent run --dry-run` must resolve the models, the tasks and the repeats exactly as a real run with the same options and print the resulting plan | The Plan step (H3) shows what will run before the start, as for the sweep | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_plan.py`) |
+| IF-25 | `bench agent run --dry-run` must not load a model, start the harness, take the GPU lock or create a run | A preview must not change the machine or the run list | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_plan.py`) |
+| IF-26 | The plan of IF-24 must contain the models, the task file with its hash, the task ids, the repeats, the number of attempts per model and in total, the context length, the sampling profile per model and the time limit per model | These are the values the owner checks before a long run | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_plan.py`) |
+| IF-27 | When the options are unusable (no model, a task id of `--only` not in the task file, a harness problem), `bench agent run --dry-run` must report the same error as a real run | The preview must not accept what the run refuses | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_plan.py`) |
 
 **Agent details while running (N2)**
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-28 | During an agent run, the run state must show the current model with its index and the number of models, the current task id and the current repeat number | The Measure view of an agent run (H4) shows where the run is | test, live | ⚪ |
-| IF-29 | During an agent run, the run state must show the number of finished attempts of the current model and of the whole run | Progress in attempts, not only in models | test, live | ⚪ |
-| IF-30 | During an agent run, the run state must list the last 5 finished attempts with task id, repeat number, harness status, rounds and seconds | The latest attempts in H4; pass or fail is not shown during the run, because attempts are judged after the model (decision 2026-12-03) | test, live | ⚪ |
-| IF-31 | `bench status` must print the details of IF-28 to IF-30 for an active agent run | CLI parity: the interface shows nothing the CLI cannot | test | ⚪ |
+| IF-28 | During an agent run, the run state must show the current model with its index and the number of models, the current task id and the current repeat number | The Measure view of an agent run (H4) shows where the run is | test, live | 🧪 (2026-12-03; offline tests, `tests/test_agent_progress.py`, with a scripted run through the harness; live check pending) |
+| IF-29 | During an agent run, the run state must show the number of finished attempts of the current model and of the whole run | Progress in attempts, not only in models | test, live | 🧪 (2026-12-03; offline tests, `tests/test_agent_progress.py`, with a scripted run through the harness; live check pending) |
+| IF-30 | During an agent run, the run state must list the last 5 finished attempts with task id, repeat number, harness status, rounds and seconds | The latest attempts in H4; pass or fail is not shown during the run, because attempts are judged after the model (decision 2026-12-03) | test, live | 🧪 (2026-12-03; offline tests, `tests/test_agent_progress.py`, with a scripted run through the harness; live check pending) |
+| IF-31 | `bench status` must print the details of IF-28 to IF-30 for an active agent run | CLI parity: the interface shows nothing the CLI cannot | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_progress.py`) |
 
 **Task sets (N4)**
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-32 | `bench agent tasks` must list every task file of `tasks/` with its name, number of tasks, `schema_version`, comment and content hash | The Models and Plan steps (H2, H3) offer the task sets; a viewpoint is a task set (web concept K15) | test | ⚪ |
-| IF-33 | `bench agent tasks <name>` must list the tasks of that set with id, chain length and tools | The task filter of H3 needs the task ids | test | ⚪ |
+| IF-32 | `bench agent tasks` must list every task file of `tasks/` with its name, number of tasks, the task file version (`tasks_schema_version`), comment and content hash | The Models and Plan steps (H2, H3) offer the task sets; a viewpoint is a task set (web concept K15) | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_tasks.py`) |
+| IF-33 | `bench agent tasks <name>` must list the tasks of that set with id, chain length and tools | The task filter of H3 needs the task ids | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_tasks.py`) |
 
 **Sweep and agent run in sequence (N9)**
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-34 | One command must start a sweep and, after it, an agent run, each with its own options | The advanced user can choose both kinds with one start (web concept K14); the interface cannot do it without control logic of its own | test, live | ⚪ |
-| IF-35 | When the sweep of a sequence ends in a state other than `done`, the agent run must not start, and the sequence must report the state of the sweep as the reason | A failed or stopped sweep must not be followed by a long agent run | test | ⚪ |
-| IF-36 | While a sequence is active, including the time between its two runs, the core must refuse to start any other run that uses the GPU | The GPU must not be taken by another run between the two parts | test | ⚪ |
+| IF-34 | One command must start a sweep and, after it, an agent run, each with its own options | The advanced user can choose both kinds with one start (web concept K14); the interface cannot do it without control logic of its own | test, live | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`, the sweep faked and the agent run scripted through the harness; live check pending) |
+| IF-35 | When the sweep of a sequence ends in a state other than `done`, the agent run must not start, and the sequence must report the state of the sweep as the reason | A failed or stopped sweep must not be followed by a long agent run | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-36 | While a sequence is active, including the time between its two runs, the core must refuse to start any other run that uses the GPU | The GPU must not be taken by another run between the two parts | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
 
 The state machine of a sequence was shown to the owner as a diagram and agreed on 2026-12-03 (process of web concept
 section 9); states and transitions: [architecture](architecture.md), section 5, "Sequence". The command is `bench
@@ -612,17 +612,17 @@ sequence`; a plan with only one kind runs as today with `bench run` or `bench ag
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-37 | `bench sequence` must refuse to start unless both a sweep part and an agent part are given, and must name `bench run` or `bench agent run` for a plan with one kind | One way to start each kind of plan; no second path for a single run (decision 2026-12-03) | test | ⚪ |
-| IF-38 | The options of the agent part of `bench sequence` must be the options of `bench agent run` with the prefix `--agent-` | The two option sets do not collide, and the command tree of CL-08 stays consistent | test | ⚪ |
-| IF-39 | `bench sequence --dry-run` must print the plan of the sweep and the plan of the agent run (IF-24) without loading a model, taking the GPU lock or creating a run | The Plan step shows both parts before the start | test | ⚪ |
-| IF-40 | A sequence must be recorded as its own run of kind `sequence`, with its own state files and the ids of its two runs | The sequence has a state of its own (paused, stopped, phase) that neither run holds | test | ⚪ |
-| IF-41 | Every run started by a sequence must carry the id of its sequence | A run can be traced back to its sequence | test | ⚪ |
-| IF-42 | `bench runs` must list a sequence as its own row, next to the rows of its two runs | The Overview shows the sequence and its parts (decision 2026-12-03) | test | ⚪ |
-| IF-43 | When stop is requested in the sweep phase of a sequence, the sweep must stop, the agent run must not be created, and the sequence must end as `stopped` with the phase `sweep` | A stop ends the whole sequence; the second part is cancelled (decision 2026-12-03) | test, live | ⚪ |
-| IF-44 | When pause is requested in the sweep phase of a sequence, the sweep must pause and the sequence must show `paused` | Pause works as for a sweep | test | ⚪ |
-| IF-45 | When pause is requested in the agent phase of a sequence, the core must refuse it | An agent run cannot pause (IF-15) | test | ⚪ |
-| IF-46 | `bench resume --run <sequence>` must continue a sequence that is `stopped` or `aborted` in the sweep phase: first the sweep by its own resume rules, then the agent run | A long sweep is not lost because of a stop; the agent part still follows | test, live | ⚪ |
-| IF-47 | `bench resume --run <sequence>` must refuse a sequence that ended in the agent phase | An agent run cannot be resumed | test | ⚪ |
-| IF-48 | `bench close` must accept a sequence that is `stopped`, `aborted`, gone or `unknown`, and put it into `closed` | Unfinished sequences can be put aside like runs (IF-22) | test | ⚪ |
+| IF-37 | `bench sequence` must refuse to start unless both a sweep part and an agent part are given, and must name `bench run` or `bench agent run` for a plan with one kind | One way to start each kind of plan; no second path for a single run (decision 2026-12-03) | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-38 | The options of the agent part of `bench sequence` must be the options of `bench agent run` with the prefix `--agent-` | The two option sets do not collide, and the command tree of CL-08 stays consistent | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-39 | `bench sequence --dry-run` must print the plan of the sweep and the plan of the agent run (IF-24) without loading a model, taking the GPU lock or creating a run | The Plan step shows both parts before the start | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-40 | A sequence must be recorded as its own run of kind `sequence`, with its own state files and the ids of its two runs | The sequence has a state of its own (paused, stopped, phase) that neither run holds | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-41 | Every run started by a sequence must carry the id of its sequence | A run can be traced back to its sequence | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-42 | `bench runs` must list a sequence as its own row, next to the rows of its two runs | The Overview shows the sequence and its parts (decision 2026-12-03) | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-43 | When stop is requested in the sweep phase of a sequence, the sweep must stop, the agent run must not be created, and the sequence must end as `stopped` with the phase `sweep` | A stop ends the whole sequence; the second part is cancelled (decision 2026-12-03) | test, live | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`, the sweep faked and the agent run scripted through the harness; live check pending) |
+| IF-44 | When pause is requested in the sweep phase of a sequence, the sweep must pause and the sequence must show `paused` | Pause works as for a sweep | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-45 | When pause is requested in the agent phase of a sequence, the core must refuse it | An agent run cannot pause (IF-15) | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-46 | `bench resume --run <sequence>` must continue a sequence that is `stopped`, `aborted` or gone (its process ended without an end state) in the sweep phase: first the sweep by its own resume rules, then the agent run | A long sweep is not lost because of a stop or a reboot; the agent part still follows (gone added on 2026-12-03: resume after a reboot is the main use of resume for sweeps) | test, live | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`, the sweep faked and the agent run scripted through the harness; live check pending) |
+| IF-47 | `bench resume --run <sequence>` must refuse a sequence that ended in the agent phase | An agent run cannot be resumed | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
+| IF-48 | `bench close` must accept a sequence that is `stopped`, `aborted`, gone or `unknown`, and put it into `closed` | Unfinished sequences can be put aside like runs (IF-22) | test | 🧪 (2026-12-03; offline tests, `tests/test_sequence.py`) |
 - **Not changed now:** the default task file of `bench agent run`; what the Plan step preselects is decided in the web
   work.

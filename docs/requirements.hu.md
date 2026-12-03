@@ -597,34 +597,34 @@ az agent-futás ugyanazt a GPU-zárat foglalja (IF-13).
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| IF-24 | A `bench agent run --dry-run` parancsnak a modelleket, a feladatokat és az ismétléseket pontosan úgy kell feloldania, mint egy azonos kapcsolójú valódi futásnak, és ki kell írnia az így kapott tervet | A Terv lépés (H3) indítás előtt mutatja, mi fog futni, mint a sweepnél | teszt | ⚪ |
-| IF-25 | A `bench agent run --dry-run` parancs nem tölthet be modellt, nem indíthatja el a harnesst, nem foglalhatja a GPU-zárat, és nem hozhat létre futást | Az előnézet nem változtathat a gépen és a futáslistán | teszt | ⚪ |
-| IF-26 | Az IF-24 tervének tartalmaznia kell a modelleket, a feladatfájlt a hash-ével, a feladatazonosítókat, az ismétléseket, a próbálkozások számát modellenként és összesen, a kontextushosszt, a mintavételi profilt modellenként és az időkorlátot modellenként | Ezeket az értékeket nézi meg a tulajdonos egy hosszú futás előtt | teszt | ⚪ |
-| IF-27 | Használhatatlan kapcsolóknál (nincs modell, az `--only` egy feladatazonosítója nincs a feladatfájlban, harness-hiba) a `bench agent run --dry-run` parancsnak ugyanazt a hibát kell jeleznie, mint egy valódi futásnak | Az előnézet nem fogadhatja el, amit a futás elutasít | teszt | ⚪ |
+| IF-24 | A `bench agent run --dry-run` parancsnak a modelleket, a feladatokat és az ismétléseket pontosan úgy kell feloldania, mint egy azonos kapcsolójú valódi futásnak, és ki kell írnia az így kapott tervet | A Terv lépés (H3) indítás előtt mutatja, mi fog futni, mint a sweepnél | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_plan.py`) |
+| IF-25 | A `bench agent run --dry-run` parancs nem tölthet be modellt, nem indíthatja el a harnesst, nem foglalhatja a GPU-zárat, és nem hozhat létre futást | Az előnézet nem változtathat a gépen és a futáslistán | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_plan.py`) |
+| IF-26 | Az IF-24 tervének tartalmaznia kell a modelleket, a feladatfájlt a hash-ével, a feladatazonosítókat, az ismétléseket, a próbálkozások számát modellenként és összesen, a kontextushosszt, a mintavételi profilt modellenként és az időkorlátot modellenként | Ezeket az értékeket nézi meg a tulajdonos egy hosszú futás előtt | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_plan.py`) |
+| IF-27 | Használhatatlan kapcsolóknál (nincs modell, az `--only` egy feladatazonosítója nincs a feladatfájlban, harness-hiba) a `bench agent run --dry-run` parancsnak ugyanazt a hibát kell jeleznie, mint egy valódi futásnak | Az előnézet nem fogadhatja el, amit a futás elutasít | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_plan.py`) |
 
 **Agent-részletek futás közben (N2)**
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| IF-28 | Agent-futás közben a futásállapotnak mutatnia kell az aktuális modellt a sorszámával és a modellek számával, az aktuális feladat azonosítóját és az aktuális ismétlés számát | Az agent-futás Mérés nézete (H4) mutatja, hol tart a futás | teszt, élő | ⚪ |
-| IF-29 | Agent-futás közben a futásállapotnak mutatnia kell a befejezett próbálkozások számát az aktuális modellen belül és a teljes futásban | Haladás próbálkozásokban, nem csak modellekben | teszt, élő | ⚪ |
-| IF-30 | Agent-futás közben a futásállapotnak fel kell sorolnia az utolsó 5 befejezett próbálkozást a feladat azonosítójával, az ismétlés számával, a harness-állapottal, a körök számával és az idővel | A legutóbbi próbálkozások a H4-ben; a sikeresség futás közben nem látszik, mert a próbálkozások a modell után kapnak értékelést (döntés 2026-12-03) | teszt, élő | ⚪ |
-| IF-31 | A `bench status` parancsnak aktív agent-futásnál ki kell írnia az IF-28–IF-30 részleteit | CLI-paritás: a felület semmit nem mutat, amit a CLI nem | teszt | ⚪ |
+| IF-28 | Agent-futás közben a futásállapotnak mutatnia kell az aktuális modellt a sorszámával és a modellek számával, az aktuális feladat azonosítóját és az aktuális ismétlés számát | Az agent-futás Mérés nézete (H4) mutatja, hol tart a futás | teszt, élő | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_progress.py`, scriptelt futással a harnessen át; az élő ellenőrzés hátravan) |
+| IF-29 | Agent-futás közben a futásállapotnak mutatnia kell a befejezett próbálkozások számát az aktuális modellen belül és a teljes futásban | Haladás próbálkozásokban, nem csak modellekben | teszt, élő | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_progress.py`, scriptelt futással a harnessen át; az élő ellenőrzés hátravan) |
+| IF-30 | Agent-futás közben a futásállapotnak fel kell sorolnia az utolsó 5 befejezett próbálkozást a feladat azonosítójával, az ismétlés számával, a harness-állapottal, a körök számával és az idővel | A legutóbbi próbálkozások a H4-ben; a sikeresség futás közben nem látszik, mert a próbálkozások a modell után kapnak értékelést (döntés 2026-12-03) | teszt, élő | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_progress.py`, scriptelt futással a harnessen át; az élő ellenőrzés hátravan) |
+| IF-31 | A `bench status` parancsnak aktív agent-futásnál ki kell írnia az IF-28–IF-30 részleteit | CLI-paritás: a felület semmit nem mutat, amit a CLI nem | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_progress.py`) |
 
 **Feladatkészletek (N4)**
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| IF-32 | A `bench agent tasks` parancsnak fel kell sorolnia a `tasks/` mappa minden feladatfájlját a nevével, a feladatok számával, a `schema_version` értékkel, a leírással és a tartalom hash-ével | A Modellek és a Terv lépés (H2, H3) a feladatkészleteket kínálja fel; a nézőpont egy feladatkészlet (webes koncepció K15) | teszt | ⚪ |
-| IF-33 | A `bench agent tasks <név>` parancsnak fel kell sorolnia a készlet feladatait az azonosítóval, a lánchosszal és az eszközökkel | A H3 feladatszűrőjéhez kellenek a feladatazonosítók | teszt | ⚪ |
+| IF-32 | A `bench agent tasks` parancsnak fel kell sorolnia a `tasks/` mappa minden feladatfájlját a nevével, a feladatok számával, a feladatfájl verziójával (`tasks_schema_version`), a leírással és a tartalom hash-ével | A Modellek és a Terv lépés (H2, H3) a feladatkészleteket kínálja fel; a nézőpont egy feladatkészlet (webes koncepció K15) | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_tasks.py`) |
+| IF-33 | A `bench agent tasks <név>` parancsnak fel kell sorolnia a készlet feladatait az azonosítóval, a lánchosszal és az eszközökkel | A H3 feladatszűrőjéhez kellenek a feladatazonosítók | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_tasks.py`) |
 
 **Sweep és agent-futás egymás után (N9)**
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| IF-34 | Egy parancsnak el kell indítania egy sweepet, majd utána egy agent-futást, mindkettőt a saját kapcsolóival | A haladó felhasználó egy indítással választhatja mindkét fajtát (webes koncepció K14); a felület saját vezérlési logika nélkül erre nem képes | teszt, élő | ⚪ |
-| IF-35 | Ha egy sorozat sweepje nem `done` állapotban ér véget, az agent-futás nem indulhat el, és a sorozatnak okként a sweep állapotát kell jeleznie | Egy hibás vagy leállított sweep után ne induljon hosszú agent-futás | teszt | ⚪ |
-| IF-36 | Amíg egy sorozat aktív, a két futása közötti időben is, a core-nak el kell utasítania minden más, GPU-t használó futás indítását | A két rész között más futás nem foglalhatja el a GPU-t | teszt | ⚪ |
+| IF-34 | Egy parancsnak el kell indítania egy sweepet, majd utána egy agent-futást, mindkettőt a saját kapcsolóival | A haladó felhasználó egy indítással választhatja mindkét fajtát (webes koncepció K14); a felület saját vezérlési logika nélkül erre nem képes | teszt, élő | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`, helyettesített sweeppel és a harnessen át futó scriptelt agent-futással; az élő ellenőrzés hátravan) |
+| IF-35 | Ha egy sorozat sweepje nem `done` állapotban ér véget, az agent-futás nem indulhat el, és a sorozatnak okként a sweep állapotát kell jeleznie | Egy hibás vagy leállított sweep után ne induljon hosszú agent-futás | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-36 | Amíg egy sorozat aktív, a két futása közötti időben is, a core-nak el kell utasítania minden más, GPU-t használó futás indítását | A két rész között más futás nem foglalhatja el a GPU-t | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
 
 A sorozat állapotgépét a tulajdonos ábrán látta, és 2026-12-03-án elfogadta (a webes koncepció 9. pontjának
 folyamata szerint); az állapotok és átmenetek: [architektúra](architecture.hu.md), 5. pont, „Sorozat”. A parancs a
@@ -632,17 +632,17 @@ folyamata szerint); az állapotok és átmenetek: [architektúra](architecture.h
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| IF-37 | A `bench sequence` parancsnak meg kell tagadnia az indítást, ha nem kap sweep- és agent-részt is, és egyfajtás tervnél meg kell neveznie a `bench run` vagy a `bench agent run` parancsot | Minden tervfajtának egy indítási módja van; egyetlen futásnak nincs második útja (döntés 2026-12-03) | teszt | ⚪ |
-| IF-38 | A `bench sequence` agent-részének kapcsolói a `bench agent run` kapcsolói kell legyenek, `--agent-` előtaggal | A két kapcsolókészlet nem ütközik, és a CL-08 parancsfája egységes marad | teszt | ⚪ |
-| IF-39 | A `bench sequence --dry-run` parancsnak ki kell írnia a sweep tervét és az agent-futás tervét (IF-24) modell betöltése, a GPU-zár foglalása és futás létrehozása nélkül | A Terv lépés indítás előtt mindkét részt mutatja | teszt | ⚪ |
-| IF-40 | A sorozatot saját, `sequence` fajtájú futásként kell rögzíteni, saját állapotfájlokkal és a két futása azonosítójával | A sorozatnak saját állapota van (szünet, leállítás, fázis), amelyet egyik futás sem hordoz | teszt | ⚪ |
-| IF-41 | Minden futásnak, amelyet egy sorozat indít, hordoznia kell a sorozata azonosítóját | Egy futás visszakövethető a sorozatáig | teszt | ⚪ |
-| IF-42 | A `bench runs` parancsnak a sorozatot külön sorként kell mutatnia, a két futásának sora mellett | Az Áttekintés mutatja a sorozatot és a részeit (döntés 2026-12-03) | teszt | ⚪ |
-| IF-43 | Ha egy sorozat sweep fázisában leállítást kérnek, a sweepnek le kell állnia, az agent-futás nem jöhet létre, és a sorozatnak `stopped` állapotban, `sweep` fázissal kell véget érnie | A leállítás az egész sorozatot leállítja; a második rész elmarad (döntés 2026-12-03) | teszt, élő | ⚪ |
-| IF-44 | Ha egy sorozat sweep fázisában szünetet kérnek, a sweepnek szünetelnie kell, és a sorozatnak `paused` állapotot kell mutatnia | A szünet úgy működik, mint a sweepnél | teszt | ⚪ |
-| IF-45 | Ha egy sorozat agent fázisában szünetet kérnek, a core-nak el kell utasítania | Agent-futás nem szüneteltethető (IF-15) | teszt | ⚪ |
-| IF-46 | A `bench resume --run <sorozat>` parancsnak folytatnia kell a sweep fázisban `stopped` vagy `aborted` állapotú sorozatot: előbb a sweepet a saját folytatási szabályai szerint, utána az agent-futást | Egy hosszú sweep egy leállítás miatt nem vész el; az agent-rész ezután is jön | teszt, élő | ⚪ |
-| IF-47 | A `bench resume --run <sorozat>` parancsnak el kell utasítania az agent fázisban véget ért sorozatot | Agent-futás nem folytatható | teszt | ⚪ |
-| IF-48 | A `bench close` parancsnak el kell fogadnia a `stopped`, `aborted`, eltűnt process miatti vagy `unknown` állapotú sorozatot, és `closed` állapotba kell tennie | A félbemaradt sorozat a futásokhoz hasonlóan félretehető (IF-22) | teszt | ⚪ |
+| IF-37 | A `bench sequence` parancsnak meg kell tagadnia az indítást, ha nem kap sweep- és agent-részt is, és egyfajtás tervnél meg kell neveznie a `bench run` vagy a `bench agent run` parancsot | Minden tervfajtának egy indítási módja van; egyetlen futásnak nincs második útja (döntés 2026-12-03) | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-38 | A `bench sequence` agent-részének kapcsolói a `bench agent run` kapcsolói kell legyenek, `--agent-` előtaggal | A két kapcsolókészlet nem ütközik, és a CL-08 parancsfája egységes marad | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-39 | A `bench sequence --dry-run` parancsnak ki kell írnia a sweep tervét és az agent-futás tervét (IF-24) modell betöltése, a GPU-zár foglalása és futás létrehozása nélkül | A Terv lépés indítás előtt mindkét részt mutatja | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-40 | A sorozatot saját, `sequence` fajtájú futásként kell rögzíteni, saját állapotfájlokkal és a két futása azonosítójával | A sorozatnak saját állapota van (szünet, leállítás, fázis), amelyet egyik futás sem hordoz | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-41 | Minden futásnak, amelyet egy sorozat indít, hordoznia kell a sorozata azonosítóját | Egy futás visszakövethető a sorozatáig | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-42 | A `bench runs` parancsnak a sorozatot külön sorként kell mutatnia, a két futásának sora mellett | Az Áttekintés mutatja a sorozatot és a részeit (döntés 2026-12-03) | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-43 | Ha egy sorozat sweep fázisában leállítást kérnek, a sweepnek le kell állnia, az agent-futás nem jöhet létre, és a sorozatnak `stopped` állapotban, `sweep` fázissal kell véget érnie | A leállítás az egész sorozatot leállítja; a második rész elmarad (döntés 2026-12-03) | teszt, élő | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`, helyettesített sweeppel és a harnessen át futó scriptelt agent-futással; az élő ellenőrzés hátravan) |
+| IF-44 | Ha egy sorozat sweep fázisában szünetet kérnek, a sweepnek szünetelnie kell, és a sorozatnak `paused` állapotot kell mutatnia | A szünet úgy működik, mint a sweepnél | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-45 | Ha egy sorozat agent fázisában szünetet kérnek, a core-nak el kell utasítania | Agent-futás nem szüneteltethető (IF-15) | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-46 | A `bench resume --run <sorozat>` parancsnak folytatnia kell a sweep fázisban `stopped`, `aborted` vagy eltűnt (a processe végállapot nélkül ért véget) sorozatot: előbb a sweepet a saját folytatási szabályai szerint, utána az agent-futást | Egy hosszú sweep egy leállítás vagy újraindítás miatt nem vész el; az agent-rész ezután is jön (az eltűnt eset 2026-12-03-án került be: a sweepeknél a resume fő felhasználása az újraindítás utáni folytatás) | teszt, élő | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`, helyettesített sweeppel és a harnessen át futó scriptelt agent-futással; az élő ellenőrzés hátravan) |
+| IF-47 | A `bench resume --run <sorozat>` parancsnak el kell utasítania az agent fázisban véget ért sorozatot | Agent-futás nem folytatható | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
+| IF-48 | A `bench close` parancsnak el kell fogadnia a `stopped`, `aborted`, eltűnt process miatti vagy `unknown` állapotú sorozatot, és `closed` állapotba kell tennie | A félbemaradt sorozat a futásokhoz hasonlóan félretehető (IF-22) | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_sequence.py`) |
 - **Most nem változik:** a `bench agent run` alapértelmezett feladatfájlja; hogy a Terv lépés mit választ elő, a webes
   munkában dől el.

@@ -149,7 +149,7 @@ class RunsUseTheLockTest(StateDirTest):
         self.assertEqual(sweep.latest_run(), result["run"])
 
     def test_agent_run_state_after_a_scripted_run(self):
-        def fake_run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s):
+        def fake_run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s, on_attempt=None):
             seen["lock"] = runstate.read_json(runstate.active_path())
             seen["status"] = runstate.read_status(run_id)
             return [], {"attempts": [], "stopped": False}, {}

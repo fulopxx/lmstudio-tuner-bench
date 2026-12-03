@@ -40,6 +40,7 @@ frissül.
 | `bench/core/runstate.py` | Futásonkénti állapotfájlok (`state/runs/<id>/`: állapot, vezérlés, előrehaladás-napló) és a `state/active.json` zár, amely egyszerre egy GPU-futást enged, sweep- és agent-futásnál is |
 | `bench/core/check.py` | Egy futás gépellenőrzése megállapításokként (`ok`, `warn`, `fail`): betöltött modellek, szabad VRAM, GPU-terhelés, runtime, harness, aktív futás; a `bench check` számára csak olvasó, a sweep- és az agent-futtató ugyanezeket a szabályokat használja |
 | `bench/core/runs.py` | Minden sweep- és agent-futás az állapotával (`bench runs`) és egy befejezetlen futás lezárása (`bench close`) |
+| `bench/core/sequence.py` | Egy sweep, majd egy agent-futás egyetlen indítással (`bench sequence`): a `sequence` fajtájú futás, az állapotgépe, a kérések továbbítása a fázis futásának |
 | `bench/core/sweep.py` | Adatot visszaadó sweep-műveletek (`plan_run`, `start_run`, `resume_run`, `run_status`, `request_control`, `evaluate_run`), futtató, szünet és folytatás kezelése, táblázatos riport |
 | `bench/core/evaluate.py` | A sweep eredményeinek kiértékelése: becsült válaszidő, figyelmeztetések, ajánlások |
 | `bench/core/smoke.py` | A futtató által használt közös segédfüggvények (parancsfuttatás, HTTP, streamelt mérés, VRAM-mintavétel) és egy önálló smoke teszt |
@@ -55,8 +56,8 @@ frissül.
 | `bench/core/failures.py` | Hibataxonómia (az egyetlen gépileg olvasható forrás) és az agent-próbálkozások szabályalapú kategorizálója; tiszta függvények |
 | `bench/core/agent_report.py` | Az agent-futások riportja: a trace-ekből újraszámolja az eredményt és a kategóriákat, modellenként és feladatonként összesít (Wilson-intervallum, pass^k, lánchosszak, csendes arány), Markdownt és JSON-t ír |
 | `configs/sampling.json` | Modellcsaládonkénti mintavételi profilok az agent-futásokhoz, forrással |
-| `harness/run-tasks.ts` | Az agent harness belépési pontja: spec a stdinen, tool loop feladat-próbálkozásonként, `RESULT:` összegzés |
-| `harness/agent/` | A harness moduljai: spec, modell-backendek (SDK-s és scriptelt), tool loop, toolok, sandbox, trace; offline tesztek az `agent.test.ts`-ben |
+| `harness/run-tasks.ts` | Az agent harness belépési pontja: spec a stdinen, tool loop feladat-próbálkozásonként, `ATTEMPT:` sor egy próbálkozás kezdetekor és végén, `RESULT:` összegzés |
+| `harness/agent/` | A harness moduljai: spec, modell-backendek (SDK-s és scriptelt), tool loop, toolok, sandbox, trace, haladássorok; offline tesztek az `agent.test.ts`-ben |
 | `tasks/examples.json`, `tasks/fixtures/` | Példa agent-feladatok (v2 formátum: deklaratív mock toolok, várt hívások, ellenőrzések), és a sandboxukba másolt fájlok |
 | `tasks/m1.json` | Az M1 feladatkészlet: 20 feladat nyolc csoportban; referenciamegoldások és hibás válaszok a `tests/m1_reference.json` és a `tests/m1_failures.json` fájlban |
 | `tests/fixtures/traces/` | Rögzített élő trace-ek a kategorizáló regressziós mintáiként |
@@ -77,8 +78,9 @@ bench run / resume  (futtató process)
 bench status / pause / resume / stop  (külön processek, a futás fájljain át beszélnek a futtatóval)
 bench agent run  (agent process; ugyanazt a GPU-zárat veszi fel, mint a sweep)
   |-- node load-model.ts  betölti a modellt (identifier: bench-agent)
-  |-- node run-tasks.ts   a harness: spec és leállítás a stdinen, haladás és RESULT a stdouton, próbálkozásonként egy trace
+  |-- node run-tasks.ts   a harness: spec és leállítás a stdinen, haladás, ATTEMPT és RESULT a stdouton, próbálkozásonként egy trace
   |-- lms.exe             betöltött modellek, unload
+bench sequence  (egy process: a sweep, majd az agent-futás, mindkettő a fentiek szerint; végig tartja a GPU-zárat)
 ```
 
 ### Egy job
@@ -168,8 +170,8 @@ indul. A `configs/*.local.json` fájlok a felhasználó saját, nem követett r�
 
 | Fájl | Tartalom |
 |---|---|
-| `state/active.json` | `schema_version` (az alábbi JSON-fájlokban is; 10. pont). A GPU-t foglaló futás: `run`, `kind` (`sweep` / `agent`), `pid`, `pid_created`, `started`; induláskor kizárólagosan jön létre, a végén törlődik; az a zár, amelynek folyamata már nem él, szabadnak számít |
-| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; agent-futásnál `scripted` is |
+| `state/active.json` | `schema_version` (az alábbi JSON-fájlokban is; 10. pont). A GPU-t foglaló futás: `run`, `kind` (`sweep` / `agent` / `sequence`), `pid`, `pid_created`, `started`; induláskor kizárólagosan jön létre, a végén törlődik; az a zár, amelynek folyamata már nem él, szabadnak számít |
+| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`, `task`, `repeat`, valamint a modell `attempts_done` és `attempts_total` értéke), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; a sorozat által indított futásnál `parent` is (a sorozat azonosítója); agent-futásnál `scripted`, a futás `attempts_done` és `attempts_total` értéke, valamint `last_attempts` is (az utolsó 5 befejezett próbálkozás: `model`, `task`, `repeat`, a harness `status` értéke, `rounds`, `seconds`; sikeres vagy sikertelen nincs benne, a próbálkozásokat a modelljük után bírálja el; IF-28–IF-30) |
 | `state/runs/<run>/control.json` | Az utolsó kérés: `cmd` (`run` / `pause` / `stop`), `now`, `source` (`cli` / `web` a felhasználótól, `runner` magától a futástól: indulás, automatikus szünet és folytatás), `ts`; ha a futtató nyugtázza a felhasználó `resume` kérését, a forrás megmarad |
 | `state/runs/<run>/progress.log` | A futás minden előrehaladás-sora úgy, ahogy a parancssor mutatja, `HH:MM:SS` időbélyeggel (a dátum a futás azonosítójában van), a harness soraival együtt; csak a futás saját processze fűz hozzá |
 | `state/latest.txt` | A legutóbbi sweep azonosítója (az indulás ideje, `YYYYMMDD_HHMMSS`) |
@@ -246,6 +248,10 @@ figyelmeztet, ha a loadok előtti VRAM-foglalás 500 MiB-nál többet ingadozott
   futás tartja, az indítást a core elutasítja, és megnevezi az aktív futás fajtáját és azonosítóját (IF-13). Egy élő,
   szüneteltetett sweep `resume`-ja csak kérést küld, zár nem kell hozzá. A `bench status` az aktív futást mutatja
   (sweep vagy agent), különben a legutóbbi sweepet, és az utolsó kérést a forrásával (IF-14).
+- **Agent-részletek (IF-28–IF-31):** a harness egy `ATTEMPT:` sort ír, amikor egy próbálkozás elindul és amikor
+  véget ér; a core a futás `status.json` fájljában tartja az aktuális feladatot és ismétlést, a modell és a futás
+  befejezett próbálkozásainak számát és az utolsó 5 befejezett próbálkozást (4.2. szakasz). A `bench status` ezeket
+  mutatja; a sikerességet futás közben nem, mert egy modell próbálkozásait a modell után bírálja el.
 - **Agent-leállítás:** a `bench stop` (`--now`-val vagy anélkül) `stop` kérést ír az agent-futás vezérlőfájljába; a
   core 0,5 s-onként olvassa, és elküldi a harnessnek a leállító parancsot, ugyanazon az úton, mint a Ctrl+C (IF-15). Az
   aktuális próbálkozás leállítottként ér véget, további modell nem indul, és a futás `stopped` állapotban zárul. A
@@ -258,10 +264,10 @@ figyelmeztet, ha a loadok előtti VRAM-foglalás 500 MiB-nál többet ingadozott
 
 A gráfot a `tools/make_diagrams.py` generálja.
 
-### Sorozat: sweep, majd agent-futás (tervezett)
+### Sorozat: sweep, majd agent-futás
 
-Elfogadva 2026-12-03-án (a webes koncepció N9 jelöltje, [követelmények](requirements.hu.md) IF-34–IF-48); még nincs
-megvalósítva. A `bench sequence` egy processben futtat egy sweepet, majd egy agent-futást; a process a GPU-zárat az
+Elfogadva 2026-12-03-án (a webes koncepció N9 jelöltje, [követelmények](requirements.hu.md) IF-34–IF-48); megvalósítva
+2026-12-03-án (`bench/core/sequence.py`). A `bench sequence` egy processben futtat egy sweepet, majd egy agent-futást; a process a GPU-zárat az
 egész sorozatra tartja, a két futás között is. A sorozat saját futás (`sequence` fajta); a két futása megtartja a saját
 állapotfájljait és állapotgépét (fenti táblázat), és hordozza a sorozat azonosítóját. Az egyfajtás terv nem sorozat: a
 `bench run` vagy a `bench agent run` paranccsal fut.
@@ -279,12 +285,39 @@ egész sorozatra tartja, a két futás között is. A sorozat saját futás (`se
 | T7 | fut, sweep fázis → `aborted` | a sweep `aborted` állapotban ér véget; az agent-futás nem jön létre |
 | T8 | fut, agent fázis → `stopped` | leállítás |
 | T9 | fut, agent fázis → `aborted` | az agent-futás `aborted` állapotban ér véget |
-| T10 | sweep fázisban `stopped` vagy `aborted` → fut, sweep fázis | `bench resume --run <sorozat>`: új process folytatja a sweepet a saját szabályai szerint, utána indítja az agent-futást |
+| T10 | sweep fázisban `stopped`, `aborted` vagy eltűnt process → fut, sweep fázis | `bench resume --run <sorozat>`: új process folytatja a sweepet a saját szabályai szerint, utána indítja az agent-futást |
 | T11 | bármely aktív állapot → process gone | levezetett, mint a futásoknál |
 | T12–T14 | `stopped`, `aborted`, process gone → `closed` | `bench close` |
 
 - Agent fázisban a szünetkérés elutasítást kap; az agent fázisban véget ért sorozat nem folytatható, csak lezárható.
 - A `stopped` és az `aborted` megőrzi a fázist (`sweep` vagy `agent`), amelyben a sorozat véget ért.
+- **Fájlok.** A `state/runs/<sorozat>/plan.json` mindkét részt tartalmazza (`sweep`: grid, modellek, `where` és a
+  `bench run` kapcsolói; `agent`: a `bench agent run` kapcsolói); a `status.json` az állapotot, a fázist (`phase`:
+  `starting`, `sweep`, `agent`), valamint a `sweep_run` és az `agent_run` értéket. A `state/active.json` zár az
+  elejétől a végéig a sorozatot nevezi meg (`sequence` fajta). A két futás állapotában és a sweep tervében ott a
+  `parent`.
+- **Indítás.** Indulás előtt mindkét rész feloldódik: a sweep terve úgy, mint a `bench run --dry-run`, az agent-rész
+  úgy, mint a `bench agent run --dry-run`. Használhatatlan kapcsolóknál a kilépési kód 2, és futás nem jön létre. A
+  sweep rész a `--grid`, a `--models` vagy a `--where` megadásával számít megadottnak (IF-37). Az agent-kapcsolók a
+  `bench agent run` feldolgozójából jönnek létre (IF-38), a `--dry-run` és a `--json` nélkül, mert ezek az egész
+  parancsra vonatkoznak. Az `--agent-scripted` mellett is lefoglalja a sorozat a GPU-zárat, mert a sweep része
+  használja a GPU-t (a scriptelt `bench agent run` nem foglalja, IF-13).
+- **Kérések.** A `bench pause`, a `bench stop` és a `bench resume` a sorozat vezérlőfájljába ír; a sorozat figyelő
+  szála minden új kérést a forrásával együtt továbbad az aktuális fázis futásának, amint annak megvannak az
+  állapotfájljai (0,25 s-onként néz rá), és a sweep állapotát (fut vagy szünetel) a sorozat állapotaként mutatja. A
+  `bench pause` és a `bench stop` parancsnak nincs `--run` kapcsolója: mindig az aktív futáshoz, vagyis a sorozathoz
+  megy; az élő sorozat egyik futásának azonosítójával kiadott `bench resume --run` szintén a sorozathoz megy.
+- **Leállítás a két futás között.** Ha a leállítási kérés azután érkezik, hogy a sweep `done` állapotban véget ért,
+  de az agent-futás még nem jött létre, a sorozat agent fázisban `stopped` állapotban ér véget, agent-futás nélkül
+  (T8); az oka megnevezi, hogy az agent-rész a `bench agent run` paranccsal önmagában elindítható.
+- **Folytatás.** A `bench resume --run <sorozat>` a `--from`, a `--redo-failed` és az `--allow-env-change`
+  kapcsolót a sweepre alkalmazza. Az a sorozat, amelynek a processe a sweep fázisban tűnt el (újraindítás után), úgy
+  folytatható, mint egy leállított; ez az eset 2026-12-03-án került a T10-be, mert a sweepeknél a `resume` fő
+  felhasználása az újraindítás utáni folytatás. Az agent fázisban eltűnt sorozat csak lezárható. A `--run` nélküli `bench resume` az élő, szünetelő sorozatot kéri a folytatásra. A kilépési kódok olyanok,
+  mint a `bench run` parancsnál: 0 lefutott vagy leállították, 3 megszakadt, 2 használhatatlan argumentumok.
+- **Megjelenítés.** A `bench status` a fázis futása fölött egy sorban mutatja a sorozatot (a legutóbbi sweepnél is,
+  ha sorozat indította); a `bench runs` a sorozatot a fázisával, a futásai azonosítójával és a `done` állapotban
+  véget ért futásai számával listázza, a futásait pedig `in sequence <azonosító>` jelöléssel.
 
 ## 6. Parancsok és tervezett API
 
@@ -299,13 +332,27 @@ Az API-útvonalak javaslatok, még nincsenek megvalósítva.
 | `bench resume [--run] [--from N] [--redo-failed] [--allow-env-change]` | `POST /runs/{id}/resume` |
 | `bench stop [--now]` (sweep- és agent-futás) | `POST /runs/current/stop` |
 | `bench evaluate [--run] [--in-tokens] [--out-tokens]` | `GET /runs/{id}/evaluation` |
-| `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted]` | `POST /agent-runs` |
+| `bench agent run [--model \| --models] [--where] [--tasks] [--only] [--repeats] [--context] [--temperature] [--scripted] [--dry-run]` | `POST /agent-runs` |
+| `bench sequence [a bench run kapcsolói] [--agent-<a bench agent run kapcsolója> ...] [--dry-run]` | `POST /sequences` |
+| `bench agent tasks [<name>]` | `GET /task-sets`, `GET /task-sets/{name}` |
 | `bench agent report [--run ...] [--k] [--reliable]` | `GET /agent-runs/{id}/report` |
 | `bench agent show <run> <task-attempt> [--model]` | `GET /agent-runs/{id}/attempts/{task-attempt}` |
 | `bench models refresh` / `list [--where] [--new] [--refresh]` | `POST /models/refresh`, `GET /models` |
 | `bench check [--min-free-mib] [--max-util]` (kilépési kód 1, ha egy futás nem indulhatna) | `GET /machine/check` |
 | `bench runs` | `GET /runs` |
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
+
+**Agent-előnézet (IF-24–IF-27).** A `bench agent run --dry-run` kiírja a futás tervét: a modelleket, a feladatfájlt
+a hash-ével, a feladatazonosítókat, az ismétléseket, a próbálkozások számát modellenként és összesen, a
+kontextushosszt, valamint modellenként a mintavételi profilt és az időkorlátot. Az előnézet és a futás ugyanabban a
+core-függvényben (`agent.resolve`) oldja fel a kapcsolókat, ezért az előnézet ugyanazzal az üzenettel utasítja el,
+amit a futás elutasít; modellt nem tölt be, harnesst nem indít, zárat nem foglal, futást nem hoz létre.
+
+**Feladatkészletek (IF-32, IF-33).** A `bench agent tasks` listázza az összes `tasks/*.json` fájlt a nevével (a
+fájlnév `.json` nélkül), a feladatok számával, a formátumverzióval, a megjegyzéssel és azzal a hash-sel, amelyet egy
+agent-futás rögzít; a futás által elutasított fájl a hibájával szerepel. A `bench agent tasks <név>` egy készlet
+feladatait listázza azonosítóval, lánchosszal és toolokkal. A `--json` dokumentumban a feladatfájl formátumverziója
+`tasks_schema_version`, mint az eredménysorokban, mert a `schema_version` magának a dokumentumnak a verziója.
 
 A `run` és a `resume` kilépési kódja: 0, ha a futás lefutott vagy a felhasználó állította le, 3, ha megszakadt, 2
 használhatatlan argumentumoknál. A `bench <parancs> --help` listázza az alparancsokat és a kapcsolókat, mindegyiket
@@ -390,6 +437,7 @@ A parancssor és az API ugyanazokat a core függvényeket hívja; egy core függ
 | Agent-trace | `results/agent/<run>/…/traces/*.jsonl` | 2 (harness) | Soronként egy esemény |
 | Feladatfájl | `tasks/*.json` | 2 | A követelmények 3. pontja szerinti formátum |
 | Harness futásleíró | a `run-tasks.ts` stdin-je | 2 | A core-tól a harnessnek |
+| Harness próbálkozássorok | a `run-tasks.ts` stdoutja, `ATTEMPT:` és JSON | harness 0.3.0 | `{"event": "start", "task", "attempt"}` és `{"event": "end", "task", "attempt", "status", "rounds", "toolCalls", "seconds"}`; a core a futás állapotában tartja őket, a `progress.log` fájlba nem másolja (helyettük `<feladat>-<n>: started`) |
 | Mintavételi profilok | `configs/sampling.json` | 1 | |
 | Modellregiszter | `state/models.json` | 2 | Az 1-es formátum (két pillanatkép) olvasáskor átalakul |
 | Agent-riport | `report/agent_<run>.json` | `schema_version` 1 (a D2e lépés óta), `taxonomy_version` 2 | A dashboard olvassa |

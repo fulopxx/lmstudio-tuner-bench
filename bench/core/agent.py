@@ -3,7 +3,9 @@
   bench agent run --model qwen3-8b [--tasks tasks/examples.json] [--repeats 1] [--context 8192]
   bench agent run --models a,b,c [--tasks tasks/m1.json] [--repeats 5]
   bench agent run --scripted replies.json      offline: scripted model replies, no GPU and no LM Studio
-  bench agent report [--run <id>]               pass rates, categories, chains (offline)
+  bench agent run ... --dry-run                the plan of the run, nothing started (IF-24)
+  bench agent tasks [<name>]                    the task sets of tasks/, or the tasks of one set (IF-32, IF-33)
+  bench agent report [--run <id>]             pass rates, categories, chains (offline)
   bench agent show <run> <task>-<n>             the steps of one attempt with the evidence (offline)
 
 The harness (harness/run-tasks.ts) executes the tool loop and writes one JSONL trace per attempt; this module loads
@@ -42,6 +44,8 @@ TASK_KEYS = ("id", "comment", "chain_length", "prompt", "system", "fixtures", "t
              "forbidden_tools",
              "checks", "accept_limit", "no_tool_needed", "max_tool_calls", "loop_threshold")
 HARNESS_TASK_KEYS = ("id", "prompt", "system", "fixtures", "tools", "limits")
+ATTEMPT_PREFIX = "ATTEMPT:"  # the harness's line when an attempt starts or ends (harness/agent/progress.ts)
+LAST_ATTEMPTS = 5  # IF-30: finished attempts kept in the run state
 
 
 def log(m):
@@ -224,10 +228,22 @@ def harness_problem():
     return None
 
 
-def run_harness(spec, timeout_s, run_id=None):
+def attempt_event(line):
+    """The event of an ATTEMPT: line of the harness (start or end of an attempt), or None for any other line."""
+    if not line.startswith(ATTEMPT_PREFIX):
+        return None
+    try:
+        event = json.loads(line[len(ATTEMPT_PREFIX):])
+    except json.JSONDecodeError:
+        return None
+    return event if isinstance(event, dict) and event.get("event") in ("start", "end") else None
+
+
+def run_harness(spec, timeout_s, run_id=None, on_attempt=None):
     """Starts the harness, streams its progress, sends stop on Ctrl+C or on a stop in the run's control file (checked
-    every 0.5 s). Returns the RESULT summary, or None when the harness ended without one (killed, crashed); raises if
-    the harness reported an unusable spec."""
+    every 0.5 s). The ATTEMPT: lines (an attempt starts or ends) go to on_attempt(event) instead of the progress
+    log. Returns the RESULT summary, or None when the harness ended without one (killed, crashed); raises if the
+    harness reported an unusable spec."""
     p = subprocess.Popen([shutil.which("node") or "node", "run-tasks.ts"], cwd=HARNESS, env=machine.node_env(),
                          stdin=subprocess.PIPE,
                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
@@ -242,7 +258,16 @@ def run_harness(spec, timeout_s, run_id=None):
     def pump(stream, sink, echo):
         for line in stream:
             sink.append(line.rstrip("\n"))
-            if echo and line.strip() and not line.startswith("RESULT:"):
+            event = attempt_event(line) if echo else None
+            if event:
+                if event["event"] == "start":
+                    log(f"  {event.get('task')}-{event.get('attempt')}: started")
+                if on_attempt:
+                    try:
+                        on_attempt(event)
+                    except Exception as e:  # the run state display must never stop a run
+                        log(f"  run state not updated: {e}")
+            elif echo and line.strip() and not line.startswith("RESULT:"):
                 log("  " + line.rstrip())
 
     readers = [threading.Thread(target=pump, args=(p.stdout, lines, True), daemon=True),
@@ -322,7 +347,7 @@ def run_timeout(a, data, tasks):
     return int(sum(per_attempt) * a.repeats + 120)
 
 
-def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s):
+def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s, on_attempt=None):
     """One model of a run: load, harness, unload. Returns (attempts, summary or None, meta)."""
     out_dir = run_dir / model_slug(model)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -360,7 +385,7 @@ def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s):
             log(f"stop requested ({by}): {model} is not run")
             return [], {"attempts": [], "stopped": True}, meta
         log(f"run {run_id}, {model}: {len(tasks)} task(s) x {a.repeats}, sampling {sampling['source']}")
-        summary = run_harness(spec, timeout_s, run_id)
+        summary = run_harness(spec, timeout_s, run_id, on_attempt)
     finally:
         if loaded:
             sh([LMS, "unload", IDENTIFIER], 60)
@@ -368,10 +393,10 @@ def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s):
     return attempts, summary, meta
 
 
-def run_tasks(a, on_model_done=None):
-    """Runs a task set on the models of `a` (an options object with the fields of `bench agent run`). After the
-    attempts of a model are judged, on_model_done(model, rows, stopped) is called. Returns the run id, the results
-    file and the rows."""
+def resolve(a):
+    """What a run with the options `a` would run: the task file with its hash, the selected tasks, the models and the
+    time limit per model. A real run and its preview (IF-24, IF-27) both start here, so they accept and refuse the
+    same options with the same messages. Reads files and the model registry only: no model, harness, lock or run."""
     data, task_hash = load_tasks(a.tasks)
     problem = harness_problem()
     if problem:
@@ -393,20 +418,49 @@ def run_tasks(a, on_model_done=None):
                 raise StepError("fail", str(e))
         if not models:
             raise StepError("fail", "--model, --models or --where is required (or --scripted for an offline run)")
+    return {"data": data, "task_hash": task_hash, "tasks": tasks, "models": models,
+            "timeout_s": run_timeout(a, data, tasks)}
+
+
+def plan_tasks(a):
+    """IF-24 to IF-26: the plan of `bench agent run --dry-run`, resolved exactly as a real run with the same options
+    (resolve()); nothing is loaded, started, locked or created (IF-25)."""
+    r = resolve(a)
+    per_model = len(r["tasks"]) * a.repeats
+    return {"dry_run": True, "scripted": bool(a.scripted), "tasks_file": str(a.tasks), "tasks_hash": r["task_hash"],
+            "tasks": [t["id"] for t in r["tasks"]], "repeats": a.repeats,
+            "context": None if a.scripted else a.context,
+            "attempts_per_model": per_model, "attempts_total": per_model * len(r["models"]),
+            "models": [{"model": m, "sampling": sampling_for(m, a.temperature), "time_limit_s": r["timeout_s"]}
+                       for m in r["models"]]}
+
+
+def run_tasks(a, on_model_done=None, parent=None, on_start=None):
+    """Runs a task set on the models of `a` (an options object with the fields of `bench agent run`). After the
+    attempts of a model are judged, on_model_done(model, rows, stopped) is called. Returns the run id, the results
+    file and the rows. A run started by a sequence carries its id as `parent` (IF-41) and takes no lock of its own:
+    the sequence holds it (IF-36); on_start(run_id) is called once the run's state files exist."""
+    r = resolve(a)
+    data, task_hash, tasks, models = r["data"], r["task_hash"], r["tasks"], r["models"]
     run_id = runstate.new_run_id()
     USER_STOP.clear()
-    gpu = not a.scripted  # IF-13: a scripted run uses no GPU, so it does not take the lock
+    gpu = not a.scripted and not parent  # IF-13: a scripted run uses no GPU, so it does not take the lock
     if gpu:
         runstate.acquire(run_id, "agent")
     try:
         runstate.new_run_dir(run_id)
         runstate.init_files(run_id)
-        status = runstate.Status(run_id, {"kind": "agent", "state": "starting", "phase": "starting", "reason": "",
-                                          "total": len(models), "started": time.time(), "scripted": not gpu})
+        base = {"kind": "agent", "state": "starting", "phase": "starting", "reason": "", "total": len(models),
+                "started": time.time(), "scripted": bool(a.scripted)}
+        if parent:
+            base["parent"] = parent
+        status = runstate.Status(run_id, base)
+        if on_start:
+            on_start(run_id)
         final, reason = "aborted", ""
         try:
             with runstate.logging_to(run_id):
-                out = _run_models(a, data, task_hash, tasks, models, run_id, status, on_model_done)
+                out = _run_models(a, data, task_hash, tasks, models, r["timeout_s"], run_id, status, on_model_done)
             final = "stopped" if out.pop("stopped") else "done"
             return out
         except KeyboardInterrupt:
@@ -422,23 +476,53 @@ def run_tasks(a, on_model_done=None):
             runstate.release(run_id)
 
 
-def _run_models(a, data, task_hash, tasks, models, run_id, status, on_model_done):
+class AttemptProgress:
+    """IF-28 to IF-30: where an agent run is, in its status: the current model (index of the number of models), task
+    and repeat; the finished attempts of the model and of the run; the last finished attempts with their harness
+    status, rounds and seconds. Pass or fail is not known yet: attempts are judged after their model."""
+
+    def __init__(self, status, per_model, models):
+        self.status, self.per_model = status, per_model
+        self.done, self.last, self.current = 0, [], None
+        status.update(attempts_done=0, attempts_total=per_model * models, last_attempts=[])
+
+    def model(self, n, model):
+        self.current = {"n": n, "model": model, "task": None, "repeat": None, "attempts_done": 0,
+                        "attempts_total": self.per_model}
+        self.status.update(current=dict(self.current), job_started=time.time())
+
+    def attempt(self, event):
+        c = self.current
+        if event["event"] == "start":
+            c.update(task=event.get("task"), repeat=event.get("attempt"))
+            self.status.update(current=dict(c))
+            return
+        c.update(task=None, repeat=None, attempts_done=c["attempts_done"] + 1)
+        self.done += 1
+        self.last = (self.last + [{"model": c["model"], "task": event.get("task"), "repeat": event.get("attempt"),
+                                   "status": event.get("status"), "rounds": event.get("rounds"),
+                                   "seconds": event.get("seconds")}])[-LAST_ATTEMPTS:]
+        self.status.update(current=dict(c), attempts_done=self.done, last_attempts=list(self.last))
+
+
+def _run_models(a, data, task_hash, tasks, models, timeout_s, run_id, status, on_model_done):
     run_dir = ROOT / "results" / "agent" / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(a.tasks, run_dir / "tasks.json")  # FA-42: the run can be re-evaluated later
-    timeout_s = run_timeout(a, data, tasks)
     by_id = {t["id"]: t for t in tasks}
     results_file = ROOT / "results" / f"agent_{run_id}.jsonl"
     fingerprint = machine.fingerprint()
     all_rows = []
+    live = AttemptProgress(status, len(tasks) * a.repeats, len(models))
     status.update(state="running", phase="running")
     for n, model in enumerate(models, 1):
         if stop_requested(run_id):
             log(f"stopped by the user: {len(models) - n + 1} model(s) not started")
             break
-        status.update(current={"n": n, "model": model}, job_started=time.time())
+        live.model(n, model)
         try:
-            attempts, summary, meta = run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s)
+            attempts, summary, meta = run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s,
+                                                live.attempt)
         except StepError as e:  # FA-40: record the model's error and go on with the next model
             log(f"{model}: {e}")
             row = {"tasks_schema_version": TASKS_SCHEMA_VERSION, "model": model, "task": "*", "attempt": 0,
@@ -467,6 +551,46 @@ def _run_models(a, data, task_hash, tasks, models, run_id, status, on_model_done
             on_model_done(model, rows, model_stopped)
         all_rows += rows
     return {"run": run_id, "results_file": results_file, "rows": all_rows, "stopped": USER_STOP.is_set()}
+
+
+# ---------------------------------------------------------------- task sets (IF-32, IF-33)
+
+TASKS_DIR = ROOT / "tasks"
+
+
+def list_task_sets(folder=None):
+    """IF-32: every task file of tasks/ with its name, number of tasks, schema_version (as tasks_schema_version,
+    so it does not clash with the version of the --json document), comment and content hash (the
+    hash of load_tasks). A file that cannot be read is listed with its problem instead of stopping the list."""
+    sets = []
+    for path in sorted(Path(folder or TASKS_DIR).glob("*.json")):
+        raw = path.read_bytes()
+        entry = {"name": path.stem, "file": path, "hash": hashlib.sha256(raw).hexdigest()[:16], "tasks": None,
+                 "tasks_schema_version": None, "comment": None, "problem": None}
+        try:
+            data = json.loads(raw.decode("utf-8"))
+            entry.update(tasks_schema_version=data.get("schema_version"), comment=data.get("comment"),
+                         tasks=len(data.get("tasks", [])))
+            load_tasks(path)
+        except (ValueError, StepError, AttributeError) as e:
+            entry["problem"] = str(e)
+        sets.append(entry)
+    return {"folder": Path(folder or TASKS_DIR), "task_sets": sets}
+
+
+def task_set(name, folder=None):
+    """IF-33: the tasks of one set (a name from list_task_sets, or a file path) with id, chain length and tools."""
+    path = Path(folder or TASKS_DIR) / f"{name}.json"
+    if not path.is_file():
+        path = Path(name)
+    if not path.is_file():
+        known = ", ".join(s["name"] for s in list_task_sets(folder)["task_sets"]) or "none"
+        raise StepError("fail", f"no task set '{name}' (known: {known})")
+    data, digest = load_tasks(path)
+    return {"name": path.stem, "file": path, "hash": digest, "tasks_schema_version": data["schema_version"],
+            "comment": data.get("comment"),
+            "tasks": [{"id": t["id"], "chain_length": t.get("chain_length"), "tools": t.get("tools", [])}
+                      for t in data["tasks"]]}
 
 
 # ---------------------------------------------------------------- report and show

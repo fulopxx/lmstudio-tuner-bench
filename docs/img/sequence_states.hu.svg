@@ -12,6 +12,7 @@
 <path d="M250,300 L537,248" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#s)"/>
 <path d="M250,320 L537,375" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#s)"/>
 <path d="M635,205 V170 H254" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#s)"/>
+<path d="M300,420 V230 L253,195" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#s)"/>
 <path d="M635,396 V468" fill="none" stroke="#7048e8" stroke-width="1.5" marker-end="url(#s)"/>
 <path d="M730,233 H760 V492 H733" fill="none" stroke="#7048e8" stroke-width="1.5" marker-end="url(#s)"/>
 <path d="M490,460 L537,482" fill="none" stroke="#7048e8" stroke-width="1.5" marker-end="url(#s)"/>

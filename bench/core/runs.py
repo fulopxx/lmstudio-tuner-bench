@@ -6,6 +6,10 @@ when every job of its plan has a result (sweep), or when it has result rows and 
 skipped or rebuilt from traces after a killed harness (agent); otherwise it is `unknown`. A run whose status is active
 but whose process is gone is `gone`.
 
+A sequence (`bench sequence`, IF-42) is listed as its own row with its phase and the ids of its two runs; its done
+count is the number of its runs that ended `done`, out of 2. Every run started by a sequence carries its id as
+`parent` (IF-41).
+
 `closed` (agreed 2026-11-27): a stopped, aborted, gone or unknown run can be closed. Its files stay, it stays readable
 and can be evaluated, but it is never resumed. A finished (`done`) or living run cannot be closed.
 """
@@ -44,11 +48,15 @@ def describe(run_id, kind_hint=None):
     """One run: id, kind, state, start time, finished jobs (sweep) or judged attempts (agent)."""
     st = runstate.read_status(run_id)
     plan = runstate.read_state(runstate.run_dir(run_id) / "plan.json")
-    kind = (st or {}).get("kind") or kind_hint or ("sweep" if plan else "agent")
+    kind = (st or {}).get("kind") or kind_hint or ((plan or {}).get("kind") or "sweep" if plan else "agent")
     item = {"run": run_id, "kind": kind, "state": None, "alive": False, "started": _started(run_id),
-            "done": 0, "total": None, "closed_from": (st or {}).get("closed_from")}
+            "done": 0, "total": None, "closed_from": (st or {}).get("closed_from"), "parent": (st or {}).get("parent")}
     complete = False
-    if kind == "sweep":
+    if kind == "sequence":
+        children = [(st or {}).get("sweep_run"), (st or {}).get("agent_run")]
+        item.update(phase=(st or {}).get("phase"), sweep_run=children[0], agent_run=children[1], total=2,
+                    done=sum(1 for c in children if c and (runstate.read_status(c) or {}).get("state") == "done"))
+    elif kind == "sweep":
         path = sweep.ROOT / "results" / f"sweep_{run_id}.jsonl"
         rows = list(results.read_rows(path)) if path.exists() else []
         if plan and all("job_id" in r for r in rows):

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { ScriptedBackend } from "./backend.ts";
 import { LIMIT_NOTE, runAttempt } from "./loop.ts";
+import { ATTEMPT_PREFIX, attemptEndLine, attemptStartLine } from "./progress.ts";
 import { checkSpec, DEFAULT_LIMITS, type Limits, type MockToolSpec, type RunSpec, type ScriptedReply,
   type TaskSpec } from "./spec.ts";
 import { argumentProblems, mockResponse, runTool } from "./tools.ts";
@@ -196,4 +197,17 @@ test("spec check", () => {
   assert.equal(checkSpec({ ...ok, repeats: 0 }).length, 1);
   assert.equal(checkSpec({ ...ok, schemaVersion: 1 }).length, 1);
   assert.equal(checkSpec({ ...ok, tools: { ...MOCKS, read_file: COUNT } }).length, 1);
+});
+
+test("attempt progress lines: prefix and JSON with task, attempt and the outcome without the answer", () => {
+  const parse = (line: string) => {
+    assert.ok(line.startsWith(ATTEMPT_PREFIX));
+    assert.ok(!line.includes("\n"));
+    return JSON.parse(line.slice(ATTEMPT_PREFIX.length));
+  };
+  assert.deepEqual(parse(attemptStartLine("chain-2", 3)), { event: "start", task: "chain-2", attempt: 3 });
+  const end = parse(attemptEndLine("chain-2", 3, { status: "limit", answer: "secret\nanswer", rounds: 4, toolCalls: 2,
+    limitsHit: ["rounds"], seconds: 12.345 }));
+  assert.deepEqual(end, { event: "end", task: "chain-2", attempt: 3, status: "limit", rounds: 4, toolCalls: 2,
+    seconds: 12.3 });
 });

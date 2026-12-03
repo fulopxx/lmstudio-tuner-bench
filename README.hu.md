@@ -128,6 +128,8 @@ Viselkedés:
 | `.\bench agent run --model qwen3-8b --repeats 3 --only file-marker` | Kiválasztott feladatok, mindegyik többször |
 | `.\bench agent run --model qwen3-8b --tasks <fájl> --context 16384` | Másik feladatfájl, másik contexthossz |
 | `.\bench agent run --models qwen3-8b,qwen3.5-4b-mtp --tasks tasks\m1.json` | Az M1 feladatkészlet (20 feladat) több modellen, egymás után |
+| `.\bench agent run --models qwen3-8b,qwen3.5-4b-mtp --tasks tasks\m1.json --dry-run` | Ennek a futásnak a terve (modellek, feladatok, próbálkozások, mintavételi profil és időkorlát modellenként), semmi sem indul el |
+| `.\bench agent tasks` | A `tasks\` feladatkészletei a feladatok számával, a formátumverzióval, a hash-sel és a megjegyzéssel; a `.\bench agent tasks m1` egy készlet feladatait listázza lánchosszal és toolokkal |
 | `.\bench agent report` | A legutóbbi futás riportja: sikerarány intervallummal, hibakategóriák, leghosszabb megbízható lánc (offline) |
 | `.\bench agent show <run> chain-3a-2` | Egy próbálkozás lépései, kijelölve a kategóriáról döntő trace-eseményt (offline) |
 
@@ -160,6 +162,22 @@ Viselkedés:
   jelölődik, ha a válasz semmilyen jelét nem adja a hibának ([hibataxonómia](docs/failure_taxonomy.hu.md)).
 - Eredmények: próbálkozásonként egy JSON sor a `results\agent_<run>.jsonl` fájlban; minden próbálkozás trace-e (minden
   predikció, tool-hívás és eredmény) és sandboxa a `results\agent\<run>\` mappában.
+
+### Sweep, majd agent-futás
+
+| Parancs | Mit csinál |
+|---|---|
+| `.\bench sequence --grid configs\quick.json --agent-models qwen3-8b --agent-tasks tasks\m1.json` | Egy sweep, majd ha lefutott, egy agent-futás, egyetlen indítással; a sweep a `bench run` kapcsolóit kapja, az agent-futás a `bench agent run` kapcsolóit `--agent-` előtaggal |
+| `.\bench sequence ... --dry-run` | Mindkét rész terve, semmi sem indul el |
+| `.\bench resume --run <sorozat>` | Folytatja a sweep közben leállított, megszakadt vagy (például újraindítás miatt) félbeszakadt sorozatot: a sweepet, majd az agent-futást |
+| `.\bench runs` | Minden futás; a sorozat saját sort kap a fázisával és a két futása azonosítójával |
+
+Viselkedés:
+
+- Egy process tartja a GPU-t az egész sorozatra, a két futás között is; közben más futás nem indulhat.
+- Ha a sweep nem `done` állapotban ér véget (leállították, megszakadt), az agent-futás nem indul el.
+- A `bench pause`, a `bench stop` és a `bench status` úgy működik, mint egy futásnál; agent fázisban a szünetkérés
+  elutasítást kap, és az agent fázisban véget ért sorozat nem folytatható, csak lezárható (`bench close`).
 
 ### Eredmények: az M1 agent-feladatkészlet
 
