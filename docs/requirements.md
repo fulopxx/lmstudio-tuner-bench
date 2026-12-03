@@ -731,6 +731,14 @@ for another source; `bench status` shows only the active run or the latest sweep
 | WEB-52 | The server tests and the end-to-end tests must run against a fake command line that answers from recorded documents, without GPU and LM Studio | The web tests can run during development and in CI (CI-07) | test | ⚪ |
 | WEB-53 | The recorded documents of WEB-52 must be produced by a script that runs the real command line on prepared state files | The answers of the fake cannot drift from the real `--json` output unnoticed | review | ⚪ |
 
+**Interface coverage** (for every graphical interface: the web interface now, the secondary panel of roadmap step L later)
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| WEB-54 | The route table of a graphical interface must name, for every route, the command line options the route passes | The coverage of WEB-55 can be computed per option, not only per command | test | ⚪ |
+| WEB-55 | A script must generate `docs/interface_coverage.md` from `bench commands --json` and the route tables: for every command and option and for every graphical interface, whether it is used (with the route), not used yet, or deliberately not used (with the reason) | When an interface is extended, what the command line offers and what each interface leaves out can be read in one place | test | ⚪ |
+| WEB-56 | A test must fail when a command or option of `bench commands --json` is not classified for a graphical interface as used, not used yet or deliberately not used | Every new command line feature gets a conscious decision for every interface | test | ⚪ |
+
 **Verification plan:** offline tests per ID, each naming its IDs; after step F a live check with one small model:
 start, pause, stop and resume from the web, the source `web` in `bench status`, a restart of the server during a run
 (WEB-10, WEB-11, WEB-30).

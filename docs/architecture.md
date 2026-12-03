@@ -448,7 +448,7 @@ every route and does not import the core functions; a route and its CLI command 
 ## 11. Web interface (planned, steps E and F)
 
 Agreed on 2026-12-03, before any code of the web interface. Requirements: [requirements](requirements.md), section 12
-(WEB-01 to WEB-53). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
+(WEB-01 to WEB-56). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
 and can do no more than the command line (section 1).
 
 ### 11.1 Decisions
@@ -523,7 +523,9 @@ All routes are under `/api/v1`. "Needs" names a core or command line extension t
 | `POST /models/refresh` | `bench models refresh` | F | |
 
 The Plan step builds its forms from `bench commands --json` (defaults, choices, descriptions), so the interface keeps
-no copy of the options. Export (web concept candidate C15) gets its route when its format is decided.
+no copy of the options. Export (web concept candidate C15) gets its route when its format is decided. Which
+commands and options each graphical interface uses, has not used yet or deliberately leaves out is generated from
+the route tables into `docs/interface_coverage.md` (WEB-54 to WEB-56).
 
 ### 11.5 Starting a long run
 

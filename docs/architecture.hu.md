@@ -452,7 +452,7 @@ kapcsolóval, és nem importálja a core függvényeit; egy útvonal és a CLI-p
 ## 11. Webes felület (tervezett, E és F lépés)
 
 Elfogadva 2026-12-03-án, a webes felület kódja előtt. Követelmények: [követelmények](requirements.hu.md), 12. pont
-(WEB-01–WEB-53). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
+(WEB-01–WEB-56). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
 nem tud többet a parancssornál (1. pont).
 
 ### 11.1 Döntések
@@ -529,7 +529,9 @@ előbb el kell készülnie.
 
 A Terv lépés az űrlapjait a `bench commands --json` kimenetéből építi (alapértékek, választható értékek, leírások), így
 a felület nem tart saját másolatot a kapcsolókról. Az export (a webes koncepció C15 jelöltje) akkor kap útvonalat, amikor
-a formátuma eldőlt.
+a formátuma eldőlt. Hogy az egyes grafikus felületek mely parancsokat és kapcsolókat használják, melyeket még nem,
+és melyeket hagyják ki szándékosan, azt egy szkript az útvonaltáblákból generálja a `docs/interface_coverage.md`
+dokumentumba (WEB-54–WEB-56).
 
 ### 11.5 Hosszú futás indítása
 

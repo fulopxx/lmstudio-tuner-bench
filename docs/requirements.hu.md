@@ -753,6 +753,14 @@ Python-rész csak a standard könyvtárat használja.
 | WEB-52 | A szervertesztek és a végponttól végpontig tartó tesztek egy hamis parancssor ellen fussanak, amely felvett dokumentumokból válaszol, GPU és LM Studio nélkül | A webes tesztek fejlesztés közben és a CI-ben is futtathatók (CI-07) | teszt | ⚪ |
 | WEB-53 | A WEB-52 felvett dokumentumait egy szkriptnek kell előállítania, amely a valódi parancssort előkészített állapotfájlokon futtatja | A hamis parancs válaszai nem térhetnek el észrevétlenül a valódi `--json` kimenettől | átnézés | ⚪ |
 
+**Felület-lefedettség** (minden grafikus felületre: most a webes felületre, később a roadmap L lépésének másodlagos paneljére)
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-54 | Egy grafikus felület útvonaltáblájának minden útvonalnál meg kell neveznie, milyen parancssori kapcsolókat ad át az útvonal | A WEB-55 lefedettsége kapcsolónként számolható, nem csak parancsonként | teszt | ⚪ |
+| WEB-55 | Egy szkriptnek a `bench commands --json` kimenetéből és az útvonaltáblákból elő kell állítania a `docs/interface_coverage.md` dokumentumot: minden parancsra és kapcsolóra, minden grafikus felületre, hogy használja (az útvonallal), még nem használja, vagy szándékosan nem használja (az indokkal) | Egy felület bővítésekor egy helyen olvasható, mit kínál a parancssor, és mit hagy ki az egyes felületek | teszt | ⚪ |
+| WEB-56 | Egy tesztnek hibát kell adnia, ha a `bench commands --json` egy parancsa vagy kapcsolója egy grafikus felületnél nincs besorolva a használja, még nem használja vagy szándékosan nem használja kategóriába | Minden új parancssori funkcióról minden felületnél tudatos döntés születik | teszt | ⚪ |
+
 **Ellenőrzési terv:** offline tesztek azonosítónként, mindegyik megnevezi az azonosítóit; az F lépés után élő
 ellenőrzés egy kis modellel: indítás, szünet, leállítás és folytatás a webről, a `web` forrás a `bench status`
 kimenetében, a szerver újraindítása futás közben (WEB-10, WEB-11, WEB-30).
