@@ -732,11 +732,11 @@ for another source; `bench status` shows only the active run or the latest sweep
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| WEB-40 | While a run view is open, the interface must request the run state every 3 s | Web concept decision, until roadmap task 12 measures the load of the browser | test | ⚪ |
-| WEB-41 | While it polls, the interface must say that the page can be closed without affecting the run | The run does not depend on the browser | test | ⚪ |
+| WEB-40 | While a run view is open, the interface must request the run state every 3 s | Web concept decision, until roadmap task 12 measures the load of the browser | test | 🧪 (2026-12-03; offline tests `overview.test.tsx`, `measure.test.tsx`; live only on runs that were not active) |
+| WEB-41 | While it polls, the interface must say that the page can be closed without affecting the run | The run does not depend on the browser | test | 🧪 (2026-12-03; offline tests `overview.test.tsx`, `measure.test.tsx`; an active run not seen live) |
 | WEB-42 | The interface must take the defaults, choices and descriptions of the plan options from `bench commands --json` | No second copy of the options that could drift from the command line (CL-08) | test | ⚪ |
 | WEB-43 | Every text of the interface must come from the language files `en.json` and `hu.json`; a test must fail when a key is missing from one of them | Bilingual interface with English as default (section 1) | test | ✅ (2026-12-03; `web/frontend/src/i18n/i18n.test.ts`) |
-| WEB-44 | When a document has a `schema_version` the interface does not know, the interface must show an error naming the document instead of the view | Unknown formats are detected, not misread (IF-23) | test | ⚪ |
+| WEB-44 | When a document has a `schema_version` the interface does not know, the interface must show an error naming the document instead of the view | Unknown formats are detected, not misread (IF-23) | test | 🧪 (2026-12-03; offline test `overview.test.tsx`) |
 | WEB-45 | The interface must make no request to a host other than its server; fonts and icons must be served by the server | Local use; no outside request during a measurement | test | 🟡 (2026-12-03; fonts and icons served locally, no outside request seen in the browser; the end-to-end test comes in step F) |
 | WEB-46 | When `web/frontend/dist/` exists, the server must serve the built interface | Using the interface needs no Node.js (section 1) | test | ✅ (2026-12-03; `web/tests/test_server.py`, live 2026-12-03 against the real command line) |
 | WEB-47 | For every state of a run and of a sequence ([architecture](architecture.md), section 5), the interface must offer only the actions the command line accepts in that state | The interface must not offer what the core refuses (roadmap step F); the table of states and actions is written in step F before the control views | test | ⚪ |
@@ -766,3 +766,13 @@ start, pause, stop and resume from the web, the source `web` in `bench status`, 
 workbook with charts, which needs a new dependency such as `openpyxl`; decided when the export is planned); an
 estimated run time before the start (C5), the measured time of the beginner grid included (K3); the flag "dashboard
 was open" and the browser load (section 1, roadmap task 12); running the web tests in the CI workflow.
+
+**Deviations from the visual reference, to be revisited (step E4, 2026-12-03):**
+
+- The sweep Measure view shows the jobs with their status in one table and decode speed and VRAM of the last six jobs
+  in a second one, because `bench status --jobs` gives only the status of each job and the metrics come only in
+  `last_results`. Matching the reference's single table needs a small core change: the metrics in the job list of
+  `--jobs`.
+- The phases of the current job are shown as the core's phase text with the elapsed time, not as the reference's chain
+  of steps; the chain needs phase codes from the core.
+- The log panel keeps the last 200 lines in a scrolling box; the number and the box are checked live and may change.

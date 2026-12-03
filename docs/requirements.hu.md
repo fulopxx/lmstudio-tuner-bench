@@ -755,11 +755,11 @@ Python-rész csak a standard könyvtárat használja.
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| WEB-40 | Amíg egy futás nézete nyitva van, a felületnek 3 mp-enként le kell kérnie a futás állapotát | A webes koncepció döntése, amíg a roadmap 12. feladata meg nem méri a böngésző terhelését | teszt | ⚪ |
-| WEB-41 | Lekérdezés közben a felületnek jeleznie kell, hogy az oldal a futás befolyásolása nélkül bezárható | A futás nem függ a böngészőtől | teszt | ⚪ |
+| WEB-40 | Amíg egy futás nézete nyitva van, a felületnek 3 mp-enként le kell kérnie a futás állapotát | A webes koncepció döntése, amíg a roadmap 12. feladata meg nem méri a böngésző terhelését | teszt | 🧪 (2026-12-03; offline tesztek: `overview.test.tsx`, `measure.test.tsx`; élőben csak nem aktív futásokon) |
+| WEB-41 | Lekérdezés közben a felületnek jeleznie kell, hogy az oldal a futás befolyásolása nélkül bezárható | A futás nem függ a böngészőtől | teszt | 🧪 (2026-12-03; offline tesztek: `overview.test.tsx`, `measure.test.tsx`; aktív futás élőben nem volt) |
 | WEB-42 | A felületnek a terv kapcsolóinak alapértékét, választható értékeit és leírását a `bench commands --json` kimenetéből kell vennie | Nincs a kapcsolóknak második másolata, amely eltérhetne a parancssortól (CL-08) | teszt | ⚪ |
 | WEB-43 | A felület minden szövegének az `en.json` és `hu.json` nyelvi fájlból kell jönnie; egy tesztnek hibát kell adnia, ha egy kulcs valamelyikből hiányzik | Kétnyelvű felület, alapértelmezetten angol (1. pont) | teszt | ✅ (2026-12-03; `web/frontend/src/i18n/i18n.test.ts`) |
-| WEB-44 | Ha egy dokumentum `schema_version` értékét a felület nem ismeri, a nézet helyett a dokumentumot megnevező hibát kell mutatnia | Az ismeretlen formátum kiderül, nem rosszul olvasódik (IF-23) | teszt | ⚪ |
+| WEB-44 | Ha egy dokumentum `schema_version` értékét a felület nem ismeri, a nézet helyett a dokumentumot megnevező hibát kell mutatnia | Az ismeretlen formátum kiderül, nem rosszul olvasódik (IF-23) | teszt | 🧪 (2026-12-03; offline teszt: `overview.test.tsx`) |
 | WEB-45 | A felület nem küldhet kérést a saját szerverén kívüli hostra; a betűket és ikonokat a szervernek kell kiszolgálnia | Helyi használat; mérés közben nincs külső kérés | teszt | 🟡 (2026-12-03; a betűk és ikonok helyből jönnek, a böngészőben nem volt külső kérés; a végponttól végpontig tartó teszt az F lépésben jön) |
 | WEB-46 | Ha a `web/frontend/dist/` létezik, a szervernek ki kell szolgálnia a buildelt felületet | A felület használatához nem kell Node.js (1. pont) | teszt | ✅ (2026-12-03; `web/tests/test_server.py`, élőben 2026-12-03-án a valódi parancssorral) |
 | WEB-47 | Egy futás és egy sorozat minden állapotában ([architektúra](architecture.hu.md), 5. pont) a felület csak azokat a műveleteket kínálhatja, amelyeket a parancssor abban az állapotban elfogad | A felület nem kínálhatja, amit a core elutasít (roadmap F lépés); az állapotok és műveletek táblázata az F lépésben, a vezérlő nézetek előtt készül | teszt | ⚪ |
@@ -789,3 +789,12 @@ kimenetében, a szerver újraindítása futás közben (WEB-10, WEB-11, WEB-30).
 grafikonos Excel-munkafüzet, amelyhez új függőség kell, például az `openpyxl`; az export tervezésekor dől el); becsült
 futásidő az indítás előtt (C5), a kezdő rács mért idejével együtt (K3); a „dashboard nyitva volt” jelző és a böngésző
 terhelése (1. pont, roadmap 12. feladat); a webes tesztek futtatása a CI workflow-ban.
+
+**Eltérések a látványtervtől, később visszatérünk rájuk (E4 lépés, 2026-12-03):**
+
+- A sweep Mérés nézete egy táblában mutatja a jobokat az állapotukkal, egy másodikban az utolsó hat job decode-sebességét
+  és VRAM-ját, mert a `bench status --jobs` csak a jobok állapotát adja, a mérőszámok csak a `last_results` mezőben
+  vannak. A látványterv egyetlen táblájához kis core-változás kell: a mérőszámok a `--jobs` joblistájában.
+- Az aktuális job fázisai a core fázisszövegeként jelennek meg az eltelt idővel, nem a látványterv lépésláncaként; a
+  lánchoz fáziskódok kellenek a core-tól.
+- A naplópanel az utolsó 200 sort tartja meg egy görgethető dobozban; a számot és a dobozt élőben ellenőrizzük, változhat.

@@ -22,8 +22,38 @@ export type RunRow = {
 };
 export type RunsDoc = { schema_version: number; runs: RunRow[] };
 
-/** `bench status` (the active run, otherwise the latest sweep) */
-export type SequenceInfo = { run: string; state: RunState; phase: string | null; alive: boolean; gone: boolean };
+/** `bench status [--run <id>] [--jobs]` (without --run: the active run, otherwise the latest sweep). For a sequence
+ *  it is the document of the run of its current phase, with the sequence under `sequence`. */
+export type SequenceInfo = {
+  run: string; state: RunState; phase: string | null; alive: boolean; gone: boolean;
+  reason?: string | null; sweep_run?: string | null; agent_run?: string | null;
+};
+/** The job or model being worked on; only while the runner is alive. */
+export type Current = {
+  n?: number;
+  model?: string;
+  config?: string;                 // sweep
+  phase?: string | null;           // the core's phase text, shown as it is
+  elapsed_s?: number;
+  task?: string | null;            // agent
+  repeat?: number | null;          // agent
+  attempts_done?: number | null;   // agent: of the current model
+  attempts_total?: number | null;  // agent: of the current model
+};
+export type Request = { cmd: string; now: boolean };
+export type LastRequest = { cmd: string | null; now: boolean; source: string | null; ts: number | null };
+/** `--jobs`: every job of the sweep; status null = not measured yet */
+export type JobRow = { n: number; model: string; config: string; status: string | null };
+/** A result row of the sweep (results/sweep_<id>.jsonl); only the fields the view shows */
+export type ResultRow = {
+  job_id: string; model: string; config: string; status: string;
+  decode_tok_s?: number | null; vram_delta_mib?: number | null; near_vram_limit?: boolean;
+  job_s?: number | null; finished?: string; error?: string;
+};
+/** One finished attempt of an agent run; pass or fail is judged after the model, so only the harness status */
+export type AttemptRow = {
+  model: string; task: string; repeat: number; status: string; rounds: number | null; seconds: number | null;
+};
 export type StatusDoc = {
   schema_version: number;
   run: string | null;
@@ -33,13 +63,25 @@ export type StatusDoc = {
   gone?: boolean;
   finished: boolean;
   reason?: string | null;
+  warning?: string | null;
+  heartbeat_late_s?: number | null;
+  requested?: Request | null;
+  last_request?: LastRequest | null;
   total?: number | null;          // sweep: jobs; agent: models
   finished_jobs?: number;         // sweep
+  failed?: number;                // sweep
+  ok_jobs?: number;               // sweep
+  remaining_s?: number | null;    // sweep
+  jobs?: JobRow[];                // sweep, with --jobs
+  last_results?: ResultRow[];     // sweep, without --jobs: the last six, oldest first
   attempts_done?: number | null;  // agent
   attempts_total?: number | null; // agent
-  current?: { model?: string; n?: number } | null;
+  last_attempts?: AttemptRow[];   // agent, oldest first
+  current?: Current | null;
   sequence?: SequenceInfo;
 };
+/** GET /runs/{id}/log: complete lines of progress.log from a byte offset (WEB-08) */
+export type LogDoc = { schema_version: number; run: string; offset: number; size: number; lines: string[] };
 
 /** `bench check` */
 export type Finding = { check: string; level: "ok" | "warn" | "fail" | string; detail: string };
