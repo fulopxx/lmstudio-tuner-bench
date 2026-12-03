@@ -29,6 +29,7 @@ jobs:
           node-version: "26.13.0"
 
       - name: Install harness packages (lock file, no install scripts)
+        if: ${{ false }}  # temporary: CI check without harness packages (CI-08)
         working-directory: harness
         run: npm ci --ignore-scripts
 
