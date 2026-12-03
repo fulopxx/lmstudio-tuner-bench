@@ -466,7 +466,13 @@ def run_status(show_jobs=False):
         if alive and control(run_id)["cmd"] == "stop":
             out["requested"] = {"cmd": "stop", "now": True}
         out.update(total=(st or {}).get("total"), current=c and {
-            "n": c["n"], "model": c["model"], "phase": st.get("phase"), "elapsed_s": now - st.get("job_started", now)})
+            "n": c["n"], "model": c["model"], "phase": st.get("phase"), "elapsed_s": now - st.get("job_started", now),
+            # IF-28, IF-29: the current task and repeat, and the finished attempts of the model
+            "task": c.get("task"), "repeat": c.get("repeat"), "attempts_done": c.get("attempts_done"),
+            "attempts_total": c.get("attempts_total")},
+            # IF-29, IF-30: the finished attempts of the run and the last ones (no pass or fail during the run)
+            attempts_done=(st or {}).get("attempts_done"), attempts_total=(st or {}).get("attempts_total"),
+            last_attempts=(st or {}).get("last_attempts") or [])
         return out
     plan = runstate.read_state(runstate.run_dir(run_id) / "plan.json", {"jobs": []})
     results = latest_results(ROOT / "results" / f"sweep_{run_id}.jsonl")

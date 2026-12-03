@@ -55,8 +55,8 @@ frissül.
 | `bench/core/failures.py` | Hibataxonómia (az egyetlen gépileg olvasható forrás) és az agent-próbálkozások szabályalapú kategorizálója; tiszta függvények |
 | `bench/core/agent_report.py` | Az agent-futások riportja: a trace-ekből újraszámolja az eredményt és a kategóriákat, modellenként és feladatonként összesít (Wilson-intervallum, pass^k, lánchosszak, csendes arány), Markdownt és JSON-t ír |
 | `configs/sampling.json` | Modellcsaládonkénti mintavételi profilok az agent-futásokhoz, forrással |
-| `harness/run-tasks.ts` | Az agent harness belépési pontja: spec a stdinen, tool loop feladat-próbálkozásonként, `RESULT:` összegzés |
-| `harness/agent/` | A harness moduljai: spec, modell-backendek (SDK-s és scriptelt), tool loop, toolok, sandbox, trace; offline tesztek az `agent.test.ts`-ben |
+| `harness/run-tasks.ts` | Az agent harness belépési pontja: spec a stdinen, tool loop feladat-próbálkozásonként, `ATTEMPT:` sor egy próbálkozás kezdetekor és végén, `RESULT:` összegzés |
+| `harness/agent/` | A harness moduljai: spec, modell-backendek (SDK-s és scriptelt), tool loop, toolok, sandbox, trace, haladássorok; offline tesztek az `agent.test.ts`-ben |
 | `tasks/examples.json`, `tasks/fixtures/` | Példa agent-feladatok (v2 formátum: deklaratív mock toolok, várt hívások, ellenőrzések), és a sandboxukba másolt fájlok |
 | `tasks/m1.json` | Az M1 feladatkészlet: 20 feladat nyolc csoportban; referenciamegoldások és hibás válaszok a `tests/m1_reference.json` és a `tests/m1_failures.json` fájlban |
 | `tests/fixtures/traces/` | Rögzített élő trace-ek a kategorizáló regressziós mintáiként |
@@ -77,7 +77,7 @@ bench run / resume  (futtató process)
 bench status / pause / resume / stop  (külön processek, a futás fájljain át beszélnek a futtatóval)
 bench agent run  (agent process; ugyanazt a GPU-zárat veszi fel, mint a sweep)
   |-- node load-model.ts  betölti a modellt (identifier: bench-agent)
-  |-- node run-tasks.ts   a harness: spec és leállítás a stdinen, haladás és RESULT a stdouton, próbálkozásonként egy trace
+  |-- node run-tasks.ts   a harness: spec és leállítás a stdinen, haladás, ATTEMPT és RESULT a stdouton, próbálkozásonként egy trace
   |-- lms.exe             betöltött modellek, unload
 ```
 
@@ -169,7 +169,7 @@ indul. A `configs/*.local.json` fájlok a felhasználó saját, nem követett r�
 | Fájl | Tartalom |
 |---|---|
 | `state/active.json` | `schema_version` (az alábbi JSON-fájlokban is; 10. pont). A GPU-t foglaló futás: `run`, `kind` (`sweep` / `agent`), `pid`, `pid_created`, `started`; induláskor kizárólagosan jön létre, a végén törlődik; az a zár, amelynek folyamata már nem él, szabadnak számít |
-| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; agent-futásnál `scripted` is |
+| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`, `task`, `repeat`, valamint a modell `attempts_done` és `attempts_total` értéke), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; agent-futásnál `scripted`, a futás `attempts_done` és `attempts_total` értéke, valamint `last_attempts` is (az utolsó 5 befejezett próbálkozás: `model`, `task`, `repeat`, a harness `status` értéke, `rounds`, `seconds`; sikeres vagy sikertelen nincs benne, a próbálkozásokat a modelljük után bírálja el; IF-28–IF-30) |
 | `state/runs/<run>/control.json` | Az utolsó kérés: `cmd` (`run` / `pause` / `stop`), `now`, `source` (`cli` / `web` a felhasználótól, `runner` magától a futástól: indulás, automatikus szünet és folytatás), `ts`; ha a futtató nyugtázza a felhasználó `resume` kérését, a forrás megmarad |
 | `state/runs/<run>/progress.log` | A futás minden előrehaladás-sora úgy, ahogy a parancssor mutatja, `HH:MM:SS` időbélyeggel (a dátum a futás azonosítójában van), a harness soraival együtt; csak a futás saját processze fűz hozzá |
 | `state/latest.txt` | A legutóbbi sweep azonosítója (az indulás ideje, `YYYYMMDD_HHMMSS`) |
@@ -246,6 +246,10 @@ figyelmeztet, ha a loadok előtti VRAM-foglalás 500 MiB-nál többet ingadozott
   futás tartja, az indítást a core elutasítja, és megnevezi az aktív futás fajtáját és azonosítóját (IF-13). Egy élő,
   szüneteltetett sweep `resume`-ja csak kérést küld, zár nem kell hozzá. A `bench status` az aktív futást mutatja
   (sweep vagy agent), különben a legutóbbi sweepet, és az utolsó kérést a forrásával (IF-14).
+- **Agent-részletek (IF-28–IF-31):** a harness egy `ATTEMPT:` sort ír, amikor egy próbálkozás elindul és amikor
+  véget ér; a core a futás `status.json` fájljában tartja az aktuális feladatot és ismétlést, a modell és a futás
+  befejezett próbálkozásainak számát és az utolsó 5 befejezett próbálkozást (4.2. szakasz). A `bench status` ezeket
+  mutatja; a sikerességet futás közben nem, mert egy modell próbálkozásait a modell után bírálja el.
 - **Agent-leállítás:** a `bench stop` (`--now`-val vagy anélkül) `stop` kérést ír az agent-futás vezérlőfájljába; a
   core 0,5 s-onként olvassa, és elküldi a harnessnek a leállító parancsot, ugyanazon az úton, mint a Ctrl+C (IF-15). Az
   aktuális próbálkozás leállítottként ér véget, további modell nem indul, és a futás `stopped` állapotban zárul. A
@@ -403,6 +407,7 @@ A parancssor és az API ugyanazokat a core függvényeket hívja; egy core függ
 | Agent-trace | `results/agent/<run>/…/traces/*.jsonl` | 2 (harness) | Soronként egy esemény |
 | Feladatfájl | `tasks/*.json` | 2 | A követelmények 3. pontja szerinti formátum |
 | Harness futásleíró | a `run-tasks.ts` stdin-je | 2 | A core-tól a harnessnek |
+| Harness próbálkozássorok | a `run-tasks.ts` stdoutja, `ATTEMPT:` és JSON | harness 0.3.0 | `{"event": "start", "task", "attempt"}` és `{"event": "end", "task", "attempt", "status", "rounds", "toolCalls", "seconds"}`; a core a futás állapotában tartja őket, a `progress.log` fájlba nem másolja (helyettük `<feladat>-<n>: started`) |
 | Mintavételi profilok | `configs/sampling.json` | 1 | |
 | Modellregiszter | `state/models.json` | 2 | Az 1-es formátum (két pillanatkép) olvasáskor átalakul |
 | Agent-riport | `report/agent_<run>.json` | `schema_version` 1 (a D2e lépés óta), `taxonomy_version` 2 | A dashboard olvassa |

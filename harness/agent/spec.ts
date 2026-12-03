@@ -2,7 +2,7 @@
 
 export const SPEC_SCHEMA_VERSION = 2; // the run spec on stdin
 export const TRACE_SCHEMA_VERSION = 2; // the JSONL trace lines (FA-12)
-export const HARNESS_VERSION = "0.2.0";
+export const HARNESS_VERSION = "0.3.0"; // 0.3.0: ATTEMPT: lines when an attempt starts and ends
 export const BUILTIN_TOOLS = ["read_file"] as const;
 
 export interface Limits {

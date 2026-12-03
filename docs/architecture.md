@@ -55,8 +55,8 @@ processes change.
 | `bench/core/failures.py` | Failure taxonomy (single machine-readable source) and the rule-based categorizer of agent attempts; pure functions |
 | `bench/core/agent_report.py` | Report of agent runs: recomputes verdicts and categories from the traces, aggregates per model and task (Wilson intervals, pass^k, chain lengths, silent share), writes Markdown and JSON |
 | `configs/sampling.json` | Sampling profiles per model family for agent runs, with sources |
-| `harness/run-tasks.ts` | Agent harness entry point: spec on stdin, tool loop per task attempt, `RESULT:` summary |
-| `harness/agent/` | Harness modules: spec, model backends (SDK and scripted), tool loop, tools, sandbox, trace; offline tests in `agent.test.ts` |
+| `harness/run-tasks.ts` | Agent harness entry point: spec on stdin, tool loop per task attempt, an `ATTEMPT:` line when an attempt starts and ends, `RESULT:` summary |
+| `harness/agent/` | Harness modules: spec, model backends (SDK and scripted), tool loop, tools, sandbox, trace, progress lines; offline tests in `agent.test.ts` |
 | `tasks/examples.json`, `tasks/fixtures/` | Example agent tasks (format v2: declarative mock tools, expected calls, checks), and the files copied into their sandboxes |
 | `tasks/m1.json` | The M1 task set: 20 tasks in eight groups; reference solutions and failing replies in `tests/m1_reference.json` and `tests/m1_failures.json` |
 | `tests/fixtures/traces/` | Recorded live traces used as regression samples for the categorizer |
@@ -77,7 +77,7 @@ bench run / resume  (runner process)
 bench status / pause / resume / stop  (separate processes, talk to the runner through the run's files)
 bench agent run  (agent process; takes the same GPU lock as a sweep)
   |-- node load-model.ts  loads the model (identifier bench-agent)
-  |-- node run-tasks.ts   the harness: spec and stop on stdin, progress and RESULT on stdout, one trace per attempt
+  |-- node run-tasks.ts   the harness: spec and stop on stdin, progress, ATTEMPT and RESULT on stdout, one trace per attempt
   |-- lms.exe             loaded models, unload
 ```
 
@@ -168,7 +168,7 @@ from 1. `configs/*.local.json` files are the user's own grids and are not tracke
 | File | Content |
 |---|---|
 | `state/active.json` | `schema_version` (also in every JSON file below; section 10). The run that holds the GPU: `run`, `kind` (`sweep` / `agent`), `pid`, `pid_created`, `started`; created exclusively at the start, removed at the end; a lock whose process no longer exists counts as free |
-| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`), `heartbeat` (written every 2 s), `pid`, `pid_created`, `warning`; agent runs also `scripted` |
+| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`, `task`, `repeat`, `attempts_done`, `attempts_total` of the model), `heartbeat` (written every 2 s), `pid`, `pid_created`, `warning`; agent runs also `scripted`, `attempts_done` and `attempts_total` of the run, and `last_attempts` (the last 5 finished attempts: `model`, `task`, `repeat`, harness `status`, `rounds`, `seconds`; no pass or fail, attempts are judged after their model; IF-28 to IF-30) |
 | `state/runs/<run>/control.json` | The last request: `cmd` (`run` / `pause` / `stop`), `now`, `source` (`cli` / `web` from a user, `runner` from the run itself: start, automatic pause and resume), `ts`; when the runner acknowledges a user's `resume`, the source is kept |
 | `state/runs/<run>/progress.log` | Every progress line of the run as the command line shows it, with the time `HH:MM:SS` (the date is in the run id), harness lines included; appended only by the run's own process |
 | `state/latest.txt` | Id of the latest sweep (its start time, `YYYYMMDD_HHMMSS`) |
@@ -244,6 +244,10 @@ before the loads varied by more than 500 MiB.
   it, the start is refused with the active run's kind and id (IF-13). `resume` of a living paused sweep only sends a
   request and needs no lock. `bench status` shows the active run (sweep or agent), otherwise the latest sweep, and the
   last request with its source (IF-14).
+- **Agent details (IF-28 to IF-31):** the harness prints an `ATTEMPT:` line when an attempt starts and when it ends;
+  the core keeps the current task and repeat, the finished attempts of the model and of the run, and the last 5
+  finished attempts in the run's `status.json` (section 4.2). `bench status` shows them; pass or fail is not shown
+  during the run, because the attempts of a model are judged after the model.
 - **Agent stop:** `bench stop` (with or without `--now`) writes `stop` into the agent run's control file; the core reads
   it every 0.5 s and sends the harness its stop command, the same path as Ctrl+C (IF-15). The current attempt ends as
   stopped, no further model starts, and the run ends as `stopped`. A stop during a model load takes effect after the
@@ -399,6 +403,7 @@ Implemented in roadmap step D2, before the web work.
 | Agent trace | `results/agent/<run>/…/traces/*.jsonl` | 2 (harness) | One event per line |
 | Task file | `tasks/*.json` | 2 | Format of section 3 of the requirements |
 | Harness run spec | stdin of `run-tasks.ts` | 2 | Core to harness |
+| Harness attempt lines | stdout of `run-tasks.ts`, `ATTEMPT:` and JSON | harness 0.3.0 | `{"event": "start", "task", "attempt"}` and `{"event": "end", "task", "attempt", "status", "rounds", "toolCalls", "seconds"}`; the core keeps them in the run state and does not copy them into `progress.log` (`<task>-<n>: started` instead) |
 | Sampling profiles | `configs/sampling.json` | 1 | |
 | Model registry | `state/models.json` | 2 | Format 1 (two snapshots) converted when read |
 | Agent report | `report/agent_<run>.json` | `schema_version` 1 (since step D2e), `taxonomy_version` 2 | The dashboard reads it |

@@ -3,7 +3,8 @@
 //   node run-tasks.ts            first stdin line: run spec (JSON, see agent/spec.ts)
 //                                further stdin lines: commands, {"cmd": "stop"}
 //
-// Progress lines go to stdout; the last stdout line is "RESULT:" followed by a JSON summary. The harness does not
+// Progress lines go to stdout, with one ATTEMPT: line (JSON) when an attempt starts and one when it ends (IF-28 to
+// IF-30, agent/progress.ts); the last stdout line is "RESULT:" followed by a JSON summary. The harness does not
 // load or unload models and does not judge the answers; the core does both. Exit code 0 when every attempt ran
 // (whatever its outcome), 1 when the spec is unusable or the harness itself failed.
 import { readFileSync } from "node:fs";
@@ -13,6 +14,7 @@ import { createInterface } from "node:readline";
 import { LMStudioClient } from "@lmstudio/sdk";
 import { LmsSdkBackend, ScriptedBackend, type ModelBackend } from "./agent/backend.ts";
 import { runAttempt, type AttemptOutcome } from "./agent/loop.ts";
+import { attemptEndLine, attemptStartLine } from "./agent/progress.ts";
 import { createSandbox } from "./agent/sandbox.ts";
 import { checkSpec, DEFAULT_SAMPLING, HARNESS_VERSION, limitsFor, type RunSpec } from "./agent/spec.ts";
 import { FileTrace } from "./agent/trace.ts";
@@ -87,6 +89,7 @@ try {
       }
       let outcome: AttemptOutcome;
       let sandbox: string | null = null;
+      console.log(attemptStartLine(task.id, attempt));
       try {
         sandbox = createSandbox(spec.outDir, name, spec.fixturesRoot, task.fixtures);
         outcome = await runAttempt({ run: spec.run, task, attempt, limits: limitsFor(spec, task), mocks: spec.tools ?? {},
@@ -97,6 +100,7 @@ try {
           error: String((e as Error)?.message ?? e).slice(0, 800) };
       }
       attempts.push({ task: task.id, attempt, ...outcome, trace: tracePath, sandbox });
+      console.log(attemptEndLine(task.id, attempt, outcome));
       console.log(`${name}: ${outcome.status} (${outcome.rounds} rounds, ${outcome.toolCalls} tool calls, ` +
         `${outcome.seconds.toFixed(1)} s)${outcome.error ? " " + outcome.error : ""}`);
     }

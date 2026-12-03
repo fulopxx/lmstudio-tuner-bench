@@ -44,6 +44,8 @@ TASK_KEYS = ("id", "comment", "chain_length", "prompt", "system", "fixtures", "t
              "forbidden_tools",
              "checks", "accept_limit", "no_tool_needed", "max_tool_calls", "loop_threshold")
 HARNESS_TASK_KEYS = ("id", "prompt", "system", "fixtures", "tools", "limits")
+ATTEMPT_PREFIX = "ATTEMPT:"  # the harness's line when an attempt starts or ends (harness/agent/progress.ts)
+LAST_ATTEMPTS = 5  # IF-30: finished attempts kept in the run state
 
 
 def log(m):
@@ -226,10 +228,22 @@ def harness_problem():
     return None
 
 
-def run_harness(spec, timeout_s, run_id=None):
+def attempt_event(line):
+    """The event of an ATTEMPT: line of the harness (start or end of an attempt), or None for any other line."""
+    if not line.startswith(ATTEMPT_PREFIX):
+        return None
+    try:
+        event = json.loads(line[len(ATTEMPT_PREFIX):])
+    except json.JSONDecodeError:
+        return None
+    return event if isinstance(event, dict) and event.get("event") in ("start", "end") else None
+
+
+def run_harness(spec, timeout_s, run_id=None, on_attempt=None):
     """Starts the harness, streams its progress, sends stop on Ctrl+C or on a stop in the run's control file (checked
-    every 0.5 s). Returns the RESULT summary, or None when the harness ended without one (killed, crashed); raises if
-    the harness reported an unusable spec."""
+    every 0.5 s). The ATTEMPT: lines (an attempt starts or ends) go to on_attempt(event) instead of the progress
+    log. Returns the RESULT summary, or None when the harness ended without one (killed, crashed); raises if the
+    harness reported an unusable spec."""
     p = subprocess.Popen([shutil.which("node") or "node", "run-tasks.ts"], cwd=HARNESS, env=machine.node_env(),
                          stdin=subprocess.PIPE,
                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
@@ -244,7 +258,16 @@ def run_harness(spec, timeout_s, run_id=None):
     def pump(stream, sink, echo):
         for line in stream:
             sink.append(line.rstrip("\n"))
-            if echo and line.strip() and not line.startswith("RESULT:"):
+            event = attempt_event(line) if echo else None
+            if event:
+                if event["event"] == "start":
+                    log(f"  {event.get('task')}-{event.get('attempt')}: started")
+                if on_attempt:
+                    try:
+                        on_attempt(event)
+                    except Exception as e:  # the run state display must never stop a run
+                        log(f"  run state not updated: {e}")
+            elif echo and line.strip() and not line.startswith("RESULT:"):
                 log("  " + line.rstrip())
 
     readers = [threading.Thread(target=pump, args=(p.stdout, lines, True), daemon=True),
@@ -324,7 +347,7 @@ def run_timeout(a, data, tasks):
     return int(sum(per_attempt) * a.repeats + 120)
 
 
-def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s):
+def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s, on_attempt=None):
     """One model of a run: load, harness, unload. Returns (attempts, summary or None, meta)."""
     out_dir = run_dir / model_slug(model)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -362,7 +385,7 @@ def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s):
             log(f"stop requested ({by}): {model} is not run")
             return [], {"attempts": [], "stopped": True}, meta
         log(f"run {run_id}, {model}: {len(tasks)} task(s) x {a.repeats}, sampling {sampling['source']}")
-        summary = run_harness(spec, timeout_s, run_id)
+        summary = run_harness(spec, timeout_s, run_id, on_attempt)
     finally:
         if loaded:
             sh([LMS, "unload", IDENTIFIER], 60)
@@ -447,6 +470,35 @@ def run_tasks(a, on_model_done=None):
             runstate.release(run_id)
 
 
+class AttemptProgress:
+    """IF-28 to IF-30: where an agent run is, in its status: the current model (index of the number of models), task
+    and repeat; the finished attempts of the model and of the run; the last finished attempts with their harness
+    status, rounds and seconds. Pass or fail is not known yet: attempts are judged after their model."""
+
+    def __init__(self, status, per_model, models):
+        self.status, self.per_model = status, per_model
+        self.done, self.last, self.current = 0, [], None
+        status.update(attempts_done=0, attempts_total=per_model * models, last_attempts=[])
+
+    def model(self, n, model):
+        self.current = {"n": n, "model": model, "task": None, "repeat": None, "attempts_done": 0,
+                        "attempts_total": self.per_model}
+        self.status.update(current=dict(self.current), job_started=time.time())
+
+    def attempt(self, event):
+        c = self.current
+        if event["event"] == "start":
+            c.update(task=event.get("task"), repeat=event.get("attempt"))
+            self.status.update(current=dict(c))
+            return
+        c.update(task=None, repeat=None, attempts_done=c["attempts_done"] + 1)
+        self.done += 1
+        self.last = (self.last + [{"model": c["model"], "task": event.get("task"), "repeat": event.get("attempt"),
+                                   "status": event.get("status"), "rounds": event.get("rounds"),
+                                   "seconds": event.get("seconds")}])[-LAST_ATTEMPTS:]
+        self.status.update(current=dict(c), attempts_done=self.done, last_attempts=list(self.last))
+
+
 def _run_models(a, data, task_hash, tasks, models, timeout_s, run_id, status, on_model_done):
     run_dir = ROOT / "results" / "agent" / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -455,14 +507,16 @@ def _run_models(a, data, task_hash, tasks, models, timeout_s, run_id, status, on
     results_file = ROOT / "results" / f"agent_{run_id}.jsonl"
     fingerprint = machine.fingerprint()
     all_rows = []
+    live = AttemptProgress(status, len(tasks) * a.repeats, len(models))
     status.update(state="running", phase="running")
     for n, model in enumerate(models, 1):
         if stop_requested(run_id):
             log(f"stopped by the user: {len(models) - n + 1} model(s) not started")
             break
-        status.update(current={"n": n, "model": model}, job_started=time.time())
+        live.model(n, model)
         try:
-            attempts, summary, meta = run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s)
+            attempts, summary, meta = run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s,
+                                                live.attempt)
         except StepError as e:  # FA-40: record the model's error and go on with the next model
             log(f"{model}: {e}")
             row = {"tasks_schema_version": TASKS_SCHEMA_VERSION, "model": model, "task": "*", "attempt": 0,

@@ -586,10 +586,10 @@ run`) and `tasks/m1.json`, without the descriptor of TS-01; a sweep and an agent
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-28 | During an agent run, the run state must show the current model with its index and the number of models, the current task id and the current repeat number | The Measure view of an agent run (H4) shows where the run is | test, live | ⚪ |
-| IF-29 | During an agent run, the run state must show the number of finished attempts of the current model and of the whole run | Progress in attempts, not only in models | test, live | ⚪ |
-| IF-30 | During an agent run, the run state must list the last 5 finished attempts with task id, repeat number, harness status, rounds and seconds | The latest attempts in H4; pass or fail is not shown during the run, because attempts are judged after the model (decision 2026-12-03) | test, live | ⚪ |
-| IF-31 | `bench status` must print the details of IF-28 to IF-30 for an active agent run | CLI parity: the interface shows nothing the CLI cannot | test | ⚪ |
+| IF-28 | During an agent run, the run state must show the current model with its index and the number of models, the current task id and the current repeat number | The Measure view of an agent run (H4) shows where the run is | test, live | 🧪 (2026-12-03; offline tests, `tests/test_agent_progress.py`, with a scripted run through the harness; live check pending) |
+| IF-29 | During an agent run, the run state must show the number of finished attempts of the current model and of the whole run | Progress in attempts, not only in models | test, live | 🧪 (2026-12-03; offline tests, `tests/test_agent_progress.py`, with a scripted run through the harness; live check pending) |
+| IF-30 | During an agent run, the run state must list the last 5 finished attempts with task id, repeat number, harness status, rounds and seconds | The latest attempts in H4; pass or fail is not shown during the run, because attempts are judged after the model (decision 2026-12-03) | test, live | 🧪 (2026-12-03; offline tests, `tests/test_agent_progress.py`, with a scripted run through the harness; live check pending) |
+| IF-31 | `bench status` must print the details of IF-28 to IF-30 for an active agent run | CLI parity: the interface shows nothing the CLI cannot | test | 🧪 (2026-12-03; offline tests, `tests/test_agent_progress.py`) |
 
 **Task sets (N4)**
 

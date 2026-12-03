@@ -606,10 +606,10 @@ az agent-futás ugyanazt a GPU-zárat foglalja (IF-13).
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| IF-28 | Agent-futás közben a futásállapotnak mutatnia kell az aktuális modellt a sorszámával és a modellek számával, az aktuális feladat azonosítóját és az aktuális ismétlés számát | Az agent-futás Mérés nézete (H4) mutatja, hol tart a futás | teszt, élő | ⚪ |
-| IF-29 | Agent-futás közben a futásállapotnak mutatnia kell a befejezett próbálkozások számát az aktuális modellen belül és a teljes futásban | Haladás próbálkozásokban, nem csak modellekben | teszt, élő | ⚪ |
-| IF-30 | Agent-futás közben a futásállapotnak fel kell sorolnia az utolsó 5 befejezett próbálkozást a feladat azonosítójával, az ismétlés számával, a harness-állapottal, a körök számával és az idővel | A legutóbbi próbálkozások a H4-ben; a sikeresség futás közben nem látszik, mert a próbálkozások a modell után kapnak értékelést (döntés 2026-12-03) | teszt, élő | ⚪ |
-| IF-31 | A `bench status` parancsnak aktív agent-futásnál ki kell írnia az IF-28–IF-30 részleteit | CLI-paritás: a felület semmit nem mutat, amit a CLI nem | teszt | ⚪ |
+| IF-28 | Agent-futás közben a futásállapotnak mutatnia kell az aktuális modellt a sorszámával és a modellek számával, az aktuális feladat azonosítóját és az aktuális ismétlés számát | Az agent-futás Mérés nézete (H4) mutatja, hol tart a futás | teszt, élő | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_progress.py`, scriptelt futással a harnessen át; az élő ellenőrzés hátravan) |
+| IF-29 | Agent-futás közben a futásállapotnak mutatnia kell a befejezett próbálkozások számát az aktuális modellen belül és a teljes futásban | Haladás próbálkozásokban, nem csak modellekben | teszt, élő | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_progress.py`, scriptelt futással a harnessen át; az élő ellenőrzés hátravan) |
+| IF-30 | Agent-futás közben a futásállapotnak fel kell sorolnia az utolsó 5 befejezett próbálkozást a feladat azonosítójával, az ismétlés számával, a harness-állapottal, a körök számával és az idővel | A legutóbbi próbálkozások a H4-ben; a sikeresség futás közben nem látszik, mert a próbálkozások a modell után kapnak értékelést (döntés 2026-12-03) | teszt, élő | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_progress.py`, scriptelt futással a harnessen át; az élő ellenőrzés hátravan) |
+| IF-31 | A `bench status` parancsnak aktív agent-futásnál ki kell írnia az IF-28–IF-30 részleteit | CLI-paritás: a felület semmit nem mutat, amit a CLI nem | teszt | 🧪 (2026-12-03; offline tesztek, `tests/test_agent_progress.py`) |
 
 **Feladatkészletek (N4)**
 

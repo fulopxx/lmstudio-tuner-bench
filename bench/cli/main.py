@@ -98,6 +98,18 @@ def status_text(st, show_jobs):
         if st["current"]:
             c = st["current"]
             out.append(f"now: model {c['n']}/{st['total']} {c['model']} ({fmt_dur(c['elapsed_s'])})")
+            if c.get("task"):
+                out.append(f"     task {c['task']}, repeat {c['repeat']}")
+            if c.get("attempts_total") is not None:
+                out.append(f"     attempts of this model: {c['attempts_done']}/{c['attempts_total']}")
+        if st.get("attempts_total") is not None:
+            out.append(f"attempts of the run: {st['attempts_done']}/{st['attempts_total']} finished")
+        if st.get("last_attempts"):
+            out.append("last attempts (judged after their model):")
+            for r in st["last_attempts"]:
+                out.append(f"  {r['model'][:34]:34s} {r['task']:<22} {r['repeat']:>3}  {(r['status'] or '-'):<8} "
+                           f"{r['rounds'] if r['rounds'] is not None else '-':>3} rounds  "
+                           f"{r['seconds'] if r['seconds'] is not None else '-'} s")
         if st["reason"]:
             out.append(f"reason: {st['reason']}")
         if st["heartbeat_late_s"] is not None:
