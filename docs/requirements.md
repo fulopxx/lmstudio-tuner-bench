@@ -530,3 +530,36 @@ tested offline only (the State column).
 | IF-21 | `bench runs` must list every sweep and agent run with id, kind, state, start time and the number of finished jobs or attempts | Overview of runs (C10) | test | ✅ (D2d, 2026-11-27; offline tests, checked on the real run list) |
 | IF-22 | `bench close <run>` must mark an unfinished run as closed; a closed run must stay readable and evaluable, and its files must not be deleted | Unfinished runs can be put aside without losing data (C9); a change of the state machine, made by the agreed state machine change process | test | ✅ (D2d, 2026-11-27; offline tests; the new `closed` state was shown to the owner and agreed first; tried live on the stopped agent run `20261127_220023`) |
 | IF-23 | Every data file the interface reads (plan, run state, run list, registry snapshot) must carry a `schema_version` | The interface must detect files it cannot read (planned format change) | test | ✅ (D2e, 2026-11-27; offline tests, `tests/test_schema_versions.py`; the registry had a version before, the run list is `bench runs --json`) |
+
+## 9. Self-describing command line (task 30)
+
+Agreed on 2026-12-03. The command line describes itself: its version, every command with its options and defaults, and
+the whole command tree in a machine-readable form, so the documentation can record the commands of each release.
+State on 2026-12-03 (fact): there is no `--version`; the program version exists only as the git tag (`v0.1.0`); the
+harness version is the `HARNESS_VERSION` constant of the harness and goes into the environment of result rows only;
+`bench --help` does not list `agent` and `models`; several subcommands and most options have no description, and no
+default value is shown.
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| CL-01 | `bench --version` must print the program version and exit with code 0 | Bug reports and documentation refer to a version | test | ⚪ |
+| CL-02 | `bench --version` must also print the harness version | Agent results depend on the harness version | test | ⚪ |
+| CL-03 | When a release is tagged, the version printed by `bench --version` must equal the release tag without its leading `v` | The printed version and the release must not differ | review | ⚪ |
+| CL-04 | `bench --help` must list every command, `agent` and `models` included | Today these two are missing from the help | test | ⚪ |
+| CL-05 | The help of every command and subcommand must list its subcommands, each with a one-line description | The command line describes itself | test | ⚪ |
+| CL-06 | Every option must appear in the help with a one-line description | Today many options have none | test | ⚪ |
+| CL-07 | The help of every option that has a default must show the default value; for a default computed at run time it must show the rule | Today the defaults are not shown ([architecture](architecture.md), section 6) | test | ⚪ |
+| CL-08 | The command line must output the whole command tree as one JSON document: commands, subcommands and options with description, type, default and whether required, plus the program version and a `schema_version` | The documentation records the commands per release; the web interface can read them too | test | ⚪ |
+| CL-09 | The command tree of CL-08 must be produced from the same definitions the command line parser is built from | The tree cannot drift from the real command line | test | ⚪ |
+| CL-10 | For every release, the documentation must contain the command reference generated from the command tree of that release | The commands of a release can be looked up later | review | ⚪ |
+
+**Decisions (2026-12-03):**
+
+- The command tree is printed by `bench commands`: a readable tree, and with `--json` the document of CL-08 (as IF-01).
+- The program version has one source, a constant of the `bench` package; the release checklist compares it with the
+  tag (CL-03).
+- The command reference is `docs/cli.md` and `docs/cli.hu.md`, written by a script under `tools/`; the headings are
+  translated, the help texts stay English because they come from the code.
+
+**Not part of task 30:** listing the task sets (web concept N4) and listing the environment (N8) are separate
+candidates; the LM Studio SDK version is not printed by `--version`.

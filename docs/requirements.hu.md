@@ -549,3 +549,36 @@ esete csak offline tesztelt (Állapot oszlop).
 | IF-21 | A `bench runs` parancsnak minden sweep- és agent-futást ki kell listáznia azonosítóval, fajtával, állapottal, kezdési idővel és a kész jobok vagy próbálkozások számával | Áttekintés a futásokról (C10) | teszt | ✅ (D2d, 2026-11-27; offline tesztek, a valódi futáslistán ellenőrizve) |
 | IF-22 | A `bench close <run>` parancsnak lezártként kell megjelölnie egy befejezetlen futást; a lezárt futásnak olvashatónak és kiértékelhetőnek kell maradnia, és a fájljai nem törölhetők | A befejezetlen futás adatvesztés nélkül félretehető (C9); ez az állapotgép változása, az elfogadott állapotgép-változtatási folyamattal | teszt | ✅ (D2d, 2026-11-27; offline tesztek; az új `closed` állapotot előbb a tulajdonos látta és elfogadta; élőben kipróbálva a leállított `20261127_220023` agent-futáson) |
 | IF-23 | Minden adatfájlnak, amelyet a felület olvas (terv, futásállapot, futáslista, regiszter-pillanatkép), tartalmaznia kell a `schema_version` mezőt | A felület ismerje fel, ha egy fájlt nem tud olvasni (tervezett formátumváltozás) | teszt | ✅ (D2e, 2026-11-27; offline tesztek, `tests/test_schema_versions.py`; a regiszternek már volt verziója, a futáslista a `bench runs --json`) |
+
+## 9. Önleíró parancssor (30. feladat)
+
+Elfogadva 2026-12-03-án. A parancssor leírja önmagát: a verzióját, minden parancsot a kapcsolóival és alapértékeivel,
+és a teljes parancsfát gépileg olvasható formában, hogy a dokumentáció kiadásonként rögzíthesse a parancsokat. Állapot
+2026-12-03-án (tény): nincs `--version`; a program verziója csak git-címkeként létezik (`v0.1.0`); a harness verziója a
+harness `HARNESS_VERSION` konstansa, és csak az eredménysorok környezeti adataiba kerül; a `bench --help` nem sorolja fel
+az `agent` és a `models` parancsot; több alparancsnak és a legtöbb kapcsolónak nincs leírása, és alapérték sehol sem
+látszik.
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| CL-01 | A `bench --version` parancsnak ki kell írnia a program verzióját, és 0-s kóddal kell kilépnie | A hibajelentés és a dokumentáció verzióra hivatkozik | teszt | ⚪ |
+| CL-02 | A `bench --version` parancsnak a harness verzióját is ki kell írnia | Az agent-eredmények a harness verziójától függnek | teszt | ⚪ |
+| CL-03 | Kiadás címkézésekor a `bench --version` által kiírt verziónak egyeznie kell a kiadás címkéjével, a kezdő `v` nélkül | A kiírt verzió és a kiadás nem térhet el | átnézés | ⚪ |
+| CL-04 | A `bench --help` parancsnak minden parancsot fel kell sorolnia, az `agent` és a `models` parancsot is | Ma ez a kettő hiányzik a súgóból | teszt | ⚪ |
+| CL-05 | Minden parancs és alparancs súgójának fel kell sorolnia az alparancsait, mindegyiket egysoros leírással | A parancssor leírja önmagát | teszt | ⚪ |
+| CL-06 | Minden kapcsolónak egysoros leírással kell szerepelnie a súgóban | Ma sok kapcsolónak nincs leírása | teszt | ⚪ |
+| CL-07 | Minden alapértékkel rendelkező kapcsoló súgójának meg kell mutatnia az alapértéket; futáskor számított alapértéknél a szabályt | Ma az alapértékek nem látszanak ([architektúra](architecture.hu.md), 6. pont) | teszt | ⚪ |
+| CL-08 | A parancssornak a teljes parancsfát egyetlen JSON-dokumentumként kell kiadnia: parancsok, alparancsok és kapcsolók leírással, típussal, alapértékkel és kötelező-jelzéssel, valamint a program verziója és egy `schema_version` | A dokumentáció kiadásonként rögzíti a parancsokat; a webes felület is olvashatja | teszt | ⚪ |
+| CL-09 | A CL-08 parancsfáját ugyanabból a definícióból kell előállítani, amelyből a parancssor-elemző készül | A parancsfa nem térhet el a valódi parancssortól | teszt | ⚪ |
+| CL-10 | Minden kiadásnál a dokumentációnak tartalmaznia kell az adott kiadás parancsfájából generált parancsreferenciát | Egy kiadás parancsai később is visszakereshetők | átnézés | ⚪ |
+
+**Döntések (2026-12-03):**
+
+- A parancsfát a `bench commands` írja ki: olvasható fát, `--json` kapcsolóval a CL-08 dokumentumát (az IF-01 szerint).
+- A program verziójának egy forrása van, a `bench` csomag egy konstansa; a kiadási ellenőrzőlista veti össze a
+  címkével (CL-03).
+- A parancsreferencia a `docs/cli.md` és a `docs/cli.hu.md`, egy `tools/` alatti szkript írja; a címsorok
+  fordítottak, a súgószövegek angolok maradnak, mert a kódból jönnek.
+
+**Nem része a 30. feladatnak:** a feladatkészletek listázása (webes koncepció N4) és a környezet listázása (N8) külön
+jelöltek; a `--version` nem írja ki a LM Studio SDK verzióját.
