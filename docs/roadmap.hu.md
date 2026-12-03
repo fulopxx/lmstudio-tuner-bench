@@ -178,3 +178,9 @@ ezért a tool-paraméterek méretét korlátozni kell). Ne futtasd az `npm audit
 SDK-t), és ne kényszeríts zod 4-et (a jelzések szerint eltöri az SDK-t). Upstream már jelezték
 ([lmstudio-js 362. issue](https://github.com/lmstudio-ai/lmstudio-js/issues/362)); minden SDK-frissítéskor újra
 ellenőrizni.
+
+Rögzített verziók a CI workflow-ban (`.github/workflows/offline-tests.yml`, CI-10 követelmény): a `windows-2025`
+futtató image, Python 3.15.2, Node.js 26.13.0, valamint a `checkout`, `setup-python` és `setup-node` actionök commit
+hash-sel (2026-12-03). Nem frissülnek automatikusan. Akkor kell átnézni őket, ha egy futásban a GitHub elavult image-re
+vagy actionre figyelmeztet, és minden kiadásnál; a frissítés külön commit indoklással, és az első futásának sikeresnek
+kell lennie.

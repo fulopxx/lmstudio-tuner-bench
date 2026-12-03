@@ -176,3 +176,8 @@ only; input comes from the local server and from model output, so limit tool arg
 `npm audit fix --force` (it downgrades the SDK) and do not force zod 4 (reported to break the SDK). Already raised
 upstream in [lmstudio-js issue 362](https://github.com/lmstudio-ai/lmstudio-js/issues/362); check again on every SDK
 update.
+
+Fixed versions in the CI workflow (`.github/workflows/offline-tests.yml`, requirement CI-10): runner image
+`windows-2025`, Python 3.15.2, Node.js 26.13.0, and the actions `checkout`, `setup-python` and `setup-node` by commit
+hash (2026-12-03). They are not updated automatically. Check them when GitHub warns about a deprecated image or action
+in a run, and at every release; an update is a separate commit with its reason, and its first run must pass.
