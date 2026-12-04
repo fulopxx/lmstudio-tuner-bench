@@ -3,6 +3,8 @@
 Ranking metric: estimated seconds for one request = in_tokens / prompt speed + out_tokens / decode speed.
 It combines the two speeds according to how the model is used (long input vs long output).
 
+Pareto front (per model): the configurations no other one beats in both estimated time and peak VRAM.
+
 Warnings are heuristics, not measurements:
   spill?    prompt speed below half of the model's best, or (full GPU offload) decode below 60% of the
             model's best: typical when VRAM spills into shared system memory
@@ -51,7 +53,7 @@ def analyze(rows, in_tokens=2000, out_tokens=500):
                  "kv": s.get("kv_quant") or "f16", "offload": s.get("offload_ratio"),
                  "batch": s.get("eval_batch_size"), "flash": s.get("flash_attention"),
                  "prompt": r.get("prompt_tok_s"), "decode": r.get("decode_tok_s"),
-                 "vram_peak": r.get("vram_peak_mib"), "est_s": None, "flags": []}
+                 "vram_peak": r.get("vram_peak_mib"), "est_s": None, "flags": [], "pareto": False}
             if r in ok:
                 e["est_s"] = round(in_tokens / r["prompt_tok_s"] + out_tokens / r["decode_tok_s"], 1)
                 if (r["prompt_tok_s"] < PROMPT_SPILL * best_prompt
@@ -62,8 +64,18 @@ def analyze(rows, in_tokens=2000, out_tokens=500):
                         or spread([x.get("prompt_tok_s") for x in runs]) > PROMPT_SPREAD):
                     e["flags"].append("unstable")
             entries.append(e)
+        mark_pareto(entries)
         result[model] = entries
     return result
+
+
+def mark_pareto(entries):
+    """IF-60: an entry with an estimated time and a peak VRAM is on the front when no other such entry is at most as
+    large in both and smaller in one (both are to be minimized). Equal entries both stay on the front."""
+    points = [e for e in entries if e["est_s"] is not None and e["vram_peak"] is not None]
+    for e in points:
+        e["pareto"] = not any(o["est_s"] <= e["est_s"] and o["vram_peak"] <= e["vram_peak"]
+                              and (o["est_s"] < e["est_s"] or o["vram_peak"] < e["vram_peak"]) for o in points)
 
 
 def recommendations(analysis):
@@ -107,10 +119,10 @@ def report(rows, run_id, in_tokens, out_tokens):
                    f"{x['alternative']} |")
     for model, entries in analysis.items():
         out += ["", f"## {model}", "",
-                "| config | context | prompt t/s | decode t/s | est. s | VRAM peak MiB | flags |",
-                "|---|---|---|---|---|---|---|"]
+                "| config | context | prompt t/s | decode t/s | est. s | VRAM peak MiB | flags | Pareto front |",
+                "|---|---|---|---|---|---|---|---|"]
         for e in sorted(entries, key=lambda e: (e["est_s"] is None, e["est_s"] or 0)):
             out.append(f"| {e['config']} | {e['ctx']} | {e['prompt']} | {e['decode']} | "
                        f"{e['est_s'] if e['est_s'] is not None else e['status']} | {e['vram_peak']} | "
-                       f"{' '.join(e['flags'])} |")
+                       f"{' '.join(e['flags'])} | {'yes' if e['pareto'] else ''} |")
     return "\n".join(out) + "\n"

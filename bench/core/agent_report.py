@@ -228,12 +228,16 @@ def markdown(run_ids, models, meta):
     return "\n".join(lines) + "\n"
 
 
+def document(run_ids, models, meta):
+    """The JSON report as it is written."""
+    return {"schema_version": REPORT_SCHEMA_VERSION, "runs": run_ids, "taxonomy_version": failures.TAXONOMY_VERSION,
+            **meta, "models": models}
+
+
 def write(run_ids, models, meta):
     REPORTS.mkdir(exist_ok=True)
     stem = "agent_" + "+".join(run_ids)
     md = REPORTS / f"{stem}.md"
     md.write_text(markdown(run_ids, models, meta), encoding="utf-8")
-    (REPORTS / f"{stem}.json").write_text(json.dumps({"schema_version": REPORT_SCHEMA_VERSION, "runs": run_ids,
-                                                      "taxonomy_version": failures.TAXONOMY_VERSION,
-                                                      **meta, "models": models}, indent=1), encoding="utf-8")
+    (REPORTS / f"{stem}.json").write_text(json.dumps(document(run_ids, models, meta), indent=1), encoding="utf-8")
     return md

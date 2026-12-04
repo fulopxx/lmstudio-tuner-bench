@@ -4,7 +4,7 @@
 
 A `bench` 0.2.0 parancsai és opciói közül melyiket használják az egyes grafikus felületek. A `python -m web.coverage` írja a `bench commands --json` kimenetéből, a `web/server/routes.py` útvonaltáblából és a `web/coverage.py` besorolásából (WEB-54–WEB-56 követelmények); kézzel ne szerkeszd. A „használja” azt jelenti, hogy a szervernek van rá útvonala; az útvonalat olvasó nézetek lépésenként készülnek el (roadmap E és F).
 
-Webes felület: 27 használt, 70 még nem használt, 5 szándékosan nem használt.
+Webes felület: 27 használt, 72 még nem használt, 5 szándékosan nem használt.
 
 ## bench
 
@@ -79,6 +79,7 @@ Webes felület: 27 használt, 70 még nem használt, 5 szándékosan nem haszná
 | `--run` | használja | `GET /api/v1/runs/{run}/evaluation` |
 | `--in-tokens` | használja | `GET /api/v1/runs/{run}/evaluation` |
 | `--out-tokens` | használja | `GET /api/v1/runs/{run}/evaluation` |
+| `--no-write` | még nem | E lépés |
 | `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench check
@@ -185,6 +186,7 @@ Webes felület: 27 használt, 70 még nem használt, 5 szándékosan nem haszná
 | `--tasks` | használja | `GET /api/v1/agent-runs/{run}/report` |
 | `--k` | használja | `GET /api/v1/agent-runs/{run}/report` |
 | `--reliable` | használja | `GET /api/v1/agent-runs/{run}/report` |
+| `--no-write` | még nem | E lépés |
 | `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench agent show

@@ -245,13 +245,13 @@ def cmd_control(a):
 
 
 def cmd_evaluate(a):
-    result = sweep.evaluate_run(a.run, a.in_tokens, a.out_tokens)
+    result = sweep.evaluate_run(a.run, a.in_tokens, a.out_tokens, write=not a.no_write)
     if a.json:
         return out_json(result)
     text = result["text"]
     print(text.split("\n## ", 2)[0])
     print("## " + text.split("\n## ", 2)[1])
-    print(f"full report: {result['path']}")
+    print(f"full report: {result['path']}" if result["path"] else "report not written (--no-write)")
     return 0
 
 
@@ -341,6 +341,7 @@ def add_sweep_commands(sub):
                    help="prompt tokens of the request the ranking estimates the time of")
     e.add_argument("--out-tokens", type=int, default=500,
                    help="generated tokens of the request the ranking estimates the time of")
+    e.add_argument("--no-write", action="store_true", help="print the evaluation without writing the report file")
     c = command(sub, "check", "the machine check of a run, without measuring (IF-20)")
     add_check_options(c)
     command(sub, "runs", "every sweep, agent run and sequence with its state (IF-21, IF-42)")
@@ -696,11 +697,11 @@ def agent_tasks(a):
 
 
 def agent_report(a):
-    result = agent.report(a.run, a.tasks, a.k, a.reliable)
+    result = agent.report(a.run, a.tasks, a.k, a.reliable, write=not a.no_write)
     if a.json:
         return out_json(result)
     print(result["text"].split("\n## Pass rate per task", 1)[0])
-    say(f"full report: {result['path']} (and .json)")
+    say(f"full report: {result['path']} (and .json)" if result["path"] else "report not written (--no-write)")
     return 0
 
 
@@ -777,6 +778,7 @@ def add_agent_commands(sub):
            rule="the copy in the run folder")
     p.add_argument("--k", type=int, default=5, help="k of pass^k")
     p.add_argument("--reliable", type=float, default=0.8, help="pass rate a chain length needs to count as reliable")
+    p.add_argument("--no-write", action="store_true", help="print the report without writing its files")
     s = command(sub, "show", "the steps of one attempt with the evidence of its category (offline)")
     s.add_argument("run", help="run id")
     s.add_argument("attempt", help="<task>-<number>, e.g. chain-3a-2")

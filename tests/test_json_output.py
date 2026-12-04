@@ -147,6 +147,22 @@ class SweepCommandsTest(StateDirTest):
         self.assertEqual(doc["recommendations"][0]["config"], "b")
         self.assertIn("m|c", doc["text"])  # the failed row is named by model and configuration
 
+    def test_evaluate_without_writing(self):  # IF-59
+        rows = [{"job_id": f"m|{c}", "run": "r", "model": "m", "config": c, "status": "ok", "prompt_tok_s": 1000.0,
+                 "decode_tok_s": d, "settings": {"context_length": 4096}, "runs": []} for c, d in (("a", 50.0),
+                                                                                                  ("b", 80.0))]
+        report = Path(self.dir.name) / "report" / "eval_r.md"
+        with mock.patch.object(sweep, "ROOT", Path(self.dir.name)):
+            self.write_rows(rows)
+            code, unwritten, _ = run_cli(["evaluate", "--json", "--no-write", "--run", "r"])
+            self.assertFalse(report.exists())
+            code2, written, _ = run_cli(["evaluate", "--json", "--run", "r"])
+        self.assertEqual((code, code2), (0, 0))
+        self.assertIsNone(unwritten["path"])
+        self.assertEqual(written["path"], str(report))
+        self.assertTrue(report.exists())
+        self.assertEqual({**unwritten, "path": None}, {**written, "path": None})
+
     def test_evaluate_error_document_for_unreadable_rows(self):  # IF-58
         with mock.patch.object(sweep, "ROOT", Path(self.dir.name)):
             self.write_rows([{"run": "r", "config": "a", "status": "ok"}])  # no model
@@ -192,6 +208,14 @@ class AgentCommandsTest(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(report["data"]["runs"], [run])
             self.assertIn("scripted", report["data"]["models"])
+            for suffix in (".md", ".json"):  # IF-59: the same result without writing the files
+                (ROOT / "report" / f"agent_{run}{suffix}").unlink()
+            code, unwritten, _ = run_cli(["agent", "report", "--json", "--no-write", "--run", run])
+            self.assertEqual(code, 0)
+            self.assertIsNone(unwritten["path"])
+            self.assertEqual((unwritten["data"], unwritten["text"]), (report["data"], report["text"]))
+            self.assertFalse((ROOT / "report" / f"agent_{run}.md").exists())
+            self.assertFalse((ROOT / "report" / f"agent_{run}.json").exists())
             code, show, _ = run_cli(["agent", "show", "--json", run, "file-marker-1"])
             self.assertEqual(code, 0)
             self.assertEqual(show["row"]["task"], "file-marker")

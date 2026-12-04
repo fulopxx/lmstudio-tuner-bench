@@ -759,9 +759,9 @@ def request_control(cmd, now=False, source="cli"):
     return {"run": lock["run"], "kind": lock.get("kind"), "cmd": cmd, "now": now, "source": source}
 
 
-def evaluate_run(run=None, in_tokens=2000, out_tokens=500):
-    """Writes the evaluation report of a sweep; returns its text and path, and the analysis per model and the
-    recommendations it was made from."""
+def evaluate_run(run=None, in_tokens=2000, out_tokens=500, write=True):
+    """Writes the evaluation report of a sweep (not with write=False, IF-59; then path is None); returns its text
+    and path, and the analysis per model and the recommendations it was made from."""
     run_id = run or latest_run()
     path = ROOT / "results" / f"sweep_{run_id}.jsonl"
     if not run_id or not path.exists():
@@ -772,8 +772,10 @@ def evaluate_run(run=None, in_tokens=2000, out_tokens=500):
         analysis = evaluate.analyze(rows, in_tokens, out_tokens)
     except (KeyError, TypeError, ValueError) as e:  # IF-58: an error document, not a traceback
         raise CoreError(f"cannot evaluate {path.name}: {type(e).__name__}: {e}") from e
-    out = ROOT / "report" / f"eval_{run_id}.md"
-    out.parent.mkdir(exist_ok=True)
-    out.write_text(text, encoding="utf-8")
+    out = None
+    if write:
+        out = ROOT / "report" / f"eval_{run_id}.md"
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(text, encoding="utf-8")
     return {"run": run_id, "in_tokens": in_tokens, "out_tokens": out_tokens,
             "recommendations": evaluate.recommendations(analysis), "analysis": analysis, "text": text, "path": out}

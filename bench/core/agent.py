@@ -628,9 +628,9 @@ def task_set(name, folder=None):
 
 # ---------------------------------------------------------------- report and show
 
-def report(runs=None, tasks_file=None, k=5, reliable=0.8):
+def report(runs=None, tasks_file=None, k=5, reliable=0.8, write=True):
     """Recomputes verdicts and categories of one or more runs from their traces and writes the report (Markdown
-    and JSON); returns its text and path."""
+    and JSON; not with write=False, IF-59, then path is None); returns its text and path."""
     from . import agent_report
     run_ids = runs or [agent_report.latest_run()]
     rows, tasks, meta = [], {}, {}
@@ -646,6 +646,9 @@ def report(runs=None, tasks_file=None, k=5, reliable=0.8):
         meta.update(tasks_hash=digest, rejudged_with=str(tasks_file))
     rows = agent_report.rejudge(rows, tasks, read_events, evaluate_attempt)
     models = agent_report.summarize(rows, tasks, k=k, reliable=reliable)
+    if not write:  # the same data as the written JSON file, read back
+        data = json.loads(json.dumps(agent_report.document(run_ids, models, meta)))
+        return {"runs": run_ids, "data": data, "text": agent_report.markdown(run_ids, models, meta), "path": None}
     path = agent_report.write(run_ids, models, meta)
     data = runstate.check_version(json.loads(path.with_suffix(".json").read_text(encoding="utf-8")),
                                   path.with_suffix(".json"), agent_report.REPORT_SCHEMA_VERSION)

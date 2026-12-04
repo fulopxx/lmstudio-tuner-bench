@@ -7,9 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bench.core import evaluate  # noqa: E402
 
 
-def row(config, prompt, decode, offload=1, ctx=4096, runs=None, status="ok"):
+def row(config, prompt, decode, offload=1, ctx=4096, runs=None, status="ok", vram=None, model="m"):
     runs = runs or [{"prompt_tok_s": prompt, "decode_tok_s": decode}] * 2
-    return {"job_id": f"m|{config}", "model": "m", "config": config, "status": status,
+    return {"job_id": f"{model}|{config}", "model": model, "config": config, "status": status, "vram_peak_mib": vram,
             "settings": {"context_length": ctx, "offload_ratio": offload, "eval_batch_size": 2048},
             "prompt_tok_s": prompt, "decode_tok_s": decode, "runs": runs, "vram_before_mib": 1000}
 
@@ -47,6 +47,21 @@ class EvaluateTest(unittest.TestCase):
         text = evaluate.report(rows, "x", 2000, 500)
         self.assertIn("1 failed job(s)", text)
         self.assertIn("| bad | 4096 | None | None | timeout |", text)
+
+    def test_pareto_front_per_model(self):  # IF-60
+        rows = [row("fast-big", 2000, 50, vram=8000), row("slow-small", 500, 10, vram=3000),
+                row("dominated", 1000, 20, vram=9000), row("twin", 2000, 50, vram=8000),
+                row("no-vram", 3000, 80), row("failed", None, None, status="timeout", vram=100),
+                row("other-model", 100, 5, vram=20000, model="n")]
+        a = evaluate.analyze(rows, 2000, 500)
+        front = {e["config"]: e["pareto"] for e in a["m"]}
+        self.assertEqual(front, {"fast-big": True, "slow-small": True, "dominated": False, "twin": True,
+                                 "no-vram": False, "failed": False})
+        self.assertTrue(a["n"][0]["pareto"])  # compared only within its own model
+        text = evaluate.report(rows, "x", 2000, 500)
+        self.assertIn("| Pareto front |", text)
+        self.assertRegex(text, r"\| slow-small \|.*\| yes \|\r?\n")
+        self.assertRegex(text, r"\| dominated \|.*\|  \|\r?\n")
 
 
 if __name__ == "__main__":
