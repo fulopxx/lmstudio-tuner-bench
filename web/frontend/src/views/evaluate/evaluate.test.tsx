@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "../../App";
 import type { StatusDoc } from "../../api/types";
 import { RunRoute, targetOf } from "../run/RunRoute";
+import { categoryColumns, heatStep } from "./AgentEvaluate";
 import { EvaluateView } from "./EvaluateView";
 import { paretoOption, sizeOf, type ChartColors } from "./ParetoChart";
 import { failedJobs, tokens } from "./SweepEvaluate";
@@ -249,5 +250,85 @@ describe("Evaluate view of a sweep: chart and table view", () => {
     const rows = within(panel).getAllByRole("row").map((r) => r.textContent ?? "");
     expect(rows.find((r) => r.includes("ctx8k-q8-b512"))).toMatch(/front$/);
     expect(rows.find((r) => r.includes("ctx8k-f16"))).not.toMatch(/front$/);
+  });
+});
+
+describe("Evaluate view of an agent run", () => {
+  const AGENT_RUN = "20261127_022416";
+  const failure = (task: string, attempt: number, category: string, subcode: string | null, silent = false) =>
+    ({ task, attempt, category, subcode, silent, seq: 3, rule: "answer_checks_failed" });
+  const model = (passed: number, attempts: number, categories: Record<string, number>, failures: unknown[], extra = {}) => ({
+    attempts, passed, pass_rate: passed / attempts, wilson95: [0.8, 0.95], pass_hat_k: 0.85, k: 5, failed: attempts - passed,
+    silent: 1, infra: 0, median_rounds: 2, median_seconds: 7.3, categories, mitigations: {
+      wrong_result: "ask the model to quote the tool result", format_invalid: "check the chat template" },
+    notes: [], longest_reliable_chain: { length: 3, threshold: 0.8 }, failures, ...extra,
+  });
+  const REPORT = {
+    ...SV, runs: [AGENT_RUN], text: "# Agent report", path: null,
+    data: {
+      taxonomy_version: 1,
+      models: {
+        "qwen3-8b": model(18, 20, { wrong_result: 2 }, [failure("chain-4b", 1, "wrong_result", "gave_up", true),
+          failure("chain-4b", 2, "wrong_result", "gave_up")]),
+        "coder-7b": model(3, 20, { format_invalid: 15, wrong_result: 2 }, [
+          ...Array.from({ length: 15 }, (_, i) => failure(`t${i}`, 1, "format_invalid", null)),
+          failure("x", 1, "wrong_result", "wrong_value"), failure("y", 1, "wrong_result", "wrong_value")],
+        { notes: ["15 of 17 failures are format_invalid"] }),
+      },
+    },
+  };
+  const AGENT_DONE = { ...DONE, run: AGENT_RUN, kind: "agent" };
+  const server = (c: Call): Answer | undefined => {
+    if (c.path === `/runs/${AGENT_RUN}/status`) return { body: AGENT_DONE };
+    if (c.path === `/agent-runs/${AGENT_RUN}/report`) return { body: REPORT };
+  };
+
+  it("WEB-77: shows per model the pass rate with its 95 % interval, pass^k, silent and infra failures", async () => {
+    const calls = mockServer(server);
+    show(`/runs/${AGENT_RUN}/evaluate`);
+    const panel = (await screen.findByRole("heading", { name: "Models" })).closest("section") as HTMLElement;
+    const rows = within(panel).getAllByRole("row").slice(1).map((r) => r.textContent ?? "");
+    expect(rows[0]).toContain("qwen3-8b");
+    expect(rows[0]).toContain("90 %");
+    expect(rows[0]).toContain("18 / 20");
+    expect(rows[0]).toContain("85 %");
+    expect(within(panel).getAllByRole("img", { name: "pass rate 90 %, 95 % interval 80 % to 95 %" })).toHaveLength(1);
+    expect(within(panel).getByText(/15 of 17 failures are format_invalid/)).toBeTruthy();
+    expect(calls.filter((c) => c.path.endsWith("/report"))).toHaveLength(1); // WEB-70: read once
+  });
+
+  it("WEB-78: a heat table of the categories, the most frequent first, with the count in every cell", async () => {
+    mockServer(server);
+    show(`/runs/${AGENT_RUN}/evaluate`);
+    const panel = (await screen.findByRole("heading", { name: "Failure categories" })).closest("section") as HTMLElement;
+    const head = within(panel).getAllByRole("columnheader").map((h) => h.textContent);
+    expect(head).toEqual(["model", "format_invalid", "wrong_result"]);
+    const cells = within(panel).getAllByRole("button").map((b) => b.textContent);
+    expect(cells).toEqual(["0", "2", "15", "2"]); // the zero is shown too
+    expect(within(panel).getByRole("button", { name: "coder-7b, format_invalid: 15 failures; show them" })
+      .closest("td")?.className).toContain("h4");
+    expect([heatStep(0, 15), heatStep(1, 15), heatStep(4, 15), heatStep(15, 15)]).toEqual([0, 1, 3, 4]);
+    expect([heatStep(1, 149), heatStep(10, 149), heatStep(14, 149), heatStep(149, 149)]).toEqual([1, 2, 3, 4]); // log scale
+    expect(categoryColumns(REPORT.data.models as never)).toEqual(["format_invalid", "wrong_result"]);
+  });
+
+  it("WEB-79: filters the failures by model and category, also from a cell of the heat table", async () => {
+    mockServer(server);
+    show(`/runs/${AGENT_RUN}/evaluate`);
+    const list = (await screen.findByRole("heading", { name: "Failures" })).closest("section") as HTMLElement;
+    expect(within(list).getByText("19 shown")).toBeTruthy();
+    const [modelSelect, categorySelect] = within(list).getAllByRole("combobox");
+    fireEvent.change(categorySelect, { target: { value: "wrong_result" } });
+    expect(within(list).getByText("4 shown")).toBeTruthy();
+    expect(within(list).getByText("Suggested mitigation: ask the model to quote the tool result")).toBeTruthy();
+    fireEvent.change(modelSelect, { target: { value: "qwen3-8b" } });
+    const rows = within(list).getAllByRole("row").slice(1).map((r) => r.textContent ?? "");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain("chain-4b#1");
+    expect(rows[0]).toContain("wrong_result/gave_up");
+    expect(rows[0]).toContain("silent");
+    fireEvent.click(screen.getByRole("button", { name: "coder-7b, format_invalid: 15 failures; show them" }));
+    expect(within(list).getByText("15 shown")).toBeTruthy();
+    expect((modelSelect as HTMLSelectElement).value).toBe("coder-7b");
   });
 });

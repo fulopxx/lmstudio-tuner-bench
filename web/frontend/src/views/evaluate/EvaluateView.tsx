@@ -1,6 +1,6 @@
 // The Evaluate view of a run (`/runs/:run/evaluate`). Its documents do not change while the view is open, so it reads
-// them once and again on "Refresh" (WEB-70; WEB-40 applies to the Measure view). The sweep variant is SweepEvaluate; the agent
-// variant comes with step E5c.
+// them once and again on "Refresh" (WEB-70; WEB-40 applies to the Measure view): SweepEvaluate for a sweep,
+// AgentEvaluate for an agent run.
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
@@ -13,6 +13,7 @@ import { StepBar } from "../../components/StepBar";
 import { useI18n } from "../../i18n/i18n";
 import { SequenceStripe, StateStripe } from "../measure/StateStripe";
 import { runSteps } from "../run/RunRoute";
+import { AgentEvaluate } from "./AgentEvaluate";
 import { SweepEvaluate } from "./SweepEvaluate";
 
 export function EvaluateView() {
@@ -40,7 +41,7 @@ export function EvaluateView() {
               </button>
             </div>
             {kind === "sweep" && <SweepEvaluate run={run} refresh={refresh} />}
-            {kind === "agent" && <p className="lead muted">{t("evaluate.agentSoon")}</p>}
+            {kind === "agent" && <AgentEvaluate run={run} refresh={refresh} />}
           </>
         )}
       </main>

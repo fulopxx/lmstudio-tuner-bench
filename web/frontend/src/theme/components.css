@@ -200,3 +200,21 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
   background: inherit; }
 .chart-legend .front { background: var(--chart-1); }
 .chart-legend .other { background: var(--chart-2); }
+
+/* Agent evaluation: the pass rate on a 0-100 % track with its Wilson interval (WEB-77) */
+.interval { display: inline-block; vertical-align: middle; width: 120px; }
+.interval .track { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--interval-track); }
+.interval .range { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--interval-range); }
+.interval .point { position: absolute; top: -2px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px;
+  background: var(--interval-point); box-shadow: 0 0 0 2px var(--surface); }
+.small { font-size: var(--font-size-xs); }
+/* Heat table of the failure categories (WEB-78): the count in every cell, the colour by its share of the largest */
+.table.heat td.num { padding: 0; text-align: center; }
+.table.heat .cell { width: 100%; height: var(--table-row-height); border: 0; background: transparent; color: inherit;
+  font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.table.heat .cell:disabled { cursor: default; color: var(--text-muted); }
+.table.heat td.h1 { background: var(--heat-1); color: var(--heat-text-1); }
+.table.heat td.h2 { background: var(--heat-2); color: var(--heat-text-2); }
+.table.heat td.h3 { background: var(--heat-3); color: var(--heat-text-3); }
+.table.heat td.h4 { background: var(--heat-4); color: var(--heat-text-4); }
+.table td.nowrap { white-space: nowrap; }

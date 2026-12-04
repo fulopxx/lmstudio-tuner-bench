@@ -98,6 +98,24 @@ export type EvaluateDoc = {
   recommendations: Recommendation[]; analysis: Record<string, EvalRow[]>;
 };
 
+/** `bench agent report --run <id> --no-write`: per model the pass rate and the failures, judged by the core (FA-43). */
+export type AgentFailure = {
+  task: string; attempt: number; category: string; subcode: string | null; silent: boolean; seq: number | null;
+  rule: string | null;
+};
+export type AgentModel = {
+  attempts: number; passed: number; pass_rate: number | null; wilson95: [number, number] | null;
+  pass_hat_k: number | null; k: number; failed: number; silent: number; infra: number;
+  median_rounds: number | null; median_seconds: number | null;
+  categories: Record<string, number>; mitigations: Record<string, string>; notes: string[];
+  longest_reliable_chain?: { length: number; threshold: number } | null;
+  failures: AgentFailure[];
+};
+export type AgentReportDoc = {
+  schema_version: number; runs: string[];
+  data: { models: Record<string, AgentModel>; taxonomy_version?: number };
+};
+
 /** GET /runs/{id}/log: complete lines of progress.log from a byte offset (WEB-08) */
 export type LogDoc = { schema_version: number; run: string; offset: number; size: number; lines: string[] };
 
