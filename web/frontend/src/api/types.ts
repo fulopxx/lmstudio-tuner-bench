@@ -86,6 +86,7 @@ export type EvalRow = {
   config: string; status: string; ctx: number | null; kv: string | null; offload: number | null;
   batch: number | null; flash?: boolean | null; prompt: number | null; decode: number | null;
   vram_peak: number | null; est_s: number | null; flags: string[];
+  pareto?: boolean;               // on the front of peak VRAM and estimated time of its model (IF-60)
 };
 export type Recommendation = {
   model: string; ctx: number | null; candidates: number; alternative: string; config: string; kv: string | null;

@@ -8,6 +8,7 @@ import { Providers } from "../../App";
 import type { StatusDoc } from "../../api/types";
 import { RunRoute, targetOf } from "../run/RunRoute";
 import { EvaluateView } from "./EvaluateView";
+import { paretoOption, sizeOf, type ChartColors } from "./ParetoChart";
 import { failedJobs, tokens } from "./SweepEvaluate";
 
 type Answer = { status?: number; body: unknown };
@@ -29,13 +30,13 @@ const EVAL = {
   analysis: {
     "qwen3-8b": [
       { config: "ctx8k-q8-b512", status: "ok", ctx: 8192, kv: "q8_0", offload: 1, batch: 512, flash: true, prompt: 1268.4,
-        decode: 42.68, vram_peak: 5898, est_s: 13.3, flags: [] },
+        decode: 42.68, vram_peak: 5898, est_s: 13.3, flags: [], pareto: true },
       { config: "ctx8k-f16", status: "timeout", ctx: 8192, kv: "f16", offload: 1, batch: 2048, flash: true, prompt: null,
-        decode: null, vram_peak: null, est_s: null, flags: [] },
+        decode: null, vram_peak: null, est_s: null, flags: [], pareto: false },
     ],
     "qwen2.5-coder-14b": [
       { config: "ctx8k-q8", status: "ok", ctx: 8192, kv: "q8_0", offload: 1, batch: 2048, flash: true, prompt: 58.9,
-        decode: 3.18, vram_peak: 7971, est_s: 191.2, flags: ["spill?"] },
+        decode: 3.18, vram_peak: 7971, est_s: 191.2, flags: ["spill?"], pareto: true },
     ],
   },
 };
@@ -182,5 +183,70 @@ describe("Evaluate view of a sweep", () => {
     const panel = (await screen.findByRole("heading", { name: "All configurations" })).closest("section") as HTMLElement;
     expect(panel.querySelectorAll("details")).toHaveLength(2);
     expect(within(panel).getByText(/2 configurations/)).toBeTruthy();
+  });
+});
+
+describe("WEB-72: the Pareto chart", () => {
+  const C: ChartColors = { front: "#f00", other: "#0f0", text: "#000", muted: "#555", grid: "#eee", surface: "#fff" };
+  const T = { front: "front", other: "other", x: "VRAM", y: "s", ctx: "context", flags: "flags" };
+  const row = (config: string, ctx: number, vram: number | null, est: number | null, pareto: boolean) => ({
+    config, status: est === null ? "timeout" : "ok", ctx, kv: "q8_0", offload: 1, batch: 512, prompt: 100, decode: 10,
+    vram_peak: vram, est_s: est, flags: [], pareto });
+  const ROWS = [row("a", 8192, 7000, 10, true), row("b", 16384, 5000, 20, true), row("c", 8192, 7500, 25, false),
+    row("d", 4096, null, null, false)];
+
+  it("draws the front of the core, sorted by VRAM, and the other configurations apart", () => {
+    const o = paretoOption(ROWS, C, T);
+    const [line, front, other] = o.series;
+    expect(line.data).toEqual([[5000, 20], [7000, 10]]);
+    expect(front.data.map((d) => (d as { row: { config: string } }).row.config)).toEqual(["b", "a"]);
+    expect(other.data.map((d) => (d as { row: { config: string } }).row.config)).toEqual(["c"]); // "d" has no place
+    expect(front.itemStyle?.color).toBe("#f00");
+    expect(other.itemStyle?.color).toBe("#0f0");
+  });
+
+  it("does not compute a front of its own: an entry without pareto is not on it", () => {
+    const o = paretoOption([row("x", 8192, 1000, 1, false), row("y", 8192, 9000, 99, true)], C, T);
+    expect(o.series[0].data).toEqual([[9000, 99]]);
+  });
+
+  it("sizes the points by the context length, at least 8 px", () => {
+    const size = sizeOf(ROWS);
+    expect([size(4096), size(8192), size(16384)]).toEqual([8, 11, 14]);
+  });
+
+  it("escapes the names in the tooltip", () => {
+    const o = paretoOption([row("<b>x</b>", 8192, 1000, 1, true)], C, T);
+    const html = o.tooltip.formatter({ data: { row: row("<b>x</b>", 8192, 1000, 1, true) } });
+    expect(html).toContain("&lt;b&gt;x&lt;/b&gt;");
+    expect(html).not.toContain("<b>x</b>");
+  });
+});
+
+describe("Evaluate view of a sweep: chart and table view", () => {
+  const server = (c: Call): Answer | undefined => {
+    if (c.path === `/runs/${RUN}/status`) return { body: DONE };
+    if (c.path === `/runs/${RUN}/evaluation`) return { body: EVAL };
+  };
+
+  it("WEB-72: opens the chart on the model of the first recommendation and offers every model", async () => {
+    mockServer(server);
+    show(`/runs/${RUN}/evaluate`);
+    const panel = (await screen.findByRole("heading", { name: "Peak VRAM and estimated time" })).closest("section") as HTMLElement;
+    const select = within(panel).getByRole("combobox") as HTMLSelectElement;
+    expect(select.value).toBe("qwen3-8b");
+    expect([...select.options].map((o) => o.value)).toEqual(["qwen3-8b", "qwen2.5-coder-14b"]);
+    expect(within(panel).getByText(/1 configurations without an estimate or a VRAM peak are not drawn/)).toBeTruthy();
+    fireEvent.change(select, { target: { value: "qwen2.5-coder-14b" } });
+    expect(within(panel).queryByText(/not drawn/)).toBeNull();
+  });
+
+  it("WEB-73: the detailed table marks the configurations on the front", async () => {
+    mockServer(server);
+    show(`/runs/${RUN}/evaluate`);
+    const panel = (await screen.findByRole("heading", { name: "All configurations" })).closest("section") as HTMLElement;
+    const rows = within(panel).getAllByRole("row").map((r) => r.textContent ?? "");
+    expect(rows.find((r) => r.includes("ctx8k-q8-b512"))).toMatch(/front$/);
+    expect(rows.find((r) => r.includes("ctx8k-f16"))).not.toMatch(/front$/);
   });
 });

@@ -151,5 +151,14 @@
   "evaluate.col.est": "est. s",
   "evaluate.col.flags": "flags",
   "evaluate.col.alternative": "alternative",
-  "evaluate.col.vramPeak": "VRAM peak MiB"
+  "evaluate.col.vramPeak": "VRAM peak MiB",
+  "evaluate.chart.title": "Peak VRAM and estimated time",
+  "evaluate.chart.sub": "one model; lower left is better",
+  "evaluate.chart.front": "Pareto front",
+  "evaluate.chart.other": "other configurations",
+  "evaluate.chart.label": "Scatter chart of the configurations of {model}: estimated seconds against peak VRAM; the table below lists the same values.",
+  "evaluate.chart.note": "Point size: context length. The front comes from bench evaluate: no other configuration of the model needs less VRAM and less time.",
+  "evaluate.chart.missing": "{n} configurations without an estimate or a VRAM peak are not drawn.",
+  "evaluate.col.pareto": "Pareto",
+  "evaluate.onFront": "front"
 }

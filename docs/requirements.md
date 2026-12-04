@@ -777,6 +777,8 @@ for another source; `bench status` shows only the active run or the latest sweep
 | WEB-69 | The Evaluate view of a sweep must name the jobs that did not finish `ok`, with their model, configuration and status | The ranking leaves these jobs out; without the list a missing configuration would look as if it had not been planned | test | 🧪 (2026-12-04; offline tests `evaluate.test.tsx`; no sweep of the development machine has a job that did not finish `ok`) |
 | WEB-70 | The Evaluate view must read its documents when it opens and again only when the user asks for it ("Refresh") | Its documents change only when the run changes; `bench evaluate` also writes its report on every call | test | 🧪 (2026-12-04; offline tests `evaluate.test.tsx`; live 2026-12-04: one request when the view opens; "Refresh" offline only) |
 | WEB-71 | The server must call `bench evaluate` and `bench agent report` with `--no-write` | Both commands write their report file on every call without it, and the interface calls them on every view open and weighting change (owner decision, 2026-12-04; IF-59) | test | ✅ (2026-12-04; `web/tests/test_server.py` and `test_parity.py`: the fixtures answer only an argv with `--no-write`, and the option exists for both commands; the tests fail without it; live 2026-12-04: both routes answered on sweep `20261126_083114`, the earliest sweep `20261126_011344` and agent run `20261126_211310`, with `path` null and no file written in `report/`) |
+| WEB-72 | The Evaluate view of a sweep must draw, for one model at a time, the estimated seconds of each configuration against its peak VRAM, with the point size by context length, and mark as the Pareto front the entries that `bench evaluate` marks with `pareto` | The Pareto chart of section 1; the front is computed by the core (WEB-33, IF-60), the page only draws it | test | ✅ (2026-12-04; offline tests `evaluate.test.tsx`: the front only from `pareto`, entries without an estimate or VRAM peak counted and not drawn, names escaped in the tooltip; live 2026-12-04 on sweep `20261126_083114`, light and dark theme, tooltip on hover) |
+| WEB-73 | The detailed table of the Evaluate view of a sweep must mark the configurations on the Pareto front | The table is the text view of the chart: every value of the chart can be read without it | test | ✅ (2026-12-04; offline tests `evaluate.test.tsx`; live 2026-12-04 on sweep `20261126_083114`) |
 
 **Dependencies and tests**
 
@@ -816,3 +818,7 @@ was open" and the browser load (section 1, roadmap task 12); running the web tes
 - "Machine in short" on the Overview lists the failed and warning checks with the core's own text below the counts;
   the reference shows the counts only. Decided by the owner on 2026-12-04, after a check next to a running game showed
   "2 failed" without naming them; the full list stays in the Machine view (step E7).
+- The Pareto chart of the sweep Evaluate view (step E5b, 2026-12-04) shows one model at a time, chosen in a list: the
+  front belongs to one model (IF-60), and a scatter chart can tell at most three colours apart reliably. The dark-theme
+  steps of `--chart-1` and `--chart-2` were changed (`#6fa8d6` to `#4a8fcf`, `#e09a5a` to `#cf7f3a`), because the
+  earlier pair failed the lightness and chroma checks of the palette validator on the dark surface.

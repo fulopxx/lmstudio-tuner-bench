@@ -96,7 +96,8 @@
   --heat-1: #3b1f1d; --heat-2: #67302b; --heat-3: #9c3a31; --heat-4: #e0564b;
   --heat-text-1: #e4e8ec; --heat-text-2: #e4e8ec; --heat-text-3: #ffffff; --heat-text-4: #101317;
 
-  --chart-1: #6fa8d6; --chart-2: #e09a5a; --chart-3: #a597dc; --chart-4: #8cbc74; --chart-5: #cc8fae;
+  --chart-1: #4a8fcf; --chart-2: #cf7f3a; /* validated as a pair on --surface (dataviz validator, 2026-12-04) */
+  --chart-3: #a597dc; --chart-4: #8cbc74; --chart-5: #cc8fae;
   --chart-grid: #2a3138;
   --panel-head-bg: #182528;
   --interval-track: #262c33; --interval-range: #4f7fa8; --interval-point: #e4e8ec;

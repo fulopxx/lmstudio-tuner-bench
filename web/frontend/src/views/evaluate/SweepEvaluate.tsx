@@ -3,7 +3,7 @@
 // is passed to the command line as it is; the page computes nothing of its own. Jobs that did not finish "ok" are
 // named above the tables, because the ranking leaves them out (WEB-69).
 import { Scale, TriangleAlert, Trophy } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { lazy, Suspense, useState, type FormEvent } from "react";
 import { getDoc } from "../../api/client";
 import type { EvalRow, EvaluateDoc } from "../../api/types";
 import { usePoll } from "../../api/usePoll";
@@ -11,6 +11,9 @@ import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { NONE, num } from "../../format";
 import { useI18n } from "../../i18n/i18n";
 import { JobTag } from "../measure/JobTag";
+
+// ECharts is large: its chunk is loaded only when an Evaluate view shows a chart
+const ParetoChart = lazy(() => import("./ParetoChart").then((m) => ({ default: m.ParetoChart })));
 
 export type Weighting = { in_tokens?: number; out_tokens?: number };
 
@@ -120,6 +123,8 @@ export function SweepEvaluate({ run, refresh }: { run: string; refresh: number }
         </section>
       )}
 
+      {d && <Suspense fallback={null}><ParetoChart analysis={d.analysis} first={d.recommendations[0]?.model} /></Suspense>}
+
       {d && Object.keys(d.analysis).length > 0 && (
         <section className="panel">
           <div className="panel-head"><h2>{t("evaluate.detail")}</h2><span className="sub">{t("evaluate.detailSub")}</span></div>
@@ -134,6 +139,7 @@ export function SweepEvaluate({ run, refresh }: { run: string; refresh: number }
                     <th className="num">batch</th><th className="num">prompt t/s</th>
                     <th className="num">{t("measure.col.decode")}</th><th className="num">{t("evaluate.col.vramPeak")}</th>
                     <th className="num">{t("evaluate.col.est")}</th><th>{t("evaluate.col.flags")}</th>
+                    <th>{t("evaluate.col.pareto")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -150,6 +156,7 @@ export function SweepEvaluate({ run, refresh }: { run: string; refresh: number }
                       <td className="num">{r.vram_peak ?? NONE}</td>
                       <td className="num">{num(r.est_s)}</td>
                       <td><Flags flags={r.flags} /></td>
+                      <td>{r.pareto ? t("evaluate.onFront") : NONE}</td>
                     </tr>
                   ))}
                 </tbody>

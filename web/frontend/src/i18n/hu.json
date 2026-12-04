@@ -151,5 +151,14 @@
   "evaluate.col.est": "becsült s",
   "evaluate.col.flags": "jelzők",
   "evaluate.col.alternative": "alternatíva",
-  "evaluate.col.vramPeak": "VRAM-csúcs MiB"
+  "evaluate.col.vramPeak": "VRAM-csúcs MiB",
+  "evaluate.chart.title": "VRAM-csúcs és becsült idő",
+  "evaluate.chart.sub": "egy modell; a bal alsó sarok a jobb",
+  "evaluate.chart.front": "Pareto-front",
+  "evaluate.chart.other": "többi konfiguráció",
+  "evaluate.chart.label": "A(z) {model} konfigurációinak szórásdiagramja: a becsült másodperc a VRAM-csúcs függvényében; az alábbi tábla ugyanezeket az értékeket sorolja fel.",
+  "evaluate.chart.note": "Pontméret: kontextushossz. A frontot a bench evaluate adja: a modell egyik másik konfigurációja sem igényel kevesebb VRAM-ot és kevesebb időt is.",
+  "evaluate.chart.missing": "{n} konfiguráció becslés vagy VRAM-csúcs nélkül, ezek nem jelennek meg.",
+  "evaluate.col.pareto": "Pareto",
+  "evaluate.onFront": "front"
 }
