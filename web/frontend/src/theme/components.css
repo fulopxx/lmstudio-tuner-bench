@@ -258,3 +258,10 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 .trace .ev:focus-visible { outline: 2px solid var(--accent); }
 .facts .rule-text { display: block; color: var(--text-muted); }
 .facts .calls { margin: 0; padding-left: 1.6em; }
+/* The attempt detail on a wide window: each column only as high as its content; the side column stays in view while
+   the steps scroll, and scrolls itself when it is higher than the window. One column below 1100 px, as .c-3-2. */
+.attempt-cols { align-items: start; }
+@media (min-width: 1101px) {
+  .attempt-cols > .side { position: sticky; top: var(--space-4); max-height: calc(100vh - 2 * var(--space-4));
+    overflow-y: auto; align-content: start; }
+}

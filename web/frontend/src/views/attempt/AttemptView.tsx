@@ -196,7 +196,7 @@ export function AttemptView() {
         </div>
         {doc.error && <ApiErrorNote error={doc.error} />}
         {d && r && (
-          <div className="cols c-3-2">
+          <div className="cols c-3-2 attempt-cols">
             <section className="panel">
               <div className="panel-head">
                 <ListOrdered size={16} aria-hidden="true" /><h2>{t("attempt.steps")}</h2>
@@ -229,7 +229,7 @@ export function AttemptView() {
                 })}
               </ol>
             </section>
-            <div className="stack">
+            <div className="stack side">
               <section className="panel">
                 <div className="panel-head"><Scale size={16} aria-hidden="true" /><h2>{t("attempt.why")}</h2></div>
                 <dl className="facts">

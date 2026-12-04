@@ -453,7 +453,7 @@ every route and does not import the core functions; a route and its CLI command 
 ## 11. Web interface (planned, steps E and F)
 
 Agreed on 2026-12-03, before any code of the web interface. Requirements: [requirements](requirements.md), section 12
-(WEB-01 to WEB-89). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
+(WEB-01 to WEB-90). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
 and can do no more than the command line (section 1).
 
 ### 11.1 Decisions
