@@ -166,5 +166,7 @@
   "evaluate.col.kv": "KV",
   "evaluate.col.offload": "offload",
   "evaluate.col.batch": "batch",
-  "evaluate.col.prompt": "prompt t/s"
+  "evaluate.col.prompt": "prompt t/s",
+  "unit.seconds": "s",
+  "unit.mib": "MiB"
 }

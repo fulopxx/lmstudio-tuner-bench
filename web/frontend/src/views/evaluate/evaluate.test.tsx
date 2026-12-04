@@ -188,7 +188,8 @@ describe("Evaluate view of a sweep", () => {
 
 describe("WEB-72: the Pareto chart", () => {
   const C: ChartColors = { front: "#f00", other: "#0f0", text: "#000", muted: "#555", grid: "#eee", surface: "#fff" };
-  const T = { front: "front", other: "other", x: "VRAM", y: "s", ctx: "context", kv: "KV", offload: "offload", flags: "flags" };
+  const T = { front: "front", other: "other", x: "VRAM", y: "s", ctx: "context", kv: "KV", offload: "offload", flags: "flags",
+    seconds: "s", mib: "MiB" };
   const row = (config: string, ctx: number, vram: number | null, est: number | null, pareto: boolean) => ({
     config, status: est === null ? "timeout" : "ok", ctx, kv: "q8_0", offload: 1, batch: 512, prompt: 100, decode: 10,
     vram_peak: vram, est_s: est, flags: [], pareto });
