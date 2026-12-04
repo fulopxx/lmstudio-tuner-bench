@@ -83,6 +83,21 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.get("/runs", params={"bogus": "1"}).status_code, 422)
         self.assertEqual(self.get("/models", params={"where": "-x"}).status_code, 422)
 
+    def test_web_64_run_ids_take_letters_digits_underscore_and_hyphen_only(self):
+        from web.server.routes import RUN_ID
+        bad = ["a.b", "a:b", "a@b", "-x", "x" * 65, "%2E%2E", "a%2Fb"]
+        routes = ["/runs/{}/status", "/runs/{}/log", "/runs/{}/evaluation", "/agent-runs/{}/report",
+                  "/agent-runs/{}/attempts/direct-file-1"]
+        for route in routes:
+            for run in bad:
+                with self.subTest(route=route, run=run):
+                    self.assertIn(self.get(route.format(run)).status_code, (404, 422))  # never reaches the command
+        for run in ("a.b", "a:b", "-x", "x" * 65):
+            self.assertEqual(self.get(f"/runs/{run}/status").status_code, 422, run)
+            self.assertEqual(self.get(f"/runs/{run}/log").status_code, 422, run)
+        for run in ("20261203_065828", "x", "a-b_c", "x" * 64):
+            self.assertIsNotNone(RUN_ID.match(run), run)
+
     def test_unknown_route_is_404_error_document(self):
         r = self.get("/nothing/here")
         self.assertEqual(r.status_code, 404)

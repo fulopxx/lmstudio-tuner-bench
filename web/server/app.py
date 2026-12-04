@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .bench_cli import REPO, SCHEMA_VERSION, BenchCli, server_error, to_http
-from .routes import PREFIX, ROUTES, ID, ParamError, Route, arguments, convert
+from .routes import PREFIX, ROUTES, RUN_ID, ParamError, Route, arguments, convert
 
 PORT = 8770
 DEV_ORIGINS = ("http://127.0.0.1:5173", "http://localhost:5173")  # the Vite development server (--dev)
@@ -96,7 +96,7 @@ def _log_handler(state_dir: Path):
             unknown = sorted(set(request.query_params) - {"offset"})
             if unknown:
                 raise ParamError(f"unknown parameter: {', '.join(unknown)}")
-            if not ID.match(run):
+            if not RUN_ID.match(run):
                 raise ParamError("run: not a valid value")
             offset = int(request.query_params.get("offset", "0"))
             if offset < 0:

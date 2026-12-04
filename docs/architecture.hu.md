@@ -458,7 +458,7 @@ kapcsolóval, és nem importálja a core függvényeit; egy útvonal és a CLI-p
 ## 11. Webes felület (tervezett, E és F lépés)
 
 Elfogadva 2026-12-03-án, a webes felület kódja előtt. Követelmények: [követelmények](requirements.hu.md), 12. pont
-(WEB-01–WEB-63). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
+(WEB-01–WEB-64). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
 nem tud többet a parancssornál (1. pont).
 
 ### 11.1 Döntések
@@ -574,7 +574,7 @@ nevezi meg. A futások a szervertől függetlenül folytatódnak (WEB-10).
 | Más kilépési kód JSON-dokumentum nélkül (a parser argumentumhibája, váratlan hiba) | 500 | A standard error szövege: hiba a szerver útvonaltáblájában vagy a parancsban |
 | Egy elindított hosszú futás a várakozási időn belül véget ért | 200 vagy 409 | A dokumentuma, a fenti sorok szerint |
 | Nincs válasz az útvonal időkorlátján belül | 504 | A szerver hibadokumentuma |
-| Érvénytelen vagy ismeretlen kérésparaméter (a parancs futása előtt ellenőrizve) | 422 | A szerver hibadokumentuma |
+| Érvénytelen vagy ismeretlen kérésparaméter (a parancs futása előtt ellenőrizve; futásazonosító: WEB-64) | 422 | A szerver hibadokumentuma |
 | Ismeretlen útvonal | 404 | A szerver hibadokumentuma |
 | Elutasított Host vagy Origin fejléc | 403 | A szerver hibadokumentuma |
 

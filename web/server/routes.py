@@ -10,6 +10,10 @@ PREFIX = "/api/v1"
 # An identifier given to the command line (run id, attempt id, task set, model key): no leading "-" or ".", so a
 # value can never be read as an option or a relative path.
 ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:/@-]{0,127}$")
+# A run id (WEB-64): also the name of a folder under state/runs, so only the characters the core accepts for
+# `bench status --run` (letters, digits, "_" and "-"), at most 64 of them: no ".", "/" or ":" can reach a file path.
+# Not "-" first, as for ID: a positional run id must never be read as an option.
+RUN_ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$")
 # A capability filter of --where, e.g. "tool_use,!vision" or "architecture=qwen3".
 WHERE = re.compile(r"^[A-Za-z0-9_!][A-Za-z0-9_!=.,:/-]{0,255}$")
 
@@ -35,13 +39,13 @@ class Route:
     name: str = ""                # handler name of a direct read
 
 
-RUN = Param("run", "--run", kind="path")
+RUN = Param("run", "--run", kind="path", pattern=RUN_ID)
 
 ROUTES: tuple[Route, ...] = (
     Route("GET", "/runs", ("runs",)),
     Route("GET", "/runs/current", ("status",), (Param("jobs", "--jobs", type=bool, pattern=None),)),
     Route("GET", "/runs/{run}/status", ("status",), (RUN, Param("jobs", "--jobs", type=bool, pattern=None))),
-    Route("GET", "/runs/{run}/log", None, (Param("run", None, kind="path"),
+    Route("GET", "/runs/{run}/log", None, (Param("run", None, kind="path", pattern=RUN_ID),
                                            Param("offset", None, type=int, pattern=None)), name="log"),
     Route("GET", "/runs/{run}/evaluation", ("evaluate",),
           (RUN, Param("in_tokens", "--in-tokens", type=int, pattern=None),
@@ -50,7 +54,8 @@ ROUTES: tuple[Route, ...] = (
           (RUN, Param("tasks", "--tasks"), Param("k", "--k", type=int, pattern=None),
            Param("reliable", "--reliable", type=float, pattern=None)), timeout_s=120.0),
     Route("GET", "/agent-runs/{run}/attempts/{attempt}", ("agent", "show"),
-          (Param("run", None, kind="path"), Param("attempt", None, kind="path"), Param("model", "--model"))),
+          (Param("run", None, kind="path", pattern=RUN_ID), Param("attempt", None, kind="path"),
+           Param("model", "--model"))),
     Route("GET", "/machine/check", ("check",),
           (Param("min_free_mib", "--min-free-mib", type=int, pattern=None),
            Param("max_util", "--max-util", type=int, pattern=None))),
