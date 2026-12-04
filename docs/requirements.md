@@ -661,6 +661,20 @@ front is computed in the core, per model, from estimated time and peak VRAM; the
 | IF-59 | `bench evaluate` and `bench agent report` must accept `--no-write`; with it they must write no file and must print the same result, with every field that names a written file set to `null` | The web server reads evaluations on every view open; reading must not rewrite the reports | test | ✅ (2026-12-04; offline tests `tests/test_json_output.py` for both commands; live on sweep 20261203_065828 and agent run 20261203_070224: same output, no file written or changed) |
 | IF-60 | With `--json`, every entry of `analysis` of `bench evaluate` must carry `pareto`: `true` when the entry has an estimated time and a peak VRAM and no other such entry of the same model is at most as large in both and smaller in one, otherwise `false`; the text report must mark the same entries | WEB-33: the Pareto chart draws the front from the core, the page does not compute it (CLI first) | test | ✅ (2026-12-04; `evaluate.mark_pareto`, offline test `tests/test_evaluate.py`; live on sweep 20261203_065828: three of four configurations on the front) |
 
+**Attempt detail for the web interface** (agreed on 2026-12-04, for the attempt detail view, WEB-85). State on
+2026-12-04 (fact): `bench agent show --json` returns the judged attempt row, the sequence number of the deciding event
+and the trace events; it does not return the task's `expected_calls` and `forbidden_tools` (FA-04), although the core
+judges with them, and each finding names its rule by an identifier only (26 identifiers, written as text at the place
+that finds them in `bench/core/failures.py`). Decision of the owner (2026-12-04): the rules may still change with new
+task sets; complete requirements for them (structure, descriptions, `docs/failure_taxonomy.md`) come with the quality
+suites. Until then the core keeps one table of short English rule descriptions, so that the identifiers are no longer
+only scattered text; the interface translates by identifier and falls back to the English text.
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| IF-61 | `bench agent show` must give the `expected_calls` and `forbidden_tools` of the task the attempt was judged with (empty when the task has none), with `--json` as fields and in the text output as lines | The attempt detail can show the expected against the actual call sequence (WEB-85); the command line shows what the interface shows | test | ✅ |
+| IF-62 | The core must keep one table with a short English description of every rule a finding can name (a rule with a number in its identifier, such as `same_call_3_times`, by one pattern); a test must fail when a finding names a rule without a description; `bench agent show` must give the description of the rule of the primary finding and of every secondary finding, with `--json` as fields and in the text output | A reader of an attempt needs the meaning of the rule, not only its identifier; one table keeps later changes of the rules in one place | test | ✅ |
+
 ## 11. Continuous integration (task 31)
 
 Agreed on 2026-12-03. The offline tests run on GitHub Actions on every push and pull

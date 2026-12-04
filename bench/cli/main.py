@@ -713,10 +713,18 @@ def agent_show(a):
     verdict = "passed" if row.get("passed") else (f"failed: {row.get('primary')}" +
                                                   (f"/{row.get('subcode')}" if row.get("subcode") else "") +
                                                   (" (silent)" if row.get("silent") else ""))
-    say(f"{row.get('model')} {a.attempt}: {verdict}; rule {(row.get('evidence') or {}).get('rule')}")
-    if row.get("secondary"):
-        say("secondary: " + ", ".join(f"{s['category']}" + (f"/{s['subcode']}" if s.get("subcode") else "")
-                                      + f" @{s.get('seq')}" for s in row["secondary"]))
+    rules = result["rule_descriptions"]
+    rule = (row.get("evidence") or {}).get("rule")
+    say(f"{row.get('model')} {a.attempt}: {verdict}" + (f"; rule {rule}" if rule else ""))
+    if rule:
+        say(f"  {rules.get(rule) or 'no description'}")
+    for s in row.get("secondary") or []:
+        say(f"secondary: {s['category']}" + (f"/{s['subcode']}" if s.get("subcode") else "")
+            + f" @{s.get('seq')}, rule {s.get('rule')}: {rules.get(s.get('rule')) or 'no description'}")
+    calls = [c.get("name", "?") + (json.dumps(c["arguments"], ensure_ascii=False) if c.get("arguments") else "")
+             for c in result["expected_calls"]]
+    say("expected calls: " + (" -> ".join(calls) if calls else "none"))
+    say("forbidden tools: " + (", ".join(result["forbidden_tools"]) or "none"))
     if row.get("flags"):
         say("flags: " + ", ".join(row["flags"]))
     say(f"checks: {row.get('checks')}")

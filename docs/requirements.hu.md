@@ -682,6 +682,20 @@ döntése (2026-12-04): a frontot a core számolja, modellenként, a becsült id
 | IF-59 | A `bench evaluate` és a `bench agent report` parancsnak el kell fogadnia a `--no-write` kapcsolót; ezzel nem írhat fájlt, és ugyanazt az eredményt kell kiírnia, a megírt fájlt megnevező mezőket `null` értékkel | A webszerver minden nézetnyitáskor olvas kiértékelést; az olvasás ne írja újra a riportokat | teszt | ✅ (2026-12-04; offline tesztek: `tests/test_json_output.py` mindkét parancsra; élőben a 20261203_065828 sweepen és a 20261203_070224 agent-futáson: azonos kimenet, nem íródott és nem változott fájl) |
 | IF-60 | `--json` mellett a `bench evaluate` `analysis` részének minden bejegyzésében legyen `pareto` mező: `true`, ha a bejegyzésnek van becsült ideje és VRAM-csúcsa, és ugyanannak a modellnek nincs olyan másik ilyen bejegyzése, amely mindkettőben legfeljebb akkora és az egyikben kisebb; egyébként `false`; a szöveges riportnak ugyanezeket a bejegyzéseket kell jelölnie | WEB-33: a Pareto-grafikon a core frontját rajzolja, az oldal nem számol (a CLI az első) | teszt | ✅ (2026-12-04; `evaluate.mark_pareto`, offline teszt: `tests/test_evaluate.py`; élőben a 20261203_065828 sweepen: a négy konfigurációból három van a fronton) |
 
+**Kísérlet-részletező a webes felülethez** (elfogadva 2026-12-04-én, a kísérlet-részletező nézethez, WEB-85).
+Állapot 2026-12-04-én (tény): a `bench agent show --json` a megítélt kísérlet sorát, a döntő esemény sorszámát és a
+trace eseményeit adja; a feladat `expected_calls` és `forbidden_tools` mezőjét (FA-04) nem adja vissza, pedig a core
+ezekkel ítél, és minden megállapítás csak azonosítóval nevezi meg a szabályát (26 azonosító, szövegként azon a helyen,
+amely megtalálja, a `bench/core/failures.py`-ban). A tulajdonos döntése (2026-12-04): a szabályok új feladatcsomagokkal
+még változhatnak; a teljes követelmények (szerkezet, leírások, `docs/failure_taxonomy.md`) a minőségcsomagokkal
+jönnek. Addig a core egyetlen táblában tartja a szabályok rövid angol leírását, így az azonosítók már nem csak
+szétszórt szövegek; a felület azonosító szerint fordít, és az angol szövegre esik vissza.
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| IF-61 | A `bench agent show` parancsnak meg kell adnia annak a feladatnak az `expected_calls` és `forbidden_tools` mezőjét, amellyel a kísérletet megítélte (üresen, ha a feladatnak nincs ilyen), `--json` mellett mezőkként, a szöveges kimenetben sorokként | A kísérlet-részletező meg tudja mutatni a várt és a tényleges hívássort (WEB-85); a parancssor mutatja, amit a felület | teszt | ✅ |
+| IF-62 | A core-nak egyetlen táblában kell tartania minden olyan szabály rövid angol leírását, amelyet egy megállapítás megnevezhet (a számot tartalmazó azonosítójú szabályt, például a `same_call_3_times`-t, egy mintával); egy tesztnek el kell buknia, ha egy megállapítás leírás nélküli szabályt nevez meg; a `bench agent show` parancsnak meg kell adnia az elsődleges és minden másodlagos megállapítás szabályának leírását, `--json` mellett mezőkként és a szöveges kimenetben is | A kísérlet olvasójának a szabály jelentése kell, nem csak az azonosítója; az egy tábla a szabályok későbbi változásait egy helyen tartja | teszt | ✅ |
+
 ## 11. Folyamatos integráció (31. feladat)
 
 Elfogadva 2026-12-03-án. Az offline tesztek minden pushnál és pull requestnél lefutnak

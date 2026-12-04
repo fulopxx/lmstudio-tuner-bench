@@ -115,6 +115,11 @@ class ScriptedM1Test(unittest.TestCase):
             self.assertIn("| scripted | 20 | 0 |", text)
             self.assertIn("re-judged with", text)
             self.assertRegex(text, r">>\s+5 tool_call\s+call #1 get_order_status")
+            # IF-61, IF-62: the rule with its description, the expected calls and the forbidden tools
+            self.assertIn("rule expected_arguments_not_matched\n  The model called the next expected tool", text)
+            self.assertIn("expected calls: read_file{", text)
+            self.assertIn("-> get_order_status{", text)
+            self.assertIn("forbidden tools: none", text)
             report = json.loads((ROOT / "report" / f"agent_{run_id}.json").read_text(encoding="utf-8"))
             model = report["models"]["scripted"]
             self.assertEqual(model["categories"]["unnecessary_tool"], 3)

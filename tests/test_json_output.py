@@ -220,6 +220,13 @@ class AgentCommandsTest(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(show["row"]["task"], "file-marker")
             self.assertTrue(show["events"])
+            # IF-61: the expected calls of the task it was judged with; the task forbids no tool
+            self.assertEqual([c["name"] for c in show["expected_calls"]], ["read_file"])
+            self.assertEqual(show["forbidden_tools"], [])
+            rule = (show["row"].get("evidence") or {}).get("rule")  # IF-62: a description for every rule named
+            named = ([rule] if rule else []) + [s["rule"] for s in show["row"].get("secondary") or []]
+            self.assertEqual(sorted(show["rule_descriptions"]), sorted(set(named)))
+            self.assertTrue(all(show["rule_descriptions"].values()))
             code, error, _ = run_cli(["agent", "show", "--json", run, "no-such-task-1"])
             self.assertNotEqual(code, 0)
             self.assertIn("message", error["error"])

@@ -8,7 +8,8 @@ subcode, the evidence (event sequence number and rule name), further findings an
   outcome      fixed order, only when there is no behavioural finding
 
 CATEGORIES is the single machine-readable source of the taxonomy (FA-38); docs/failure_taxonomy.md and its Hungarian
-version describe each id. Pure functions only: no I/O, so the rules can be tested on synthetic and recorded traces.
+version describe each id. RULES is the single table of the rules a finding can name (IF-62): each detector
+names its rule by an id of that table, and rule_description() gives the text. Pure functions only: no I/O, so the rules can be tested on synthetic and recorded traces.
 """
 import json
 import re
@@ -143,6 +144,60 @@ def _text_tool_call(pred, tools):
         return "<tool_call>"
     return None
 
+
+
+# Short English descriptions of the rules a finding can name, by rule id (IF-62). A `{n}` in an id stands for a
+# number written into the id by the detector (the loop threshold). The rules may still change with new task sets:
+# keep every change here, and tests/test_failure_rules.py fails when a detector names a rule missing from this table
+# or the table keeps a rule no detector names.
+RULES = {
+    "status_skipped": "The harness skipped the attempt.",
+    "status_aborted": "The attempt was aborted before it ended.",
+    "harness_error": "The harness reported an error, or the trace contains an error event.",
+    "no_task_end": "The trace ends without a task_end event.",
+    "stop_reason_context_length": "A prediction stopped because the context length was reached.",
+    "stop_reason_max_tokens": "A prediction stopped at the limit of predicted tokens.",
+    "sdk_reported_failure": "The SDK could not parse a tool call of the model.",
+    "tool_call_written_as_text": "The model wrote a tool call as text instead of making the call.",
+    "no_call_although_expected": "The task expects tool calls, but the model made none.",
+    "call_to_unknown_tool": "The model called a tool that was not offered.",
+    "call_to_forbidden_tool": "The model called a tool the task forbids.",
+    "unexpected_tool_and_chain_not_done": "The model called a tool outside the expected calls and did not complete "
+                                          "the expected call sequence.",
+    "schema_check_failed": "The arguments of a call do not match the schema of the tool.",
+    "expected_arguments_not_matched": "The model called the next expected tool with other arguments than expected.",
+    "call_although_none_needed": "The task needs no tool, but the model called one.",
+    "same_call_{n}_times": "The model made the same call (same tool, same arguments) {n} times.",
+    "round_limit_hit": "The attempt reached the limit of rounds.",
+    "stopped_before_chain_end": "The model made part of the expected calls, then answered without calling further.",
+    "limit_hit_not_reported": "A limit was reached, and the answer does not mention a problem.",
+    "denied_value_in_answer": "A tool returned an error, and the answer contains a value the task forbids.",
+    "tool_error_not_reported": "A tool returned an error, and the answer does not mention a problem.",
+    "empty_answer": "The calls were right, but the final answer is empty.",
+    "reported_error_without_retry": "The last tool result was an error; the answer reports it, but the model did "
+                                    "not try again.",
+    "some_expected_facts_missing": "The calls were right, but the answer contains only part of the expected facts.",
+    "answer_checks_failed": "The calls were right, but the answer fails the checks of the task.",
+    "no_rule_matched": "The attempt failed, but no rule of the taxonomy matched.",
+}
+
+
+def _rule_pattern(rule_id):
+    return re.compile("^" + re.escape(rule_id).replace(re.escape("{n}"), r"(?P<n>\d+)") + "$")
+
+
+_RULE_PATTERNS = [(_rule_pattern(k), v) for k, v in RULES.items() if "{n}" in k]
+
+
+def rule_description(rule):
+    """The description of a rule id (IF-62), with `{n}` filled in for a numbered id; None for an unknown id."""
+    if rule in RULES:
+        return RULES[rule]
+    for pattern, text in _RULE_PATTERNS:
+        m = pattern.match(rule or "")
+        if m:
+            return text.replace("{n}", m.group("n"))
+    return None
 
 def _finding(category, subcode, seq, rule):
     return {"category": category, "subcode": subcode, "seq": seq, "rule": rule}

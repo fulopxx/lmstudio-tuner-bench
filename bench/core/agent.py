@@ -657,7 +657,8 @@ def report(runs=None, tasks_file=None, k=5, reliable=0.8, write=True):
 
 def show_attempt(run, attempt, model=None):
     """FA-47: one attempt re-judged from its trace, with the events of the trace; `mark` is the sequence number of
-    the event that decided its category."""
+    the event that decided its category. IF-61: the expected calls and forbidden tools of the task it was judged
+    with; IF-62: the description of the rule of every finding, by rule id."""
     from . import agent_report
     rows, tasks = agent_report.load_rows(run)
     task_id, _, number = attempt.rpartition("-")
@@ -671,5 +672,9 @@ def show_attempt(run, attempt, model=None):
         raise StepError("fail", "several models ran this attempt; choose one with --model: "
                         + ", ".join(r.get("model") for r in found))
     row = agent_report.rejudge(found, tasks, read_events, evaluate_attempt)[0]
+    task = tasks.get(task_id) or {}
+    rules = [(row.get("evidence") or {}).get("rule")] + [s.get("rule") for s in row.get("secondary") or []]
     return {"attempt": attempt, "row": row, "mark": (row.get("evidence") or {}).get("seq"),
+            "expected_calls": task.get("expected_calls") or [], "forbidden_tools": task.get("forbidden_tools") or [],
+            "rule_descriptions": {r: failures.rule_description(r) for r in rules if r},
             "events": read_events(row["trace"])}
