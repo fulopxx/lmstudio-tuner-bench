@@ -8,9 +8,11 @@ import { Header } from "./components/Header";
 import { I18nProvider, type Lang } from "./i18n/i18n";
 import { ModeProvider, type Mode } from "./mode";
 import { cssVariablesResolver, theme } from "./theme/theme";
+import { EvaluateView } from "./views/evaluate/EvaluateView";
+import { MeasureView } from "./views/measure/MeasureView";
 import { NotFound } from "./views/NotFound";
 import { Overview } from "./views/overview/Overview";
-import { RunView } from "./views/run/RunView";
+import { RunRoute } from "./views/run/RunRoute";
 
 export function Providers(props: { children: ReactNode; lang?: Lang; mode?: Mode; scheme?: "light" | "dark" }) {
   return (
@@ -29,7 +31,9 @@ export function AppRoutes() {
       <ConnectionNotice />
       <Routes>
         <Route path="/" element={<Overview />} />
-        <Route path="/runs/:run" element={<RunView />} />
+        <Route path="/runs/:run" element={<RunRoute />} />
+        <Route path="/runs/:run/measure" element={<MeasureView />} />
+        <Route path="/runs/:run/evaluate" element={<EvaluateView />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

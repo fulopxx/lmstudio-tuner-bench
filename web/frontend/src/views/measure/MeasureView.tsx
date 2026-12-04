@@ -1,6 +1,6 @@
-// The view of one run (`/runs/:run`). Step E4 shows the Measure view of every run, read only: the state of the run is
-// asked every 3 s while the view is open (WEB-40), the job list of a sweep again only when a job has finished. Which
-// runs open the Evaluate view instead comes with step E5 (web concept section 7); the buttons come with step F.
+// The Measure view of a run (`/runs/:run/measure`), read only: the state of the run is asked every 3 s while the view
+// is open (WEB-40), the job list of a sweep again only when a job has finished. `/runs/:run` chooses between this view
+// and the Evaluate view (WEB-65, RunRoute.tsx); the buttons come with step F.
 import { useParams } from "react-router";
 import { getDoc } from "../../api/client";
 import type { StatusDoc } from "../../api/types";
@@ -10,12 +10,13 @@ import { PageHead } from "../../components/PageHead";
 import { StepBar } from "../../components/StepBar";
 import { useI18n } from "../../i18n/i18n";
 import { progressOf } from "../overview/ActiveRun";
-import { AgentMeasure } from "../measure/AgentMeasure";
-import { LogPanel } from "../measure/LogPanel";
-import { SequenceStripe, StateStripe } from "../measure/StateStripe";
-import { SweepMeasure } from "../measure/SweepMeasure";
+import { AgentMeasure } from "./AgentMeasure";
+import { LogPanel } from "./LogPanel";
+import { SequenceStripe, StateStripe } from "./StateStripe";
+import { SweepMeasure } from "./SweepMeasure";
+import { runSteps } from "../run/RunRoute";
 
-export function RunView({ pollMs = POLL_MS }: { pollMs?: number }) {
+export function MeasureView({ pollMs = POLL_MS }: { pollMs?: number }) {
   const { t } = useI18n();
   const { run = "" } = useParams();
   const status = usePoll(() => getDoc<StatusDoc>(`/runs/${run}/status`), pollMs, run);
@@ -27,7 +28,7 @@ export function RunView({ pollMs = POLL_MS }: { pollMs?: number }) {
 
   return (
     <>
-      <StepBar active="measure" done={["machine", "models", "plan"]} percent={percent} />
+      <StepBar active="measure" done={["machine", "models", "plan"]} percent={percent} links={runSteps(st?.run ?? run)} />
       <main className="page">
         <PageHead title={title} subtitle={t(kind === "agent" ? "measure.subtitle.agent" : "measure.subtitle.sweep")} />
         {status.error && <ApiErrorNote error={status.error} />}

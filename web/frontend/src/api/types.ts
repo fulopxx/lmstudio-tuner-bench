@@ -80,6 +80,23 @@ export type StatusDoc = {
   current?: Current | null;
   sequence?: SequenceInfo;
 };
+/** `bench evaluate --run <id> [--in-tokens N] [--out-tokens N]`: the ranking of a sweep's configurations for a
+ *  request of in_tokens + out_tokens (est_s), and the recommendation per model and context length. */
+export type EvalRow = {
+  config: string; status: string; ctx: number | null; kv: string | null; offload: number | null;
+  batch: number | null; flash?: boolean | null; prompt: number | null; decode: number | null;
+  vram_peak: number | null; est_s: number | null; flags: string[];
+};
+export type Recommendation = {
+  model: string; ctx: number | null; candidates: number; alternative: string; config: string; kv: string | null;
+  offload: number | null; batch: number | null; prompt: number | null; decode: number | null; est_s: number | null;
+  flags: string[];
+};
+export type EvaluateDoc = {
+  schema_version: number; run: string; in_tokens: number; out_tokens: number;
+  recommendations: Recommendation[]; analysis: Record<string, EvalRow[]>;
+};
+
 /** GET /runs/{id}/log: complete lines of progress.log from a byte offset (WEB-08) */
 export type LogDoc = { schema_version: number; run: string; offset: number; size: number; lines: string[] };
 

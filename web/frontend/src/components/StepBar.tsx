@@ -1,13 +1,18 @@
 // Step bar (web concept section 6): six steps in both modes; a finished step gets a tick, the active one the accent,
 // and Measure may show its percentage. The beginner calls step 6 "Set up".
 import { Check } from "lucide-react";
+import { Link } from "react-router";
 import { useI18n, type TextKey } from "../i18n/i18n";
 import { useMode } from "../mode";
 
 export type StepId = "machine" | "models" | "plan" | "measure" | "evaluate" | "export";
 export const STEPS: readonly StepId[] = ["machine", "models", "plan", "measure", "evaluate", "export"];
 
-export function StepBar({ active, done = [], percent }: { active: StepId; done?: readonly StepId[]; percent?: number }) {
+export function StepBar({ active, done = [], percent, links = {} }: {
+  active: StepId; done?: readonly StepId[]; percent?: number;
+  /** steps that open a view, e.g. Measure and Evaluate of the same run (WEB-66) */
+  links?: Partial<Record<StepId, string>>;
+}) {
   const { t } = useI18n();
   const { mode } = useMode();
   const name = (step: StepId): string =>
@@ -26,7 +31,7 @@ export function StepBar({ active, done = [], percent }: { active: StepId; done?:
             title={isDone ? t("steps.done", { name: label }) : isActive ? t("steps.current", { name: label }) : undefined}
           >
             <span className="n" aria-hidden="true">{isDone ? <Check size={12} strokeWidth={3} /> : i + 1}</span>
-            <span>{label}</span>
+            {links[step] && !isActive ? <Link to={links[step]}>{label}</Link> : <span>{label}</span>}
             {isActive && step === "measure" && percent !== undefined && <span className="pct">{Math.round(percent)} %</span>}
           </li>
         );

@@ -47,7 +47,7 @@ export function ActiveRun({ status, error }: { status: StatusDoc | null; error: 
             </div>
           )}
           <div className="btn-row">
-            <Link className="btn small" to={`/runs/${status.run}`}>
+            <Link className="btn small" to={`/runs/${status.run}/measure`}>
               {t("overview.openMeasurement")} <ChevronRight size={14} aria-hidden="true" />
             </Link>
           </div>

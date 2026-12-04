@@ -1,0 +1,186 @@
+// Step E5a against a mocked server: `/runs/:run` opens the Measure or the Evaluate view (WEB-65), the step bar links
+// both views of the run (WEB-66), the Evaluate view passes the weighting to the command line (WEB-67), shows the
+// recommendations (WEB-68) and the jobs left out of the ranking (WEB-69), and reads once and again on "Refresh" (WEB-70).
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Providers } from "../../App";
+import type { StatusDoc } from "../../api/types";
+import { RunRoute, targetOf } from "../run/RunRoute";
+import { EvaluateView } from "./EvaluateView";
+import { failedJobs, tokens } from "./SweepEvaluate";
+
+type Answer = { status?: number; body: unknown };
+type Call = { path: string; query: URLSearchParams };
+const SV = { schema_version: 1 };
+const RUN = "20261126_083114";
+
+const DONE: StatusDoc = { ...SV, run: RUN, kind: "sweep", state: "done", alive: false, gone: false, finished: true };
+const st = (extra: Partial<StatusDoc>): StatusDoc => ({ ...DONE, ...extra });
+
+const EVAL = {
+  ...SV, run: RUN, in_tokens: 2000, out_tokens: 500, text: "# Evaluation", path: "report/eval.md",
+  recommendations: [
+    { model: "qwen3-8b", ctx: 8192, candidates: 2, alternative: "", config: "ctx8k-q8-b512", kv: "q8_0", offload: 1,
+      batch: 512, prompt: 1268.4, decode: 42.68, est_s: 13.3, flags: [] },
+    { model: "qwen2.5-coder-14b", ctx: 8192, candidates: 3, alternative: "ctx8k-q8-off75", config: "ctx8k-q8", kv: "q8_0",
+      offload: 1, batch: 2048, prompt: 58.9, decode: 3.18, est_s: 191.2, flags: ["spill?"] },
+  ],
+  analysis: {
+    "qwen3-8b": [
+      { config: "ctx8k-q8-b512", status: "ok", ctx: 8192, kv: "q8_0", offload: 1, batch: 512, flash: true, prompt: 1268.4,
+        decode: 42.68, vram_peak: 5898, est_s: 13.3, flags: [] },
+      { config: "ctx8k-f16", status: "timeout", ctx: 8192, kv: "f16", offload: 1, batch: 2048, flash: true, prompt: null,
+        decode: null, vram_peak: null, est_s: null, flags: [] },
+    ],
+    "qwen2.5-coder-14b": [
+      { config: "ctx8k-q8", status: "ok", ctx: 8192, kv: "q8_0", offload: 1, batch: 2048, flash: true, prompt: 58.9,
+        decode: 3.18, vram_peak: 7971, est_s: 191.2, flags: ["spill?"] },
+    ],
+  },
+};
+
+function mockServer(answer: (c: Call) => Answer | undefined) {
+  const calls: Call[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    const [p, q = ""] = url.replace("/api/v1", "").split("?");
+    const call = { path: p, query: new URLSearchParams(q) };
+    calls.push(call);
+    const a = answer(call) ?? { status: 404, body: { ...SV, error: { message: "no route" } } };
+    return new Response(JSON.stringify(a.body), { status: a.status ?? 200 });
+  }));
+  return calls;
+}
+
+function Where() {
+  return <p data-testid="where">{useLocation().pathname}</p>;
+}
+
+function show(path: string) {
+  return render(
+    <Providers>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/runs/:run" element={<RunRoute />} />
+          <Route path="/runs/:run/measure" element={<Where />} />
+          <Route path="/runs/:run/evaluate" element={<EvaluateView />} />
+        </Routes>
+      </MemoryRouter>
+    </Providers>,
+  );
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("WEB-65: the view a run opens in", () => {
+  it("an active run opens in the Measure view", () => {
+    expect(targetOf(st({ state: "running", alive: true }), RUN)).toBe(`/runs/${RUN}/measure`);
+    expect(targetOf(st({ kind: "agent", state: "running", alive: true }), RUN)).toBe(`/runs/${RUN}/measure`);
+  });
+  it("a sweep that can be resumed opens in the Measure view", () => {
+    for (const state of ["paused", "stopped", "aborted"] as const) {
+      expect(targetOf(st({ state }), RUN)).toBe(`/runs/${RUN}/measure`);
+    }
+    expect(targetOf(st({ state: "running", gone: true }), RUN)).toBe(`/runs/${RUN}/measure`);
+  });
+  it("a finished or closed run, and an agent run that is not active, open in the Evaluate view", () => {
+    expect(targetOf(st({ state: "done" }), RUN)).toBe(`/runs/${RUN}/evaluate`);
+    expect(targetOf(st({ state: "closed" }), RUN)).toBe(`/runs/${RUN}/evaluate`);
+    expect(targetOf(st({ kind: "agent", state: "stopped" }), RUN)).toBe(`/runs/${RUN}/evaluate`);
+  });
+  it("a sequence opens its current part; a part not started yet opens the Measure view of the sequence", () => {
+    const seq = { run: "20261204_105900", state: "running" as const, phase: "agent", alive: true, gone: false };
+    expect(targetOf(st({ run: "20261204_110000", kind: "agent", alive: true, state: "running", sequence: seq }), seq.run))
+      .toBe("/runs/20261204_110000/measure");
+    expect(targetOf(st({ run: null, kind: null, sequence: seq }), seq.run)).toBe(`/runs/${seq.run}/measure`);
+  });
+  it("/runs/:run reads the state of the run and opens the chosen view", async () => {
+    mockServer((c) => (c.path === `/runs/${RUN}/status` ? { body: st({ state: "paused" }) } : undefined));
+    show(`/runs/${RUN}`);
+    expect((await screen.findByTestId("where")).textContent).toBe(`/runs/${RUN}/measure`);
+  });
+});
+
+describe("Evaluate view of a sweep", () => {
+  const server = (c: Call): Answer | undefined => {
+    if (c.path === `/runs/${RUN}/status`) return { body: DONE };
+    if (c.path === `/runs/${RUN}/evaluation`) {
+      const i = c.query.get("in_tokens");
+      const o = c.query.get("out_tokens");
+      return { body: i ? { ...EVAL, in_tokens: Number(i), out_tokens: Number(o) } : EVAL };
+    }
+  };
+
+  it("WEB-66: links Measure and Evaluate of the same run in the step bar", async () => {
+    mockServer(server);
+    show(`/runs/${RUN}/evaluate`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Evaluate · sweep" })).toBeTruthy();
+    const steps = screen.getByRole("list", { name: "Steps" });
+    expect(within(steps).getByRole("link", { name: "Measure" }).getAttribute("href")).toBe(`/runs/${RUN}/measure`);
+    expect(within(steps).queryByRole("link", { name: "Evaluate" })).toBeNull(); // the active step is no link
+  });
+
+  it("WEB-70: reads once, and again on Refresh", async () => {
+    const calls = mockServer(server);
+    show(`/runs/${RUN}/evaluate`);
+    await screen.findByRole("heading", { name: "Recommendations" });
+    const evals = () => calls.filter((c) => c.path.endsWith("/evaluation")).length;
+    await new Promise((r) => setTimeout(r, 100));
+    expect(evals()).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    await waitFor(() => expect(evals()).toBe(2));
+  });
+
+  it("WEB-67: the weighting fields start from the document and are passed to the command line", async () => {
+    const calls = mockServer(server);
+    show(`/runs/${RUN}/evaluate`);
+    const inField = (await screen.findByDisplayValue("2000")) as HTMLInputElement;
+    expect(calls[calls.length - 1].query.has("in_tokens")).toBe(false); // the first reading uses the defaults
+    fireEvent.change(inField, { target: { value: "8000" } });
+    fireEvent.change(screen.getByDisplayValue("500"), { target: { value: "200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Recalculate" }));
+    await waitFor(() => {
+      const last = calls.filter((c) => c.path.endsWith("/evaluation")).pop();
+      expect(last?.query.get("in_tokens")).toBe("8000");
+      expect(last?.query.get("out_tokens")).toBe("200");
+    });
+    expect(await screen.findByText("for 8000 input + 200 output tokens")).toBeTruthy();
+  });
+
+  it("WEB-67: a token count that is not a positive whole number cannot be sent", async () => {
+    mockServer(server);
+    show(`/runs/${RUN}/evaluate`);
+    fireEvent.change(await screen.findByDisplayValue("2000"), { target: { value: "-5" } });
+    expect((screen.getByRole("button", { name: "Recalculate" }) as HTMLButtonElement).disabled).toBe(true);
+    expect([tokens("12"), tokens(" 7 "), tokens("0"), tokens("1.5"), tokens("x"), tokens("")]).toEqual([12, 7, null, null, null, null]);
+  });
+
+  it("WEB-68: shows the recommendation per model and context length, with flags and the alternative", async () => {
+    mockServer(server);
+    show(`/runs/${RUN}/evaluate`);
+    const panel = (await screen.findByRole("heading", { name: "Recommendations" })).closest("section") as HTMLElement;
+    const rows = within(panel).getAllByRole("row").slice(1).map((r) => r.textContent ?? "");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain("ctx8k-q8-b512");
+    expect(rows[0]).toContain("13.3");
+    expect(rows[1]).toContain("spill?");
+    expect(rows[1]).toContain("ctx8k-q8-off75");
+  });
+
+  it("WEB-69: names the jobs that did not finish ok", async () => {
+    mockServer(server);
+    show(`/runs/${RUN}/evaluate`);
+    const banner = await screen.findByText(/1 jobs did not finish ok/);
+    expect(banner.parentElement?.textContent).toContain("qwen3-8b / ctx8k-f16");
+    expect(banner.parentElement?.textContent).toContain("timeout");
+    expect(failedJobs(EVAL.analysis).map((f) => f.row.config)).toEqual(["ctx8k-f16"]);
+  });
+
+  it("shows every configuration of each model in a folded table", async () => {
+    mockServer(server);
+    show(`/runs/${RUN}/evaluate`);
+    const panel = (await screen.findByRole("heading", { name: "All configurations" })).closest("section") as HTMLElement;
+    expect(panel.querySelectorAll("details")).toHaveLength(2);
+    expect(within(panel).getByText(/2 configurations/)).toBeTruthy();
+  });
+});

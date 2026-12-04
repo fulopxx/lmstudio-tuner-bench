@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "../../App";
 import { keepLast, TAIL_BYTES } from "../../api/useLog";
-import { RunView } from "../run/RunView";
+import { MeasureView } from "./MeasureView";
 
 type Answer = { status?: number; body: unknown };
 const SV = { schema_version: 1 };
@@ -64,7 +64,7 @@ function show(run: string, pollMs = 40) {
   return render(
     <Providers>
       <MemoryRouter initialEntries={[`/runs/${run}`]}>
-        <Routes><Route path="/runs/:run" element={<RunView pollMs={pollMs} />} /></Routes>
+        <Routes><Route path="/runs/:run" element={<MeasureView pollMs={pollMs} />} /></Routes>
       </MemoryRouter>
     </Providers>,
   );

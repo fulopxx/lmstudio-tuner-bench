@@ -55,7 +55,7 @@ describe("Overview", () => {
     show();
     expect(await screen.findByText(/3 \/ 12 attempts · 25 %/)).toBeTruthy();
     expect(screen.getByText("You can close this page: the run goes on without it.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Open measurement/ }).getAttribute("href")).toBe("/runs/20261204_100000");
+    expect(screen.getByRole("link", { name: /Open measurement/ }).getAttribute("href")).toBe("/runs/20261204_100000/measure");
     expect((screen.getByRole("button", { name: /Check the machine/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 
