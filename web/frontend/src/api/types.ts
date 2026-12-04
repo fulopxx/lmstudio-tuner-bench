@@ -116,6 +116,22 @@ export type AgentReportDoc = {
   data: { models: Record<string, AgentModel>; taxonomy_version?: number };
 };
 
+/** `bench agent show <run> <task-attempt> --model`: one attempt re-judged from its trace (FA-47). `row` is its result
+ *  row, `mark` the sequence number of the evidence event, `events` the trace as written; fields this view does not
+ *  name stay in the objects and are not shown. */
+/** A further finding of an attempt next to its primary category (FA-30): category, subcode and its evidence. */
+export type AttemptFinding = { category: string; subcode: string | null; seq: number | null; rule: string | null };
+export type ShownAttempt = {
+  model: string; task: string; attempt: number; status: string | null; passed: boolean | null;
+  checks: Record<string, boolean> | null; tools_called: string[] | null; primary: string | null;
+  subcode: string | null; level: string | null; evidence: { seq: number | null; rule: string | null } | null;
+  secondary: AttemptFinding[] | null; silent: boolean | null; flags: string[] | null; answer: string | null;
+  rounds: number | null; tool_calls: number | null; limits_hit: string[] | null; seconds: number | null;
+  error: string | null;
+};
+export type TraceEvent = { seq: number; event: string; [field: string]: unknown };
+export type AttemptDoc = { schema_version: number; attempt: string; row: ShownAttempt; mark: number | null; events: TraceEvent[] };
+
 /** GET /runs/{id}/log: complete lines of progress.log from a byte offset (WEB-08) */
 export type LogDoc = { schema_version: number; run: string; offset: number; size: number; lines: string[] };
 

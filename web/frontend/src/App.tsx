@@ -8,6 +8,7 @@ import { Header } from "./components/Header";
 import { I18nProvider, type Lang } from "./i18n/i18n";
 import { ModeProvider, type Mode } from "./mode";
 import { cssVariablesResolver, theme } from "./theme/theme";
+import { AttemptView } from "./views/attempt/AttemptView";
 import { EvaluateView } from "./views/evaluate/EvaluateView";
 import { MeasureView } from "./views/measure/MeasureView";
 import { NotFound } from "./views/NotFound";
@@ -34,6 +35,7 @@ export function AppRoutes() {
         <Route path="/runs/:run" element={<RunRoute />} />
         <Route path="/runs/:run/measure" element={<MeasureView />} />
         <Route path="/runs/:run/evaluate" element={<EvaluateView />} />
+        <Route path="/runs/:run/attempts/:attempt" element={<AttemptView />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

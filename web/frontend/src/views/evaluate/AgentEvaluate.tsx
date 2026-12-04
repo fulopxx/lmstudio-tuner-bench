@@ -1,15 +1,17 @@
 // The Evaluate view of an agent run: `bench agent report` judges every attempt in the core (FA-43); the page shows its
 // numbers as they are. Per model the pass rate with its 95 % Wilson interval (WEB-77), the failure categories as a heat
 // table with the count in every cell (WEB-78) and the failures, filtered by model and category (WEB-79). One run at a
-// time (owner decision D-E5-4).
+// time (owner decision D-E5-4). A failure opens the attempt detail with the shown list, for its previous and next
+// attempt; the filters live in the address, so "Back to the list" returns to the same filtered list (WEB-86).
 import { Grid3x3, ListX, Users } from "lucide-react";
-import { useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { getDoc } from "../../api/client";
 import type { AgentModel, AgentReportDoc } from "../../api/types";
 import { usePoll } from "../../api/usePoll";
 import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { NONE, num } from "../../format";
 import { useI18n } from "../../i18n/i18n";
+import { attemptPath, type AttemptNav } from "../attempt/AttemptView";
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? NONE : `${Math.round(100 * v)} %`);
 
@@ -45,8 +47,16 @@ function Interval({ rate, wilson, label }: { rate: number | null; wilson: [numbe
 export function AgentEvaluate({ run, refresh }: { run: string; refresh: number }) {
   const { t } = useI18n();
   const doc = usePoll(() => getDoc<AgentReportDoc>(`/agent-runs/${run}/report`), null, `${run}:${refresh}`);
-  const [model, setModel] = useState("");
-  const [category, setCategory] = useState("");
+  const [search, setSearch] = useSearchParams();
+  const model = search.get("model") ?? "";
+  const category = search.get("category") ?? "";
+  const setFilter = (next: { model?: string; category?: string }) => {
+    const p = new URLSearchParams(search);
+    for (const [k, v] of Object.entries(next)) if (v) p.set(k, v); else p.delete(k);
+    setSearch(p, { replace: true });
+  };
+  const setModel = (m: string) => setFilter({ model: m });
+  const setCategory = (c: string) => setFilter({ category: c });
   const models = doc.data?.data.models ?? {};
   const names = Object.keys(models);
   const columns = categoryColumns(models);
@@ -55,6 +65,10 @@ export function AgentEvaluate({ run, refresh }: { run: string; refresh: number }
     .filter((m) => !model || m === model)
     .flatMap((m) => models[m].failures.map((f) => ({ model: m, ...f })))
     .filter((f) => !category || f.category === category);
+  const nav: AttemptNav = {
+    list: failures.map((f) => ({ model: f.model, attempt: `${f.task}-${f.attempt}` })),
+    back: `/runs/${run}/evaluate${search.size ? `?${search}` : ""}`,
+  };
   const mitigations = Object.assign({}, ...names.map((m) => models[m].mitigations)) as Record<string, string>;
 
   return (
@@ -135,7 +149,7 @@ export function AgentEvaluate({ run, refresh }: { run: string; refresh: number }
                           return (
                             <td key={c} className={`num h${heatStep(n, max)}`}>
                               <button type="button" className="cell" disabled={n === 0}
-                                onClick={() => { setModel(name); setCategory(c); }}
+                                onClick={() => setFilter({ model: name, category: c })}
                                 aria-label={t("agentEval.cellLabel", { model: name, category: c, n })}>
                                 {n}
                               </button>
@@ -189,7 +203,12 @@ export function AgentEvaluate({ run, refresh }: { run: string; refresh: number }
                     {failures.map((f) => (
                       <tr key={`${f.model}/${f.task}#${f.attempt}`}>
                         <td className="mono">{f.model}</td>
-                        <td className="mono">{f.task}#{f.attempt}</td>
+                        <td className="mono">
+                          <Link to={attemptPath(run, { model: f.model, attempt: `${f.task}-${f.attempt}` })} state={nav}
+                            aria-label={t("agentEval.openAttempt", { attempt: `${f.task}#${f.attempt}` })}>
+                            {f.task}#{f.attempt}
+                          </Link>
+                        </td>
                         <td className="mono">{f.subcode && f.subcode.includes("/") ? f.subcode : f.subcode ? `${f.category}/${f.subcode}` : f.category}</td>
                         <td>{f.silent ? t("agentEval.silentYes") : NONE}</td>
                         <td className="mono">{f.rule ?? NONE}</td>

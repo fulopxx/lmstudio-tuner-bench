@@ -6,8 +6,9 @@
 import { describe, expect, it } from "vitest";
 
 const LETTER = /[A-Za-zÀ-ž]/;
-// Text between `}` and `{` or `<` that is TypeScript, not JSX: an operator or a keyword that follows a block
-const CODE = /[;=(),:?|&]|^(?:else|finally|catch|return|as|of|in)\b/;
+// Text between `}` and `{` or `<` that is TypeScript, not JSX: an operator or a keyword that follows a block, or the
+// part of a template literal before its next `${`
+const CODE = /[;=(),:?|&]|^(?:else|finally|catch|return|as|of|in)\b|\$$/;
 
 /** The source of every component (.tsx) of src/, the tests left out; read by Vite, so no Node.js types are needed. */
 const SOURCES = import.meta.glob(["../**/*.tsx", "!../**/*.test.tsx"], { query: "?raw", import: "default", eager: true }) as
@@ -41,6 +42,7 @@ describe("WEB-76 no hard-coded text in the components", () => {
     expect(hardcoded("<p>Kész · {n}</p>")).toEqual(["Kész ·"]);
     expect(hardcoded("<p>{t(\"a\")} <code>bench check</code> #</p>")).toEqual([]);
     expect(hardcoded("const [a, b] = useState<string | null>(null);\nreturn <p>{a}</p>;")).toEqual([]);
+    expect(hardcoded("const p = `/runs/${run}/attempts/${id}`;\nreturn <p>{p} text</p>;")).toEqual(["text"]);
   });
 
   it("every component takes its texts from the language files", () => {
