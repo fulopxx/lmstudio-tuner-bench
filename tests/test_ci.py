@@ -1,4 +1,4 @@
-"""The CI workflow and the skip rule of the harness tests (requirements CI-01 to CI-13)."""
+"""The CI workflow and the skip rule of the harness tests (requirements CI-01 to CI-17)."""
 import os
 import re
 import sys
@@ -47,8 +47,16 @@ class WorkflowTest(unittest.TestCase):
         for cmd in ("python -m unittest discover -s tests", "npm test", "npm run typecheck", "npm ci --ignore-scripts"):
             self.assertIn(f"run: {cmd}", self.text)
 
+    def test_web_checks(self):  # CI-15 to CI-17
+        web = self.text[self.text.index("\n  web:\n"):]
+        for cmd in ("python -m pip install --no-deps -r web/server/requirements.txt",
+                    "python -m unittest discover -s web/tests -t .", "npm ci --ignore-scripts", "npm run typecheck",
+                    "npm test"):
+            self.assertIn(f"run: {cmd}", web)
+        self.assertEqual(web.count("working-directory: web/frontend"), 3)
+
     def test_hosted_windows_runner_with_fixed_image(self):  # CI-06, CI-10
-        self.assertEqual(re.findall(r"runs-on: (\S+)", self.text), ["windows-2025"])
+        self.assertEqual(re.findall(r"runs-on: (\S+)", self.text), ["windows-2025", "windows-2025"])
 
     def test_versions_fixed(self):  # CI-10
         uses = re.findall(r"uses: (\S+)", self.text)
@@ -66,7 +74,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertNotIn("secrets.", self.text)
 
     def test_time_limit(self):  # CI-13
-        self.assertIn("timeout-minutes: 20", self.text)
+        self.assertEqual(re.findall(r"timeout-minutes: (\d+)", self.text), ["20", "20"])
 
 
 if __name__ == "__main__":

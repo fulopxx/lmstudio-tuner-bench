@@ -71,7 +71,8 @@ python -m unittest discover -s tests
 
 The last line runs the offline tests (no GPU, no LM Studio). Without the harness packages, the tests that start the
 harness are skipped with a message, and `bench agent run` stops with the command to run. The same tests, the harness
-tests and its type check run on GitHub Actions on every push and pull request (`.github/workflows/offline-tests.yml`).
+tests and its type check run on GitHub Actions on every push and pull request (`.github/workflows/offline-tests.yml`),
+and in a job of their own the tests of the web interface ([web/README.md](web/README.md)).
 
 ### Quick start
 
