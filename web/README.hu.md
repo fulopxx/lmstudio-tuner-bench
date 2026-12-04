@@ -53,5 +53,13 @@ web\.venv\Scripts\python -m unittest discover -s web/tests -t .
 cd web\frontend; npm.cmd run typecheck; npm.cmd test
 ```
 
+Az útvonaltábla vagy a `bench` parancsainak változása után írd újra a felületi lefedettséget
+(`docs/interface_coverage.hu.md`, WEB-55); egy teszt elbukik, amíg elavult, vagy amíg egy opció nincs besorolva a
+`web/coverage.py` fájlban (WEB-56):
+
+```powershell
+python -m web.coverage
+```
+
 A szervertesztek egy hamis parancssort (`web/tests/fake_bench.py`) használnak, amely a `web/fixtures/` mappa
 dokumentumaiból válaszol; nem kell hozzájuk GPU és LM Studio.

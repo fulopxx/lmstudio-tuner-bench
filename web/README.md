@@ -52,5 +52,13 @@ web\.venv\Scripts\python -m unittest discover -s web/tests -t .
 cd web\frontend; npm.cmd run typecheck; npm.cmd test
 ```
 
+After a change of the route table or of the commands of `bench`, write the interface coverage again
+(`docs/interface_coverage.md`, WEB-55); a test fails while it is out of date or an option is not classified in
+`web/coverage.py` (WEB-56):
+
+```powershell
+python -m web.coverage
+```
+
 The server tests use a fake command line (`web/tests/fake_bench.py`) that answers from the documents in
 `web/fixtures/`; they need no GPU and no LM Studio.
