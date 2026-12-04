@@ -458,7 +458,7 @@ kapcsolóval, és nem importálja a core függvényeit; egy útvonal és a CLI-p
 ## 11. Webes felület (tervezett, E és F lépés)
 
 Elfogadva 2026-12-03-án, a webes felület kódja előtt. Követelmények: [követelmények](requirements.hu.md), 12. pont
-(WEB-01–WEB-70). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
+(WEB-01–WEB-71). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
 nem tud többet a parancssornál (1. pont).
 
 ### 11.1 Döntések
@@ -519,8 +519,8 @@ előbb el kell készülnie.
 | `GET /runs/current` | `bench status [--jobs]` | E | |
 | `GET /runs/{id}/status` | `bench status --run <id> [--jobs]` | E | WEB-31 |
 | `GET /runs/{id}/log?offset=` | a `progress.log` közvetlen olvasása | E | |
-| `GET /runs/{id}/evaluation` | `bench evaluate --run <id>` | E | |
-| `GET /agent-runs/{id}/report` | `bench agent report --run <id>` | E | |
+| `GET /runs/{id}/evaluation` | `bench evaluate --run <id> --no-write [--in-tokens] [--out-tokens]` | E | IF-59 |
+| `GET /agent-runs/{id}/report` | `bench agent report --run <id> --no-write [--tasks] [--k] [--reliable]` | E | IF-59 |
 | `GET /agent-runs/{id}/attempts/{attempt}` | `bench agent show <id> <attempt> [--model]` | E | |
 | `GET /machine/check` | `bench check` | E | |
 | `GET /models` | `bench models list` | E | |

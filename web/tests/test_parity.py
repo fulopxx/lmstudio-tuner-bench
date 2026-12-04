@@ -69,10 +69,9 @@ class RouteTableTest(unittest.TestCase):
             flags = {f for o in options if not o["positional"] for f in o["flags"]}
             positional = [o["name"] for o in options if o["positional"]]
             used_positional = [p.name for p in r.params if p.flag is None]
-            for p in r.params:
-                if p.flag is not None:
-                    with self.subTest(route=r.path, option=p.flag):
-                        self.assertIn(p.flag, flags)
+            for flag in [p.flag for p in r.params if p.flag is not None] + list(r.fixed):
+                with self.subTest(route=r.path, option=flag):
+                    self.assertIn(flag, flags)
             with self.subTest(route=r.path, positional=used_positional):
                 self.assertEqual(used_positional, positional[:len(used_positional)],
                                  "positional arguments in the order of the command")
@@ -83,7 +82,7 @@ class RouteTableTest(unittest.TestCase):
 
     def test_no_route_passes_json_or_scripted(self):
         # --json is added by the adapter; a scripted agent run is not offered (WEB-12)
-        flags = {p.flag for r in ROUTES for p in r.params}
+        flags = {p.flag for r in ROUTES for p in r.params} | {f for r in ROUTES for f in r.fixed}
         self.assertNotIn("--json", flags)
         self.assertNotIn("--scripted", flags)
 

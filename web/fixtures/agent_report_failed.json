@@ -2,6 +2,7 @@
  "argv": [
   "agent",
   "report",
+  "--no-write",
   "--run",
   "20261203_070224",
   "--json"

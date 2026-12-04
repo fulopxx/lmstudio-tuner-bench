@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from web.server.routes import ROUTES, arguments
 
 try:
     from fastapi.testclient import TestClient
@@ -65,6 +66,16 @@ class ServerTest(unittest.TestCase):
         r = self.get("/runs/20261203_065828/evaluation", params={"in_tokens": 7})
         self.assertEqual(r.status_code, 500)
         self.assertIn("invented for the test", r.json()["error"]["message"])
+
+    def test_web_71_reports_are_read_without_writing_a_file(self):
+        # the fixtures match only an argv with --no-write: without it the fake command line has no answer (500)
+        r = self.get("/runs/20261203_065828/evaluation", params={"in_tokens": 7})
+        self.assertIn("invented for the test", r.json()["error"]["message"])
+        self.assertEqual(self.get("/agent-runs/20261203_070224/report").status_code, 409)
+        for path in ("/runs/{run}/evaluation", "/agent-runs/{run}/report"):
+            route = next(r for r in ROUTES if r.path == path)
+            with self.subTest(route=path):
+                self.assertIn("--no-write", arguments(route, {"run": "x"}))
 
     def test_options_reach_the_command_line(self):
         self.assertEqual(self.get("/runs/current", params={"jobs": "true"}).json()["jobs"][0]["n"], 1)

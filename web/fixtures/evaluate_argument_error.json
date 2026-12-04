@@ -1,6 +1,7 @@
 {
  "argv": [
   "evaluate",
+  "--no-write",
   "--run",
   "20261203_065828",
   "--in-tokens",

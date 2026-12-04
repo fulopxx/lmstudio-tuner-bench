@@ -453,7 +453,7 @@ every route and does not import the core functions; a route and its CLI command 
 ## 11. Web interface (planned, steps E and F)
 
 Agreed on 2026-12-03, before any code of the web interface. Requirements: [requirements](requirements.md), section 12
-(WEB-01 to WEB-70). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
+(WEB-01 to WEB-71). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
 and can do no more than the command line (section 1).
 
 ### 11.1 Decisions
@@ -513,8 +513,8 @@ All routes are under `/api/v1`. "Needs" names a core or command line extension t
 | `GET /runs/current` | `bench status [--jobs]` | E | |
 | `GET /runs/{id}/status` | `bench status --run <id> [--jobs]` | E | WEB-31 |
 | `GET /runs/{id}/log?offset=` | direct read of `progress.log` | E | |
-| `GET /runs/{id}/evaluation` | `bench evaluate --run <id>` | E | |
-| `GET /agent-runs/{id}/report` | `bench agent report --run <id>` | E | |
+| `GET /runs/{id}/evaluation` | `bench evaluate --run <id> --no-write [--in-tokens] [--out-tokens]` | E | IF-59 |
+| `GET /agent-runs/{id}/report` | `bench agent report --run <id> --no-write [--tasks] [--k] [--reliable]` | E | IF-59 |
 | `GET /agent-runs/{id}/attempts/{attempt}` | `bench agent show <id> <attempt> [--model]` | E | |
 | `GET /machine/check` | `bench check` | E | |
 | `GET /models` | `bench models list` | E | |

@@ -37,8 +37,6 @@ NOT_YET: dict[tuple[str, ...], tuple[str, list[str]]] = {
                              "--temperature", "--load-timeout", "--run-timeout", "--min-free-mib", "--max-util",
                              "--busy-retry", "--dry-run", "--json"]),
     ("models", "refresh"): ("F", ["--json"]),
-    ("evaluate",): ("E", ["--no-write"]),
-    ("agent", "report"): ("E", ["--no-write"]),
 }
 
 # Deliberately not used: (command path, option) -> reason in English and Hungarian.
@@ -113,7 +111,7 @@ def used_by_routes() -> dict[tuple[tuple[str, ...], str | None], list[str]]:
         if r.command is None:
             continue
         route = f"{r.method} {PREFIX}{r.path}"
-        for key in [(r.command, None), (r.command, "--json")] + [(r.command, p.flag or p.name) for p in r.params]:
+        for key in [(r.command, None), (r.command, "--json")] + [(r.command, p.flag or p.name) for p in r.params]                 + [(r.command, f) for f in r.fixed]:
             used.setdefault(key, [])
             if route not in used[key]:
                 used[key].append(route)

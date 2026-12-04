@@ -37,6 +37,7 @@ class Route:
     step: str = "E"
     timeout_s: float = 60.0
     name: str = ""                # handler name of a direct read
+    fixed: tuple[str, ...] = ()   # options passed on every call, e.g. --no-write (WEB-71)
 
 
 RUN = Param("run", "--run", kind="path", pattern=RUN_ID)
@@ -49,10 +50,10 @@ ROUTES: tuple[Route, ...] = (
                                            Param("offset", None, type=int, pattern=None)), name="log"),
     Route("GET", "/runs/{run}/evaluation", ("evaluate",),
           (RUN, Param("in_tokens", "--in-tokens", type=int, pattern=None),
-           Param("out_tokens", "--out-tokens", type=int, pattern=None))),
+           Param("out_tokens", "--out-tokens", type=int, pattern=None)), fixed=("--no-write",)),
     Route("GET", "/agent-runs/{run}/report", ("agent", "report"),
           (RUN, Param("tasks", "--tasks"), Param("k", "--k", type=int, pattern=None),
-           Param("reliable", "--reliable", type=float, pattern=None)), timeout_s=120.0),
+           Param("reliable", "--reliable", type=float, pattern=None)), timeout_s=120.0, fixed=("--no-write",)),
     Route("GET", "/agent-runs/{run}/attempts/{attempt}", ("agent", "show"),
           (Param("run", None, kind="path", pattern=RUN_ID), Param("attempt", None, kind="path"),
            Param("model", "--model"))),
@@ -96,7 +97,7 @@ def convert(param: Param, raw: str):
 
 def arguments(route: Route, values: dict) -> list[str]:
     """The command line arguments of a route for the given typed values (without --json)."""
-    args = list(route.command or ())
+    args = [*(route.command or ()), *route.fixed]
     for p in route.params:
         if p.name not in values or values[p.name] is None:
             continue
