@@ -667,6 +667,21 @@ agent-futás `running` marad, így az 5. pont és a WEB-47 állapotai és művel
 | IF-55 | A `bench agent run` parancsnak el kell fogadnia a `--busy-retry` kapcsolót másodpercben, 90 alapértékkel, és el kell utasítania az 1-nél kisebb értéket | Ugyanaz az időköz, mint a sweepnél; egy agent-futás nem folytatható, így újraellenőrzés nélkül a várakozás sosem érne véget; a sorozat `--agent-busy-retry` néven adja tovább (IF-38) | teszt | 🧪 (2026-12-04; offline tesztek: `tests/test_machine_wait.py`: alapérték, elutasított értékek, a `bench sequence` `--agent-busy-retry` kapcsolója) |
 | IF-56 | Ha leállítást kérnek, miközben egy agent-futás az IF-53 szerint vár, a futásnak 2 s-on belül `stopped` állapotban kell véget érnie modell betöltése nélkül, és további modell nem indulhat | A várakozás úgy állítható le, mint egy futó kísérlet (IF-15) | teszt | 🧪 (2026-12-04; offline teszt: `tests/test_machine_wait.py`: 2,5 s-on belül leáll, betöltés nélkül; a leállítást az ellenőrzések között 0,5 s-onként figyeli, egy éppen futó, néhány másodperces ellenőrzés előbb befejeződik; élőben nem próbált) |
 
+**Kiértékelés a webes felülethez** (elfogadva 2026-12-04-én; a webes session kérte). Állapot 2026-12-04-én (tény):
+a `bench evaluate --run 20261126_011344 --json` `KeyError: 'job_id'` hibával és 1-es kilépési kóddal, JSON-dokumentum
+nélkül áll le, mert a legkorábbi sweep sorai még job-azonosító nélkül készültek (a `bench status --run` kezeli); a
+webszerver ilyenkor 500-zal válaszol. A `bench evaluate` és a `bench agent report` minden hívásnál megírja a
+riportfájljait (`report/eval_<id>.md`, `report/agent_<ids>.md` és `.json`), a webszerver pedig minden nézetnyitáskor és
+a tokensúlyozás minden változásakor hívja őket. A `bench evaluate` nem jelöl Pareto-frontot (WEB-33). A tulajdonos
+döntése (2026-12-04): a frontot a core számolja, modellenként, a becsült időből és a VRAM-csúcsból; az oldal nem számol.
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| IF-57 | A `bench evaluate` parancsnak ki kell értékelnie azt a sweepet is, amelynek soraiban nincs `job_id` (legkorábbi eredményformátum), és ilyenkor a sorokat modell és konfiguráció szerint kell azonosítania | A legkorábbi sweep is megnyíljon a Kiértékelés nézetben | teszt | ✅ (2026-12-04; offline teszt: `tests/test_json_output.py`; élőben: a `bench evaluate --run 20261126_011344` rangsorolja a legkorábbi sweepet) |
+| IF-58 | Ha egy sweep sorai nem értékelhetők ki, a `bench evaluate` parancsnak 2-es kóddal kell kilépnie, és `--json` mellett az eredményfájlt megnevező hibadokumentumot kell kiírnia; traceback nem jelenhet meg | A webszerver a hibadokumentumot továbbadja (WEB-06); a traceback 500-ként jut az oldalra | teszt | ✅ (2026-12-04; offline teszt: `tests/test_json_output.py`: 2-es kód, az eredményfájlt megnevező hibadokumentum, traceback nélkül) |
+| IF-59 | A `bench evaluate` és a `bench agent report` parancsnak el kell fogadnia a `--no-write` kapcsolót; ezzel nem írhat fájlt, és ugyanazt az eredményt kell kiírnia, a megírt fájlt megnevező mezőket `null` értékkel | A webszerver minden nézetnyitáskor olvas kiértékelést; az olvasás ne írja újra a riportokat | teszt | ⚪ |
+| IF-60 | `--json` mellett a `bench evaluate` `analysis` részének minden bejegyzésében legyen `pareto` mező: `true`, ha a bejegyzésnek van becsült ideje és VRAM-csúcsa, és ugyanannak a modellnek nincs olyan másik ilyen bejegyzése, amely mindkettőben legfeljebb akkora és az egyikben kisebb; egyébként `false`; a szöveges riportnak ugyanezeket a bejegyzéseket kell jelölnie | WEB-33: a Pareto-grafikon a core frontját rajzolja, az oldal nem számol (a CLI az első) | teszt | ⚪ |
+
 ## 11. Folyamatos integráció (31. feladat)
 
 Elfogadva 2026-12-03-án. Az offline tesztek minden pushnál és pull requestnél lefutnak

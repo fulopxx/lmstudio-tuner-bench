@@ -130,6 +130,31 @@ class SweepCommandsTest(StateDirTest):
         self.assertEqual(doc["recommendations"][0]["config"], "b")
         self.assertIn("m", doc["analysis"])
 
+    def write_rows(self, rows, run="r"):
+        path = Path(self.dir.name) / "results" / f"sweep_{run}.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+    def test_evaluate_rows_without_job_ids(self):  # IF-57: the earliest result format
+        old = [{"run": "r", "model": "m", "config": c, "status": s, "prompt_tok_s": p, "decode_tok_s": d,
+                "settings": {"context_length": 4096}, "runs": []}
+               for c, s, p, d in (("a", "ok", 1000.0, 50.0), ("b", "ok", 1000.0, 80.0), ("c", "timeout", None, None))]
+        with mock.patch.object(sweep, "ROOT", Path(self.dir.name)):
+            self.write_rows(old)
+            code, doc, _ = run_cli(["evaluate", "--json", "--run", "r"])
+        self.assertEqual(code, 0)
+        self.assertEqual([e["config"] for e in doc["analysis"]["m"]], ["a", "b", "c"])
+        self.assertEqual(doc["recommendations"][0]["config"], "b")
+        self.assertIn("m|c", doc["text"])  # the failed row is named by model and configuration
+
+    def test_evaluate_error_document_for_unreadable_rows(self):  # IF-58
+        with mock.patch.object(sweep, "ROOT", Path(self.dir.name)):
+            self.write_rows([{"run": "r", "config": "a", "status": "ok"}])  # no model
+            code, doc, err = run_cli(["evaluate", "--json", "--run", "r"])
+        self.assertEqual((code, doc["error"]["code"]), (2, 2))
+        self.assertIn("sweep_r.jsonl", doc["error"]["message"])
+        self.assertNotIn("Traceback", err)
+
 
 class ModelsCommandsTest(unittest.TestCase):
     def test_list_and_its_error(self):

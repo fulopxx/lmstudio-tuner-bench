@@ -646,6 +646,21 @@ is not a pause: the agent run stays `running`, so the states and the actions of 
 | IF-55 | `bench agent run` must accept `--busy-retry` in seconds with the default 90 and must refuse a value below 1 | The same interval as the sweep; an agent run cannot be resumed, so a wait without re-checks would never end; a sequence passes it as `--agent-busy-retry` (IF-38) | test | 🧪 (2026-12-04; offline tests `tests/test_machine_wait.py`: default, refused values, `--agent-busy-retry` of `bench sequence`) |
 | IF-56 | When stop is requested while an agent run waits by IF-53, the run must end `stopped` within 2 s without loading a model, and no further model may start | The wait can be ended like a running attempt (IF-15) | test | 🧪 (2026-12-04; offline test `tests/test_machine_wait.py`: stopped within 2.5 s, no load; a stop is seen every 0.5 s between the checks, a running check of a few seconds is finished first; not tried live) |
 
+**Evaluation for the web interface** (agreed on 2026-12-04; requested by the web session). State on 2026-12-04 (fact):
+`bench evaluate --run 20261126_011344 --json` stops with `KeyError: 'job_id'` and exit code 1 without a JSON document,
+because the rows of that earliest sweep were written before job ids existed (`bench status --run` handles it); the web
+server then answers 500. `bench evaluate` and `bench agent report` write their report files (`report/eval_<id>.md`,
+`report/agent_<ids>.md` and `.json`) on every call, and the web server calls them on every open of a view and every
+change of the token weighting. `bench evaluate` marks no Pareto front (WEB-33). Decision of the owner (2026-12-04): the
+front is computed in the core, per model, from estimated time and peak VRAM; the page does not compute it.
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| IF-57 | `bench evaluate` must evaluate a sweep whose rows have no `job_id` (earliest result format) and must then identify each row by model and configuration | The earliest sweep must open in the Evaluate view like the others | test | ✅ (2026-12-04; offline test `tests/test_json_output.py`; live: `bench evaluate --run 20261126_011344` ranks the earliest sweep) |
+| IF-58 | When the rows of a sweep cannot be evaluated, `bench evaluate` must exit with code 2 and, with `--json`, print an error document that names the result file; it must not print a traceback | The web server passes an error document on (WEB-06); a traceback reaches the page as a 500 | test | ✅ (2026-12-04; offline test `tests/test_json_output.py`: code 2, error document naming the result file, no traceback) |
+| IF-59 | `bench evaluate` and `bench agent report` must accept `--no-write`; with it they must write no file and must print the same result, with every field that names a written file set to `null` | The web server reads evaluations on every view open; reading must not rewrite the reports | test | ⚪ |
+| IF-60 | With `--json`, every entry of `analysis` of `bench evaluate` must carry `pareto`: `true` when the entry has an estimated time and a peak VRAM and no other such entry of the same model is at most as large in both and smaller in one, otherwise `false`; the text report must mark the same entries | WEB-33: the Pareto chart draws the front from the core, the page does not compute it (CLI first) | test | ⚪ |
+
 ## 11. Continuous integration (task 31)
 
 Agreed on 2026-12-03. The offline tests run on GitHub Actions on every push and pull

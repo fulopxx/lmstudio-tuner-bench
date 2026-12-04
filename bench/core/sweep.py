@@ -766,11 +766,14 @@ def evaluate_run(run=None, in_tokens=2000, out_tokens=500):
     path = ROOT / "results" / f"sweep_{run_id}.jsonl"
     if not run_id or not path.exists():
         raise CoreError("no results to evaluate")
-    rows = evaluate.load_rows(path)
-    text = evaluate.report(rows, run_id, in_tokens, out_tokens)
+    try:
+        rows = evaluate.load_rows(path)
+        text = evaluate.report(rows, run_id, in_tokens, out_tokens)
+        analysis = evaluate.analyze(rows, in_tokens, out_tokens)
+    except (KeyError, TypeError, ValueError) as e:  # IF-58: an error document, not a traceback
+        raise CoreError(f"cannot evaluate {path.name}: {type(e).__name__}: {e}") from e
     out = ROOT / "report" / f"eval_{run_id}.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text(text, encoding="utf-8")
-    analysis = evaluate.analyze(rows, in_tokens, out_tokens)
     return {"run": run_id, "in_tokens": in_tokens, "out_tokens": out_tokens,
             "recommendations": evaluate.recommendations(analysis), "analysis": analysis, "text": text, "path": out}

@@ -16,10 +16,16 @@ PROMPT_SPILL, DECODE_SPILL = 0.5, 0.6
 DECODE_SPREAD, PROMPT_SPREAD = 0.10, 0.25
 
 
+def row_key(r):
+    """The job id of a row; rows of the earliest sweeps have none and are identified by model and configuration
+    (IF-57)."""
+    return r.get("job_id") or f"{r['model']}|{r['config']}"
+
+
 def load_rows(path):
     rows = {}
     for r in results.read_rows(path):
-        rows[r["job_id"]] = r
+        rows[row_key(r)] = r
     return [r for r in rows.values() if r["status"] != "invalidated"]
 
 
@@ -90,7 +96,7 @@ def report(rows, run_id, in_tokens, out_tokens):
                 "during this run; compare configurations with caution.", ""]
     failed = [r for r in rows if r["status"] != "ok"]
     if failed:
-        out += [f"**{len(failed)} failed job(s):** " + ", ".join(r["job_id"] for r in failed), ""]
+        out += [f"**{len(failed)} failed job(s):** " + ", ".join(row_key(r) for r in failed), ""]
     out += ["## Recommendations", "",
             "| model | context | config | KV | offload | batch | prompt t/s | decode t/s | est. s | choices | flags "
             "| unflagged alternative |",
