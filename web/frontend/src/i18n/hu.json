@@ -245,7 +245,7 @@
   "attempt.checks": "Ellenőrzések",
   "attempt.checkOk": "teljesül",
   "attempt.checkFailed": "nem teljesül",
-  "attempt.whyNote": "A kategóriát a core állapítja meg a trace-ből (hibataxonómia); a feladat várt hívásai nem részei a bench agent show kimenetének.",
+  "attempt.whyNote": "A kategóriát a core állapítja meg a trace-ből (hibataxonómia); a szabályok leírása is a core-ból jön.",
   "attempt.task": "Feladat",
   "attempt.prompt": "Prompt",
   "attempt.offered": "Felkínált eszközök",
@@ -253,5 +253,9 @@
   "agentEval.openAttempt": "{attempt} részleteinek megnyitása",
   "attempt.secondaryMark": "Másodlagos megállapítás: {category} · szabály: {rule}",
   "attempt.answerLabel": "válasz",
-  "attempt.textLabel": "a modell szövege (gondolatmenettel)"
+  "attempt.textLabel": "a modell szövege (gondolatmenettel)",
+  "attempt.ev.toCall": "válasz a(z) {n}. lépés hívására",
+  "attempt.f.expected": "Várt hívások",
+  "attempt.f.forbidden": "Tiltott eszközök",
+  "attempt.noExpected": "nincs (a feladat nem vár hívást)"
 }

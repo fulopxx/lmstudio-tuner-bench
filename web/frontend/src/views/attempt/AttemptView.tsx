@@ -1,8 +1,9 @@
 // The detail of one agent attempt (`/runs/:run/attempts/:attempt?model=`), from `bench agent show` (FA-47): the steps of
 // its trace with the evidence event marked (WEB-83), why it got its category (WEB-82, WEB-85) and the way back to the
-// failure list it was opened from, with the previous and next attempt of that list (WEB-86). The expected calls of the
-// task are not in the document of the command line, so they are not shown (owner decision, 2026-12-04).
-import { ArrowLeft, ArrowRight, FileText, ListOrdered, Scale } from "lucide-react";
+// failure list it was opened from, with the previous and next attempt of that list (WEB-86). A tool call and its result
+// are paired by their call number (WEB-87); the expected calls, forbidden tools and rule texts come from the core
+// (IF-61, IF-62; WEB-88, WEB-89).
+import { ArrowLeft, ArrowRight, CornerDownRight, FileText, ListOrdered, Scale } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { getDoc } from "../../api/client";
@@ -14,6 +15,7 @@ import { StepBar } from "../../components/StepBar";
 import { NONE, num } from "../../format";
 import { useI18n } from "../../i18n/i18n";
 import { runSteps } from "../run/RunRoute";
+import { expectedCallText, ruleText } from "./rules";
 
 /** One attempt of a list the detail was opened from. */
 export type AttemptRef = { model: string; attempt: string };
@@ -55,7 +57,7 @@ const str = (v: unknown): string => (v === null || v === undefined ? "" : typeof
 const n = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 /** The heading and body of one trace event; the fields are the core's, shown as written. */
-function EventBody({ e }: { e: TraceEvent }) {
+function EventBody({ e, callStep }: { e: TraceEvent; callStep?: number | null }) {
   const { t } = useI18n();
   switch (e.event) {
     case "task_start":
@@ -100,6 +102,7 @@ function EventBody({ e }: { e: TraceEvent }) {
       return (
         <>
           <p className="what">
+            <CornerDownRight size={14} aria-hidden="true" className="pair-icon" />
             {t("attempt.ev.result", { n: n(e.call_seq) ?? NONE })}{" "}
             {e.ok ? t("attempt.ev.ok") : <span className="mono">{str(e.errorKind) || t("attempt.ev.failed")}</span>}
             <span className="muted">
@@ -107,6 +110,9 @@ function EventBody({ e }: { e: TraceEvent }) {
               {e.truncated ? ` · ${t("attempt.ev.truncated")}` : ""}
             </span>
           </p>
+          {callStep !== undefined && callStep !== null && callStep !== e.seq - 1 && (
+            <p className="muted small">{t("attempt.ev.toCall", { n: callStep })}</p>
+          )}
           <LongText text={str(e.content)} />
         </>
       );
@@ -133,7 +139,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function AttemptView() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { run = "", attempt = "" } = useParams();
   const [search] = useSearchParams();
   const model = search.get("model") ?? "";
@@ -142,6 +148,11 @@ export function AttemptView() {
     null, `${run}:${attempt}:${model}`);
   const d = doc.data;
   const r = d?.row;
+  // a tool call and its result share call_seq; the result may come later than right after its call (parallel calls,
+  // a limit between them), so the pair is found by call_seq, not by position
+  const [pair, setPair] = useState<number | null>(null);
+  const callAt = new Map<number, number>();
+  for (const e of d?.events ?? []) if (e.event === "tool_call" && n(e.call_seq) !== null) callAt.set(n(e.call_seq)!, e.seq);
 
   const at = nav ? nav.list.findIndex((x) => x.attempt === attempt && x.model === model) : -1;
   const prev = at > 0 ? nav!.list[at - 1] : null;
@@ -150,6 +161,7 @@ export function AttemptView() {
   const category = r?.primary ? (r.subcode ? `${r.primary}/${r.subcode}` : r.primary) : null;
   const start = d?.events.find((e) => e.event === "task_start");
   const offered = Array.isArray(start?.tools) ? (start.tools as unknown[]).map(str) : [];
+  const rule = (id: string | null | undefined) => ruleText(id, lang, d?.rule_descriptions);
   const yes = (v: boolean | null | undefined) => (v === null || v === undefined ? NONE : t(v ? "attempt.yes" : "attempt.no"));
 
   return (
@@ -193,8 +205,14 @@ export function AttemptView() {
               <ol className="trace">
                 {d.events.map((e) => {
                   const evidence = d.mark !== null && e.seq === d.mark;
+                  const cs = e.event === "tool_call" || e.event === "tool_result" ? n(e.call_seq) : null;
+                  const on = cs === null ? {} : {
+                    tabIndex: 0, onMouseEnter: () => setPair(cs), onMouseLeave: () => setPair(null),
+                    onFocus: () => setPair(cs), onBlur: () => setPair(null),
+                  };
                   return (
-                    <li key={e.seq} className={`ev ${e.event}${evidence ? " evidence" : ""}`}
+                    <li key={e.seq} {...on}
+                      className={`ev ${e.event}${evidence ? " evidence" : ""}${cs !== null && cs === pair ? " paired" : ""}`}
                       aria-current={evidence ? "true" : undefined}>
                       <span className="seq mono">{e.seq}</span>
                       <div className="body">
@@ -204,7 +222,7 @@ export function AttemptView() {
                             {t("attempt.secondaryMark", { category: categoryName(f), rule: f.rule ?? NONE })}
                           </p>
                         ))}
-                        <EventBody e={e} />
+                        <EventBody e={e} callStep={e.event === "tool_result" && cs !== null ? callAt.get(cs) ?? null : undefined} />
                       </div>
                     </li>
                   );
@@ -223,6 +241,7 @@ export function AttemptView() {
                     {r.evidence?.seq !== null && r.evidence?.seq !== undefined && (
                       <span className="muted"> · {t("attempt.atStep", { n: r.evidence.seq })}</span>
                     )}
+                    {rule(r.evidence?.rule) && <span className="rule-text">{rule(r.evidence?.rule)}</span>}
                   </Field>
                   <Field label={t("attempt.f.secondary")}>
                     {r.secondary?.length ? r.secondary.map((f: AttemptFinding, i) => (
@@ -230,14 +249,23 @@ export function AttemptView() {
                         <span className="mono">{categoryName(f)}</span>
                         {f.rule && <span className="muted"> · <span className="mono">{f.rule}</span></span>}
                         {f.seq !== null && <span className="muted"> · {t("attempt.atStep", { n: f.seq })}</span>}
+                        {rule(f.rule) && <span className="rule-text">{rule(f.rule)}</span>}
                       </span>
                     )) : NONE}
                   </Field>
                   <Field label={t("attempt.f.silent")}>{yes(r.silent)}</Field>
                   <Field label={t("attempt.f.flags")}><span className="mono">{r.flags?.length ? r.flags.join(", ") : NONE}</span></Field>
                   <Field label={t("attempt.f.limits")}><span className="mono">{r.limits_hit?.length ? r.limits_hit.join(", ") : NONE}</span></Field>
+                  <Field label={t("attempt.f.expected")}>
+                    {d.expected_calls === undefined ? NONE : d.expected_calls.length ? (
+                      <ol className="calls mono">{d.expected_calls.map((c, i) => <li key={i}>{expectedCallText(c)}</li>)}</ol>
+                    ) : t("attempt.noExpected")}
+                  </Field>
                   <Field label={t("attempt.f.tools")}>
                     <span className="mono">{r.tools_called?.length ? r.tools_called.join(" → ") : NONE}</span>
+                  </Field>
+                  <Field label={t("attempt.f.forbidden")}>
+                    <span className="mono">{d.forbidden_tools?.length ? d.forbidden_tools.join(", ") : NONE}</span>
                   </Field>
                 </dl>
                 <h3 className="sub-head">{t("attempt.checks")}</h3>

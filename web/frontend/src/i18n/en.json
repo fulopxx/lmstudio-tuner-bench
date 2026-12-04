@@ -245,7 +245,7 @@
   "attempt.checks": "Checks",
   "attempt.checkOk": "holds",
   "attempt.checkFailed": "fails",
-  "attempt.whyNote": "The category is judged by the core from the trace (failure taxonomy); the expected calls of the task are not part of bench agent show.",
+  "attempt.whyNote": "The category is judged by the core from the trace (failure taxonomy); the rule texts come from the core.",
   "attempt.task": "Task",
   "attempt.prompt": "Prompt",
   "attempt.offered": "Tools offered",
@@ -253,5 +253,9 @@
   "agentEval.openAttempt": "Open the detail of {attempt}",
   "attempt.secondaryMark": "Secondary finding: {category} · rule {rule}",
   "attempt.answerLabel": "answer",
-  "attempt.textLabel": "model text (reasoning included)"
+  "attempt.textLabel": "model text (reasoning included)",
+  "attempt.ev.toCall": "reply to the call at step {n}",
+  "attempt.f.expected": "Expected calls",
+  "attempt.f.forbidden": "Forbidden tools",
+  "attempt.noExpected": "none (the task expects no call)"
 }

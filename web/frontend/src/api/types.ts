@@ -130,7 +130,12 @@ export type ShownAttempt = {
   error: string | null;
 };
 export type TraceEvent = { seq: number; event: string; [field: string]: unknown };
-export type AttemptDoc = { schema_version: number; attempt: string; row: ShownAttempt; mark: number | null; events: TraceEvent[] };
+/** A call the task expects, as written in the task file: arguments as matchers (equals, one_of, any; IF-61). */
+export type ExpectedCall = { name: string; arguments?: Record<string, unknown> };
+export type AttemptDoc = {
+  schema_version: number; attempt: string; row: ShownAttempt; mark: number | null; events: TraceEvent[];
+  expected_calls?: ExpectedCall[]; forbidden_tools?: string[]; rule_descriptions?: Record<string, string>;
+};
 
 /** GET /runs/{id}/log: complete lines of progress.log from a byte offset (WEB-08) */
 export type LogDoc = { schema_version: number; run: string; offset: number; size: number; lines: string[] };

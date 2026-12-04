@@ -228,7 +228,7 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 .attempt-bar .pager { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); }
 .trace { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .trace .ev { display: grid; grid-template-columns: 2.5em 1fr; gap: var(--space-2); padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--border-control); border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
+  border-left: 5px solid var(--border); border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
 .trace .ev.tool_call, .trace .ev.tool_result { border-left-color: var(--chart-1); }
 .trace .ev.limit_hit { border-left-color: var(--pause-border); }
 .trace .ev.evidence { border-left-color: var(--fail); background: var(--fail-bg); }
@@ -252,3 +252,9 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 .trace .ev:has(.ev-mark.secondary):not(.evidence) { border-left-color: var(--pause-border); }
 .facts .finding { display: block; }
 .long .label { display: block; color: var(--text-muted); font-size: var(--font-size-xs); }
+.trace .pair-icon { vertical-align: -2px; margin-right: var(--space-1); color: var(--chart-1); }
+.trace .ev.paired { background: var(--surface-hover); outline: var(--border-width) solid var(--chart-1); }
+.trace .ev.evidence.paired { background: var(--fail-bg); }
+.trace .ev:focus-visible { outline: 2px solid var(--accent); }
+.facts .rule-text { display: block; color: var(--text-muted); }
+.facts .calls { margin: 0; padding-left: 1.6em; }
