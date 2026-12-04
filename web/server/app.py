@@ -96,7 +96,7 @@ def _log_handler(state_dir: Path):
             unknown = sorted(set(request.query_params) - {"offset"})
             if unknown:
                 raise ParamError(f"unknown parameter: {', '.join(unknown)}")
-            if not RUN_ID.match(run):
+            if not RUN_ID.fullmatch(run):  # fullmatch: no trailing newline either
                 raise ParamError("run: not a valid value")
             offset = int(request.query_params.get("offset", "0"))
             if offset < 0:

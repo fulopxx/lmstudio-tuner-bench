@@ -95,8 +95,17 @@ class ServerTest(unittest.TestCase):
         for run in ("a.b", "a:b", "-x", "x" * 65):
             self.assertEqual(self.get(f"/runs/{run}/status").status_code, 422, run)
             self.assertEqual(self.get(f"/runs/{run}/log").status_code, 422, run)
+        for route in routes:  # "$" alone would let a trailing newline through
+            with self.subTest(route=route, run="abc%0A"):
+                self.assertEqual(self.get(route.format("abc%0A")).status_code, 422)
         for run in ("20261203_065828", "x", "a-b_c", "x" * 64):
-            self.assertIsNotNone(RUN_ID.match(run), run)
+            self.assertIsNotNone(RUN_ID.fullmatch(run), run)
+
+    def test_no_pattern_accepts_a_trailing_newline(self):
+        self.assertEqual(self.get("/agent-runs/r1/attempts/x%0A").status_code, 422)  # ID
+        self.assertEqual(self.get("/task-sets/x%0A").status_code, 422)  # ID
+        self.assertEqual(self.get("/agent-runs/r1/attempts/x", params={"model": "m\n"}).status_code, 422)  # ID
+        self.assertEqual(self.get("/models", params={"where": "tool_use\n"}).status_code, 422)  # WHERE
 
     def test_unknown_route_is_404_error_document(self):
         r = self.get("/nothing/here")

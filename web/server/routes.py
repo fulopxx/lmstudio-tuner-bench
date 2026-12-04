@@ -88,7 +88,8 @@ def convert(param: Param, raw: str):
         if not math.isfinite(value) or value < 0:
             raise ParamError(f"{param.name}: must be a finite number, not negative")
         return value
-    if param.pattern is not None and not param.pattern.match(raw):
+    # fullmatch, not match: "$" would also accept a trailing newline ("abc%0A")
+    if param.pattern is not None and not param.pattern.fullmatch(raw):
         raise ParamError(f"{param.name}: not a valid value")
     return raw
 
