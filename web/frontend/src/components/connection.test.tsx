@@ -102,3 +102,50 @@ describe("no answer from the server", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("WEB-75: a page older than the server's build", () => {
+  /** A server whose answers name the build `build()` (null: no header, as without a built interface). */
+  function serve(build: () => string | null) {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      const path = url.replace("/api/v1", "").split("?")[0];
+      const body = path === "/runs/current" ? IDLE : RUNS;
+      const b = build();
+      return new Response(JSON.stringify(body), { status: 200, headers: b ? { "X-Bench-Web-Build": b } : {} });
+    }));
+  }
+
+  it("offers a reload when an answer names another build than the first one, and does not reload by itself", async () => {
+    resetConnection();
+    let build = "aaaa";
+    serve(() => build);
+    const reload = vi.fn();
+    render(
+      <Providers>
+        <MemoryRouter>
+          <ConnectionNotice reload={reload} />
+          <Routes><Route path="/" element={<Overview pollMs={30} />} /></Routes>
+        </MemoryRouter>
+      </Providers>,
+    );
+    await screen.findAllByText(/20261203_065828/);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.queryByText(/older version of the interface/)).toBeNull();
+    build = "bbbb";
+    expect(await screen.findByText(/older version of the interface/)).toBeTruthy();
+    expect(reload).not.toHaveBeenCalled();
+    build = "aaaa"; // stays: this page still runs the old build
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.getByText(/older version of the interface/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reload" }));
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("checks nothing when the answers name no build", async () => {
+    resetConnection();
+    serve(() => null);
+    show(30);
+    await screen.findAllByText(/20261203_065828/);
+    await new Promise((r) => setTimeout(r, 150));
+    expect(screen.queryByText(/older version of the interface/)).toBeNull();
+  });
+});

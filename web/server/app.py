@@ -1,5 +1,6 @@
 """The FastAPI application (architecture section 11): routes built from the route table, the request checks of
 WEB-20 to WEB-22, the direct log read of WEB-08 and the built interface of WEB-46."""
+import hashlib
 import os
 from pathlib import Path
 
@@ -18,6 +19,29 @@ UNSAFE = ("POST", "PUT", "PATCH", "DELETE")
 # only: the server of a worktree showing the runs of the main checkout). It must name the state folder of that command
 # line, otherwise the log and the other documents come from different places.
 ENV_STATE = "BENCH_WEB_STATE"
+BUILD_HEADER = "X-Bench-Web-Build"
+
+
+class BuildId:
+    """WEB-74: the id of the built interface the server serves: a short hash of dist/index.html, which names the
+    hashed assets of its build. Read again when the file changes, so a rebuild under a running server is seen too.
+    None without a build (development with the Vite server)."""
+
+    def __init__(self, index: Path):
+        self.index = index
+        self._key: tuple[int, int] | None = None
+        self._value: str | None = None
+
+    def value(self) -> str | None:
+        try:
+            st = self.index.stat()
+        except OSError:
+            return None
+        key = (st.st_mtime_ns, st.st_size)
+        if key != self._key:
+            self._value = hashlib.sha256(self.index.read_bytes()).hexdigest()[:16]
+            self._key = key
+        return self._value
 
 
 def default_state_dir() -> Path:
@@ -34,6 +58,7 @@ def create_app(cli: BenchCli | None = None, state_dir: Path | None = None, port:
     origins = {f"http://{h}" for h in hosts} | (set(DEV_ORIGINS) if dev else set())
 
     app = FastAPI(title="lmstudio-tuner-bench", docs_url=None, redoc_url=None, openapi_url=None)
+    build = BuildId(dist / "index.html")
 
     @app.middleware("http")
     async def check_request(request: Request, call_next):
@@ -43,7 +68,11 @@ def create_app(cli: BenchCli | None = None, state_dir: Path | None = None, port:
         origin = request.headers.get("origin")
         if request.method in UNSAFE and origin is not None and origin not in origins:
             return JSONResponse(server_error("refused: foreign Origin header"), status_code=403)
-        return await call_next(request)  # WEB-22: no CORS middleware, so no CORS headers
+        response = await call_next(request)  # WEB-22: no CORS middleware, so no CORS headers
+        build_id = build.value()
+        if build_id and request.url.path.startswith(PREFIX + "/"):
+            response.headers[BUILD_HEADER] = build_id  # WEB-74: the page compares it with its own (WEB-75)
+        return response
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):

@@ -453,7 +453,7 @@ every route and does not import the core functions; a route and its CLI command 
 ## 11. Web interface (planned, steps E and F)
 
 Agreed on 2026-12-03, before any code of the web interface. Requirements: [requirements](requirements.md), section 12
-(WEB-01 to WEB-73). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
+(WEB-01 to WEB-75). The web interface lives in `web/`; it does no measurement, evaluation or control logic of its own
 and can do no more than the command line (section 1).
 
 ### 11.1 Decisions
@@ -556,6 +556,13 @@ an answer. Without one, the polled views ask again every 3 s, for 2 minutes at m
 offers "Try again now". The button and the first answer after a loss load every view's data again. The interface
 cannot start the server, because a browser page cannot start a process on the machine; the notice names the command
 that starts it. Runs go on independently of the server (WEB-10).
+
+**When the page is older than the server's build** (WEB-74, WEB-75): a page left open keeps the code it was loaded
+with; reconnecting loads its data again, not its code. Every API answer therefore carries the header
+`X-Bench-Web-Build`, a short hash of the served `dist/index.html` (which names the hashed assets of the build), read
+again when the file changes. The page keeps the value of its first answer; when a later answer names another build,
+the notice under the header offers a reload. It never reloads by itself, so nothing typed into the page is lost.
+Without a build (development with the Vite server) there is no header and no check.
 
 ### 11.7 Answers and errors
 

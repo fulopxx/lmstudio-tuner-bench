@@ -458,7 +458,7 @@ kapcsolóval, és nem importálja a core függvényeit; egy útvonal és a CLI-p
 ## 11. Webes felület (tervezett, E és F lépés)
 
 Elfogadva 2026-12-03-án, a webes felület kódja előtt. Követelmények: [követelmények](requirements.hu.md), 12. pont
-(WEB-01–WEB-73). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
+(WEB-01–WEB-75). A webes felület a `web/` mappában van; saját mérési, kiértékelési vagy vezérlési logikája nincs, és
 nem tud többet a parancssornál (1. pont).
 
 ### 11.1 Döntések
@@ -563,6 +563,13 @@ nélkül a lekérdezett nézetek 3 mp-enként, de legfeljebb 2 percig kérdeznek
 jelenik meg „Újrapróbálás most” gombbal. A gomb és a kiesés utáni első válasz minden nézetadatot újratölt. A felület a
 szervert nem tudja elindítani, mert egy böngészőoldal nem indíthat folyamatot a gépen; az értesítés az indító parancsot
 nevezi meg. A futások a szervertől függetlenül folytatódnak (WEB-10).
+
+**Ha az oldal régebbi, mint a szerver buildje** (WEB-74, WEB-75): egy nyitva hagyott oldal azt a kódot futtatja,
+amellyel betöltődött; az újracsatlakozás az adatait tölti újra, a kódját nem. Ezért minden API-válasz tartalmazza az
+`X-Bench-Web-Build` fejlécet: a kiszolgált `dist/index.html` rövid hash-ét (ez a fájl nevezi meg a build hash-elt
+fájljait), amelyet a szerver a fájl változásakor újraszámol. Az oldal megjegyzi az első válasza értékét; ha egy későbbi
+válasz más buildet nevez meg, a fejléc alatti értesítés újratöltést ajánl fel. Magától sosem tölt újra, így semmi nem
+vész el abból, amit az oldalba beírtak. Build nélkül (fejlesztés a Vite-szerverrel) nincs fejléc és nincs ellenőrzés.
 
 ### 11.7 Válaszok és hibák
 

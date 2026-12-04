@@ -160,5 +160,7 @@
   "evaluate.chart.note": "Point size: context length. The front comes from bench evaluate: no other configuration of the model needs less VRAM and less time.",
   "evaluate.chart.missing": "{n} configurations without an estimate or a VRAM peak are not drawn.",
   "evaluate.col.pareto": "Pareto",
-  "evaluate.onFront": "front"
+  "evaluate.onFront": "front",
+  "connection.stale": "This page runs an older version of the interface than the server serves; reload it to see the current one.",
+  "connection.reload": "Reload"
 }

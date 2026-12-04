@@ -168,6 +168,29 @@ class ServerTest(unittest.TestCase):
                 TestClient(create_app(cli=self.cli, dist=self.dist), base_url=BASE) as c:
             self.assertEqual(c.get("/api/v1/runs/r1/log").json()["lines"], ["from the other checkout"])
 
+    # ---- build id (WEB-74)
+    def test_web_74_every_api_answer_names_the_build(self):
+        import os
+        from web.server.app import BUILD_HEADER, create_app
+        self.assertNotIn(BUILD_HEADER, self.get("/runs").headers)  # no build: development with the Vite server
+        self.dist.mkdir()
+        index = self.dist / "index.html"
+        index.write_text('<script src="/assets/index-aaaa.js"></script>', encoding="utf-8")
+        with TestClient(create_app(cli=self.cli, state_dir=self.state, dist=self.dist), base_url=BASE) as c:
+            first = c.get("/api/v1/runs").headers.get(BUILD_HEADER)
+            self.assertTrue(first)
+            self.assertEqual(c.get("/api/v1/nothing").headers.get(BUILD_HEADER), first)  # error answers too
+            self.assertEqual(c.get("/api/v1/runs/x/evaluation", params={"in_tokens": "many"}).headers.get(BUILD_HEADER),
+                             first)
+            self.assertNotIn(BUILD_HEADER, c.get("/").headers)  # only the API
+            index.write_text('<script src="/assets/index-bbbb.js"></script>', encoding="utf-8")  # a rebuild
+            st = index.stat()
+            os.utime(index, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000_000))
+            second = c.get("/api/v1/runs").headers.get(BUILD_HEADER)
+            self.assertTrue(second)
+            self.assertNotEqual(second, first)
+            self.assertEqual(c.get("/api/v1/runs").headers.get(BUILD_HEADER), second)
+
     # ---- built interface (WEB-46)
     def test_web_46_serves_the_built_interface_with_fallback(self):
         from web.server.app import create_app

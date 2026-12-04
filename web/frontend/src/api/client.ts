@@ -3,6 +3,9 @@
 
 import { reportAnswer, reportNoAnswer } from "./connection";
 
+/** WEB-74: the build of the interface the server serves, on every API answer */
+export const BUILD_HEADER = "X-Bench-Web-Build";
+
 export const API = "/api/v1";
 export const KNOWN_SCHEMA_VERSION = 1;
 
@@ -43,7 +46,7 @@ export async function getDoc<T extends { schema_version: number }>(route: string
     reportNoAnswer(); // e.g. the development proxy answering for a server that is down
     throw new ApiError(`answer of ${route} is not JSON (HTTP ${res.status})`, route, res.status, "network");
   }
-  reportAnswer();
+  reportAnswer(res.headers.get(BUILD_HEADER));
   const d = doc as { schema_version?: unknown; error?: { message?: unknown } };
   if (d && typeof d === "object" && d.error && typeof d.error === "object") {
     throw new ApiError(String(d.error.message ?? "error"), route, res.status, "error");

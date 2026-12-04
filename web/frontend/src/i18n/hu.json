@@ -160,5 +160,7 @@
   "evaluate.chart.note": "Pontméret: kontextushossz. A frontot a bench evaluate adja: a modell egyik másik konfigurációja sem igényel kevesebb VRAM-ot és kevesebb időt is.",
   "evaluate.chart.missing": "{n} konfiguráció becslés vagy VRAM-csúcs nélkül, ezek nem jelennek meg.",
   "evaluate.col.pareto": "Pareto",
-  "evaluate.onFront": "front"
+  "evaluate.onFront": "front",
+  "connection.stale": "Ez az oldal a felület régebbi verzióját futtatja, mint amit a szerver kiszolgál; töltsd újra az aktuálishoz.",
+  "connection.reload": "Újratöltés"
 }
