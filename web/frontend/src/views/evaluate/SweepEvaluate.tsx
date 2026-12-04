@@ -96,7 +96,7 @@ export function SweepEvaluate({ run, refresh }: { run: string; refresh: number }
                 <thead>
                   <tr>
                     <th>{t("measure.col.model")}</th><th className="num">{t("evaluate.col.ctx")}</th>
-                    <th>{t("evaluate.col.config")}</th><th>KV</th><th className="num">offload</th>
+                    <th>{t("evaluate.col.config")}</th><th>{t("evaluate.col.kv")}</th><th className="num">{t("evaluate.col.offload")}</th>
                     <th className="num">{t("measure.col.decode")}</th><th className="num">{t("evaluate.col.est")}</th>
                     <th>{t("evaluate.col.flags")}</th><th>{t("evaluate.col.alternative")}</th>
                   </tr>
@@ -135,8 +135,8 @@ export function SweepEvaluate({ run, refresh }: { run: string; refresh: number }
                 <thead>
                   <tr>
                     <th>{t("evaluate.col.config")}</th><th>{t("measure.col.state")}</th>
-                    <th className="num">{t("evaluate.col.ctx")}</th><th>KV</th><th className="num">offload</th>
-                    <th className="num">batch</th><th className="num">prompt t/s</th>
+                    <th className="num">{t("evaluate.col.ctx")}</th><th>{t("evaluate.col.kv")}</th><th className="num">{t("evaluate.col.offload")}</th>
+                    <th className="num">{t("evaluate.col.batch")}</th><th className="num">{t("evaluate.col.prompt")}</th>
                     <th className="num">{t("measure.col.decode")}</th><th className="num">{t("evaluate.col.vramPeak")}</th>
                     <th className="num">{t("evaluate.col.est")}</th><th>{t("evaluate.col.flags")}</th>
                     <th>{t("evaluate.col.pareto")}</th>

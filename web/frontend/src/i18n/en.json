@@ -162,5 +162,9 @@
   "evaluate.col.pareto": "Pareto",
   "evaluate.onFront": "front",
   "connection.stale": "This page runs an older version of the interface than the server serves; reload it to see the current one.",
-  "connection.reload": "Reload"
+  "connection.reload": "Reload",
+  "evaluate.col.kv": "KV",
+  "evaluate.col.offload": "offload",
+  "evaluate.col.batch": "batch",
+  "evaluate.col.prompt": "prompt t/s"
 }

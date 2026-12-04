@@ -162,5 +162,9 @@
   "evaluate.col.pareto": "Pareto",
   "evaluate.onFront": "front",
   "connection.stale": "Ez az oldal a felület régebbi verzióját futtatja, mint amit a szerver kiszolgál; töltsd újra az aktuálishoz.",
-  "connection.reload": "Újratöltés"
+  "connection.reload": "Újratöltés",
+  "evaluate.col.kv": "KV",
+  "evaluate.col.offload": "offload",
+  "evaluate.col.batch": "batch",
+  "evaluate.col.prompt": "prompt t/s"
 }

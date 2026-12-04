@@ -39,7 +39,7 @@ export function sizeOf(rows: EvalRow[]): (ctx: number | null) => number {
   return (ctx) => 8 + 3 * Math.max(0, ctx === null ? 0 : ctxs.indexOf(ctx));
 }
 
-type Texts = { front: string; other: string; x: string; y: string; ctx: string; flags: string };
+type Texts = { front: string; other: string; x: string; y: string; ctx: string; kv: string; offload: string; flags: string };
 
 /** The ECharts option of one model; pure, so that the tests can read it. */
 export function paretoOption(rows: EvalRow[], c: ChartColors, tx: Texts) {
@@ -64,7 +64,7 @@ export function paretoOption(rows: EvalRow[], c: ChartColors, tx: Texts) {
         const r = p.data?.row;
         if (!r) return "";
         return `<strong>${r.est_s} s</strong> · ${r.vram_peak} MiB<br/>${escape(r.config)}<br/>`
-          + `${escape(tx.ctx)} ${r.ctx ?? "–"} · KV ${escape(r.kv ?? "–")} · offload ${r.offload ?? "–"}`
+          + `${escape(tx.ctx)} ${r.ctx ?? "–"} · ${escape(tx.kv)} ${escape(r.kv ?? "–")} · ${escape(tx.offload)} ${r.offload ?? "–"}`
           + (r.flags.length ? `<br/>${escape(tx.flags)}: ${escape(r.flags.join(", "))}` : "");
       },
     },
@@ -91,7 +91,8 @@ export function ParetoChart({ analysis, first }: { analysis: Record<string, Eval
   const missing = rows.filter((r) => r.est_s === null || r.vram_peak === null).length;
   const option = useMemo(() => paretoOption(rows, themeColors(), {
     front: t("evaluate.chart.front"), other: t("evaluate.chart.other"), x: t("evaluate.col.vramPeak"),
-    y: t("evaluate.col.est"), ctx: t("evaluate.col.ctx"), flags: t("evaluate.col.flags"),
+    y: t("evaluate.col.est"), ctx: t("evaluate.col.ctx"), kv: t("evaluate.col.kv"), offload: t("evaluate.col.offload"),
+    flags: t("evaluate.col.flags"),
   }), [rows, scheme, t]); // the scheme changes the colours
 
   if (!models.length) return null;
