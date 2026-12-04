@@ -169,6 +169,39 @@ describe("Measure, finished and refused", () => {
     expect(screen.queryByText(/about .* left/)).toBeNull();
   });
 
+  it("WEB-80: a finished run links its Evaluate view; an active or resumable one does not", async () => {
+    const done = { ...SWEEP, state: "done", alive: false, finished: true, requested: null, current: null };
+    mockServer((c) => c.path.endsWith("/status") ? { body: done } : undefined);
+    show(done.run, 100000);
+    expect(await screen.findByText("This run has finished; its results are in the Evaluate view.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Open the Evaluate view/ }).getAttribute("href")).toBe(`/runs/${done.run}/evaluate`);
+    vi.unstubAllGlobals();
+    for (const st of [SWEEP, { ...done, state: "paused" }]) {
+      mockServer((c) => c.path.endsWith("/status") ? { body: st } : undefined);
+      const view = show(st.run, 100000);
+      await within(view.container).findByRole("heading", { level: 1, name: "Measure · sweep" });
+      expect(within(view.container).queryByRole("link", { name: /Open the Evaluate view/ })).toBeNull();
+      view.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("WEB-81: an agent run recorded without attempts says so instead of 'nothing finished yet'", async () => {
+    const old = { ...SV, run: "20261127_022416", kind: "agent", state: "done", alive: false, gone: false, finished: true,
+      requested: null, total: null, attempts_done: null, attempts_total: null, last_attempts: [], current: null };
+    mockServer((c) => c.path.endsWith("/status") ? { body: old } : undefined);
+    show(old.run, 100000);
+    expect(await screen.findByText("The state of this run lists no finished attempt.")).toBeTruthy();
+    expect(screen.queryByText("Nothing finished yet.")).toBeNull();
+    expect(screen.getByRole("link", { name: /Open the Evaluate view/ }).getAttribute("href")).toBe(`/runs/${old.run}/evaluate`);
+  });
+
+  it("WEB-81: an active run with nothing finished says 'nothing finished yet'", async () => {
+    mockServer((c) => c.path.endsWith("/status") ? { body: { ...AGENT, sequence: undefined, last_attempts: [] } } : undefined);
+    show(AGENT.run, 100000);
+    expect(await screen.findByText("Nothing finished yet.")).toBeTruthy();
+  });
+
   it("an unknown run shows the refusal of the command line", async () => {
     mockServer((c) => c.path.endsWith("/status")
       ? { status: 409, body: { ...SV, error: { message: "no run 19990101_000000 (see `bench runs`)", code: 2 } } } : undefined);
