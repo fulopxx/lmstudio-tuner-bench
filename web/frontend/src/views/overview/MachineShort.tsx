@@ -1,13 +1,15 @@
 // Machine in short: the summary of `bench check`, refreshed on request only and not while a run is active, because
 // the check samples the GPU (web concept, Overview).
-import { RefreshCw, TriangleAlert } from "lucide-react";
+import { ChevronRight, RefreshCw, TriangleAlert } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 import { ApiError, getDoc } from "../../api/client";
 import type { CheckDoc, Finding } from "../../api/types";
 import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { useI18n } from "../../i18n/i18n";
 
-/** The failed checks, then the warnings, each with the core's own text; the full list is in the Machine view (E7).
+/** The failed checks, then the warnings, each with the core's own text; the full list is in the Machine view (WEB-92),
+ *  linked from the panel (WEB-99).
  *  A deviation from the visual reference, which shows the counts only (requirements section 12). */
 export function problems(check: CheckDoc): Finding[] {
   return [...check.findings.filter((f) => f.level === "fail"), ...check.findings.filter((f) => f.level === "warn")];
@@ -37,6 +39,7 @@ export function MachineShort({ runActive }: { runActive: boolean }) {
       <div className="panel-head">
         <h2>{t("overview.machine")}</h2>
         <div className="actions">
+          <Link className="btn small" to="/machine">{t("overview.machineDetails")} <ChevronRight size={14} aria-hidden="true" /></Link>
           <button type="button" className="btn small" onClick={run} disabled={busy || runActive}>
             <RefreshCw size={14} aria-hidden="true" /> {t(busy ? "overview.checking" : "overview.check")}
           </button>

@@ -265,3 +265,15 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
   .attempt-cols > .side { position: sticky; top: var(--space-4); max-height: calc(100vh - 2 * var(--space-4));
     overflow-y: auto; align-content: start; }
 }
+
+/* Machine and Models views (step E7) */
+.btn-row.end { justify-content: flex-end; }
+.thresholds { display: grid; gap: var(--space-2); }
+.thresholds .field { display: grid; grid-template-columns: 1fr 7em 3em; }
+.thresholds .input { width: 100%; text-align: right; }
+.machine-cols { align-items: start; }
+.machine-cols .lead { margin-bottom: var(--space-3); }
+.filters { margin: 0 0 var(--space-3); }
+.input.search { width: 16em; }
+.table .center { text-align: center; }
+.table td .tag { margin-left: var(--space-2); }

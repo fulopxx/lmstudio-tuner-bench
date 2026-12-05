@@ -107,6 +107,13 @@ describe("Overview", () => {
     expect(await screen.findByText("Ready for a run.")).toBeTruthy();
     expect(screen.getByText("1 warnings")).toBeTruthy();
   });
+
+  it("WEB-99: the machine panel links the Machine view", async () => {
+    mockServer({ "/runs/current": { body: IDLE }, "/runs": { body: { ...SV, runs: RUNS } } });
+    show(100000);
+    await screen.findByText("No active run.");
+    expect(screen.getByRole("link", { name: /Machine details/ }).getAttribute("href")).toBe("/machine");
+  });
 });
 
 describe("machine in short", () => {

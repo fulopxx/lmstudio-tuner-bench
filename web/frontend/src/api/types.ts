@@ -141,5 +141,20 @@ export type AttemptDoc = {
 export type LogDoc = { schema_version: number; run: string; offset: number; size: number; lines: string[] };
 
 /** `bench check` */
-export type Finding = { check: string; level: "ok" | "warn" | "fail" | string; detail: string };
-export type CheckDoc = { schema_version: number; ready: boolean; findings: Finding[] };
+export type Finding = { check: string; level: "ok" | "warn" | "fail" | string; detail: string; value?: unknown };
+/** GET /machine/check: `bench check`, with the thresholds it used (IF-20) */
+export type CheckDoc = { schema_version: number; ready: boolean; findings: Finding[]; min_free_mib?: number; max_util?: number };
+
+/** One model of GET /models (`bench models list`, CR-20 to CR-23); own tags of `configs/models.local.json` come as
+ *  further fields */
+export type ModelRow = {
+  key: string; type?: string; vision?: boolean; tool_use?: boolean; architecture?: string; params?: string;
+  quantization?: string; max_context?: number; size_bytes?: number; first_seen?: string; baseline?: boolean;
+  new?: boolean; [tag: string]: unknown;
+};
+export type ModelsDoc = { schema_version: number; where: string | null; new_days: number | null; models: ModelRow[] };
+
+/** GET /commands (`bench commands`, CL-08): the command tree with every option, its default and description */
+export type CommandOption = { name: string; type: string; default: unknown; const?: unknown; description: string };
+export type CommandNode = { name: string; path: string; options: CommandOption[]; commands: CommandNode[] };
+export type CommandsDoc = CommandNode & { schema_version: number };
