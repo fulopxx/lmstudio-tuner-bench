@@ -864,10 +864,10 @@ Python-rész csak a standard könyvtárat használja.
 ellenőrzés egy kis modellel: indítás, szünet, leállítás és folytatás a webről, a `web` forrás a `bench status`
 kimenetében, a szerver újraindítása futás közben (WEB-10, WEB-11, WEB-30).
 
-**Nyitott, még nem követelmény:** az export formátuma (a webes koncepció C15 jelöltje: Markdown és CSV a core-ból, vagy
-grafikonos Excel-munkafüzet, amelyhez új függőség kell, például az `openpyxl`; az export tervezésekor dől el); becsült
+**Nyitott, még nem követelmény:** becsült
 futásidő az indítás előtt (C5), a kezdő rács mért idejével együtt (K3); a „dashboard nyitva volt” jelző és a böngésző
-terhelése (1. pont, roadmap 12. feladat); a webes tesztek futtatása a CI workflow-ban.
+terhelése (1. pont, roadmap 12. feladat); a webes tesztek futtatása a CI workflow-ban. Az export formátuma
+2026-12-05-én eldőlt (13. pont).
 
 **Eltérések a látványtervtől, később visszatérünk rájuk (E4 lépés, 2026-12-03):**
 
@@ -894,3 +894,111 @@ terhelése (1. pont, roadmap 12. feladat); a webes tesztek futtatása a CI workf
   környezet-panel csak a GGUF runtime-ot mutatja (WEB-95). A Modellek nézetben (E7 lépés) nincs kijelölés és nincsenek
   nézőpont-oszlopok (ezek a Terv lépéssel jönnek, F lépés), és nem látszik, honnan jön egy képesség (LM Studio vagy
   saját címke; a core összefésüli őket), sem a regiszter-pillanatkép dátuma: mindkettőhöz core-változás kell.
+
+## 13. Az eredmények felhasználása: export, futásannotációk, modellismertető és ajánló (tervezett)
+
+A tulajdonossal egyeztetve 2026-12-05-én. Lefedi a roadmap E lépésének és 11. feladatának exportját, a
+futásannotációkat (32. feladat), a modellismertetőt (29. feladat) és az ajánlót (33. feladat). Sorrend: előbb a core és
+a parancssor, utána a webes nézetek, miután a drótvázuk (WD-01) és a core-interfész egyeztetve van. Állapot
+2026-12-05-én (tény): nincs exportparancs; a `bench evaluate` és a `bench agent report` hívásonként egy Markdown- és egy
+JSON-riportot ír; a futások nem jelölhetők, nem címkézhetők és nem zárhatók ki; nincs több futáson átívelő nézet; a
+modellpontszámokból csak az `infra_error` próbálkozások maradnak ki (hibataxonómia).
+
+**Döntések**
+
+| # | Téma | Döntés | Indok |
+|---|---|---|---|
+| 1 | Egy export-adatmodell | A core elnevezett táblákat állít elő oszlopleírással (név, típus, mértékegység, rövid angol leírás); formátumonként egy író ebből dolgozik | Egy forrás minden formátumnak, az oszlop-szószedetnek, a modellismertetőnek és később az MCP-szervernek (28. feladat) |
+| 2 | Az E lépés formátumai | `xlsx`, `csv`, `md` és `json`. Később: az ajánlott beállítás LM Studio preset fájlként (miután kiderült, milyen fájlt importál az LM Studio), DOT az eszközátmenet-gráffal (17. feladat), OpenTelemetry spanek (FA-14); a Parquet vagy DuckDB a 27. feladattal kerül újra elő. Saját HTML- vagy PDF-riport helyett a webes nézetek nyomtatható stílusa | A négy formátum lefedi a táblázatkezelő-felhasználókat, az eszközöket, a megosztást és a felületeket; a többi a saját funkciójára vagy igényre vár |
+| 3 | Könyvtár az `xlsx`-hez | XlsxWriter, opcionális függőség, rögzített verzióval, a tulajdonos telepíti; `openpyxl` csak akkor, ha egy munkafüzetet valaha vissza is kell olvasni | Csak írás: natív grafikonok, Excel-táblázatok és feltételes formázás; a többi formátumhoz nem kell függőség |
+| 4 | Statisztika a munkafüzetben | A core által számolt értékként kerül be, sosem Excel-képletként | Minden számnak egy igazságforrása van |
+| 5 | Eredmények kizárása | Annotáció az eredmények mellett, sosem az eredményfájlok törlése vagy módosítása; visszafordítható, indokkal | Egy kizárás hatása mindig összevethető a teljes adattal |
+| 6 | Kizárás és szűrés | A kizárás tárolt döntés az adat érvényességéről, és mindenhol érvényes; a szűrés egy kérdés feltétele (képesség, VRAM, kontextus), és nem tárolódik | Ha a kettő összemosódik, nem látszik, miért hiányzik egy futás |
+| 7 | Az ajánló bemenete | Először egy előre megadott feladatprofil, listából választva; később több profil egyszerre; szabad szöveges leírás utoljára, és akkor is csak javasolt profilként, amit a felhasználó megerősít | Az alap nyelvi modell nélkül működik; a logika determinisztikus marad a core-ban |
+| 8 | Feladatprofilok | Verziózott konfigurációs fájl a repóban, mint a `configs/sampling.json` | A profilok és a súlyaik láthatók és átnézhetők |
+| 9 | Az ajánló jelölt modelljei | Alapból a telepített modellek; kérésre minden valaha mért modell; a felhasználó által megadott részhalmaz | Egy már nem letöltött modell alapból nem hasznos válasz |
+
+**Export**
+
+| ID | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| EX-01 | A `bench export` parancsnak a megadott futások (egy vagy több futásazonosító) tábláit a `--format` kapcsolóval választott formátumban (`xlsx`, `csv`, `md`, `json`) kell kiírnia | Egy parancs minden formátumhoz; több futás egy fájlban az összehasonlításokhoz (27. feladat) | test | ⚪ |
+| EX-02 | Minden nyers tábla minden sorának tartalmaznia kell a futásazonosítót, a futás fajtáját és a modellkulcsot | Több futás sorai egy fájlban is elkülönülnek | test | ⚪ |
+| EX-03 | Egy sweep-job betöltési és mintavételi beállításainak beállításonként egy oszlopként kell megjelenniük, a beállítás nevével, az eredménysorokból véve, nem rögzített listából | Egy új beállítás (speculative decoding, 24. feladat) kódváltozás nélkül megjelenik | test | ⚪ |
+| EX-04 | Minden exportnak meg kell neveznie az export sémaverzióját | Az olvasók észreveszik a megváltozott formátumot (mint a `schema_version`, IF-23) | test | ⚪ |
+| EX-05 | Egy tesztnek el kell buknia, ha egy exporttábla egyik oszlopának nincs leírása az oszlop-metaadatokban | A munkafüzet és a felületek szószedete teljes marad | test | ⚪ |
+| EX-06 | Az `xlsx` munkafüzetnek legyen Leírás lapja a futásazonosítókkal, az export dátumával, az eszköz- és sémaverziókkal, a taxonómia verziójával, a feladatkészlet hash-ével, a futások környezeti adataival, az export kapcsolóival, az oszlop-szószedettel és a szabályleírásokkal | Egy munkafüzet önmagában is érthető és visszakereshető | test | ⚪ |
+| EX-07 | Az `xlsx` munkafüzetnek legyen Összegzés lapja modellenként és futásonként egy sorral: sweepnél az ajánlott konfiguráció a becsült másodperceivel és a csúcs-VRAM-mal, agent-futásnál a pass rate a 95 %-os Wilson-intervallummal, a csendes hibák és a leggyakoribb kategória, valamint a core szöveges következtetései | A válasz annak, aki a nyers adatot nem akarja nézni | test | ⚪ |
+| EX-08 | Az `xlsx` munkafüzet minden nyers táblájának saját lapon, Excel-táblázatként kell lennie, szűrővel és rögzített fejléccel, a számokat számcellaként tárolva | Saját szűrők és pivotok; a számokat a magyar területi beállítás sem olvassa félre | test | ⚪ |
+| EX-09 | Az `xlsx` munkafüzetnek legyen Grafikonok lapja natív grafikonokkal a nyers táblák fölött: becsült másodperc a csúcs-VRAM függvényében modellenként, pass rate az intervallumával modellenként, hibák kategóriánként modellenként, és egy modell × kategória tábla színskálával | A grafikonok élők maradnak, ha az olvasó szűr vagy szerkeszt | test | ⚪ |
+| EX-10 | Ha egy eredményszöveg (válasz, eszközeredmény, prompt) hosszabb 1000 karakternél, az exportnak le kell rövidítenie és rövidítettként jelölnie; a trace eseményeit csak `--with-events` mellett szabad exportálni | Egy Excel-cellába legfeljebb 32 767 karakter fér; a trace-ek használhatatlanná tennék a munkafüzetet | test | ⚪ |
+| EX-11 | A nyers táblák fejléce minden nyelven az angol oszlopazonosító legyen; a Leírás és az Összegzés lap és az `md` összefoglaló kövesse a `--lang` kapcsolót (`en`, `hu`) | Az azonosítók gépileg olvashatók maradnak; az olvasható részek az olvasóhoz igazodnak | test | ⚪ |
+| EX-12 | A `csv` formátumnak táblánként egy UTF-8 fájlt kell írnia bájtsorrend-jelzővel (BOM), tizedesponttal | Eszközöknek (pandas, R, más táblázatkezelők); Excel-felhasználóknak a munkafüzet a formátum | test | ⚪ |
+| EX-13 | Az `md` formátumnak egy összefoglalót kell írnia az Összegzés lap tábláival és a core következtetéseivel, grafikonok nélkül | Megosztható szöveg issue-khoz, README-khez, üzenetekhez | test | ⚪ |
+| EX-14 | Ha az XlsxWriter nincs telepítve, a `bench export --format xlsx` parancsnak a rögzített verziót telepítő paranccsal kell leállnia, a többi formátumnak pedig nélküle is működnie kell | A függőség opcionális, és a tulajdonos telepíti | test | ⚪ |
+| EX-15 | Egy kizárt futás vagy futás és modell minden nyers sorának tartalmaznia kell a kizárást és annak indokát, és a Leírás lapnak fel kell sorolnia a kizárásokat | Az olvasó látja, mit hagy ki a modellismertető (RA-03) | test | ⚪ |
+
+**Futásannotációk** (32. feladat; a futásjelölés planning-jegyzete, kizárással bővítve)
+
+| ID | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| RA-01 | A parancssornak egy futást az azonosítója alapján ki kell tudnia tűzni és a kitűzést visszavonni, és a `bench runs` minden sorában meg kell jelennie egy `pinned` mezőnek | A gyakran keresett futások gyorsan megtalálhatók, minden felületen | test | ⚪ |
+| RA-02 | A parancssornak egy futás címkéjét (szabad szöveg, legfeljebb 80 karakter) be kell tudnia állítani, módosítani és törölni, és a `bench runs` parancsnak meg kell mutatnia | Választ ad arra, hogy „melyik futás is volt az?” | test | ⚪ |
+| RA-03 | A parancssornak egy futást, vagy egy futás egy modelljét, ki kell tudnia zárni indokkategóriával (`gpu_contention`, `wrong_settings`, `aborted_manually`, `other`) és szabad szöveges indokkal, mindkettő kötelező, és rögzítenie kell a dátumot | Egy külső ok miatt torzult eredmény ne számítson, és az ok olvasható legyen | test | ⚪ |
+| RA-04 | A parancssornak egy kizárást vissza kell tudnia vonni, és az annotációknak minden kizárást és visszavonást a dátumával együtt meg kell őrizniük | Egy kizárás visszafordítható, és az előzménye visszakövethető | test | ⚪ |
+| RA-05 | Egyetlen annotációs parancs sem módosíthat fájlt a `results/` alatt | 5. döntés: a nyers adat teljes marad | test | ⚪ |
+| RA-06 | Ha egy annotációs parancs olyan futásazonosítót kap, amelyet a `bench runs` nem listáz, hibával el kell utasítania | Nem létező futás nem kaphat annotációt | test | ⚪ |
+| RA-07 | A `bench runs` parancsnak szűrnie kell kitűzés, kizárás és a címke egy része szerint | A futáslista szűrői a core-ból jönnek | test | ⚪ |
+| RA-08 | A core-nak kizárás nélkül meg kell jelölnie azt a futást vagy futás és modell párt, amelynek környezete, feladatkészlet-hash-e, mintavételi profilja vagy harness-verziója eltér ugyanazon modell és fajta többi futásától | A lehet, hogy nem összevethető eredmények látszanak; kizárni csak a tulajdonos zár ki | test | ⚪ |
+
+**Modellismertető** (29. feladat)
+
+| ID | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| MO-01 | A `bench overview` parancsnak minden hívásnál a regiszterből, az összes eredményfájlból és az annotációkból kell kiszámolnia az ismertetőt, és nem tarthat másolatot az eredményekről | Egy új modell vagy futás azonnal megjelenik; nincs második igazságforrás | test | ⚪ |
+| MO-02 | Az ismertetőnek modellenként meg kell mutatnia: a képességeket a forrásukkal (LM Studio, modellkártya, saját címke), a mintavételi profilt, a saját címkéket, az ajánlott betöltési beállításokat a sebességgel és a VRAM-mal, valamint az agent- és minőségi eredményeket az intervallumaikkal | A 29. feladathoz egyeztetett tartalom | test | ⚪ |
+| MO-03 | Az ismertetőnek ki kell hagynia minden kizárt futást és futás és modell párt, a `--all-data` kapcsolóval pedig be kell vennie őket | A kizárások érvényesek; hatásuk összevethető a teljes adattal | test | ⚪ |
+| MO-04 | A `--explain` kapcsolóval az ismertetőnek minden értéknél meg kell neveznie a futásokat, amelyekből az érték jön, a dátumukkal, és a kizárt futásokat az indokukkal | Minden szám visszavezethető a bizonyítékára | test | ⚪ |
+| MO-05 | Az ismertető több futás agent-eredményét csak akkor vonhatja össze, ha a feladatkészlet-hash, a mintavételi profil és a harness-verzió egyezik, a többit külön sorokban kell mutatnia | Másképp mért eredmények nem átlagolódnak | test | ⚪ |
+| MO-06 | Az ismertetőnek a sebességértékeket egy modell legújabb környezetének futásaiból kell számolnia, a régebbi környezeteket előzményként kell mutatnia | A sebesség függ a runtime-, a driver- és az LM Studio-verziótól; ehhez kell a hardver-ujjlenyomat (roadmap, tervezett fejlesztések) | test | ⚪ |
+| MO-07 | Az ismertető egy modell gyengeségét (hibakategória, csendes hibák, lánchossz) csak akkor állíthatja, ha a próbálkozások száma és az intervallum felső széle megfelel egy konfigurációs fájl küszöbeinek, a gyengébb jeleket pedig „gyanú, kevés adat” jelöléssel kell mutatnia | A „mire nem megbízható” csak akkor hasznos, ha az adat alátámasztja | test | ⚪ |
+| MO-08 | Minden állított gyengeség mellett az ismertetőnek meg kell mutatnia a core mitigációit az adott kategóriához | A felhasználó megtudja, mit tehet, ha mégis ezt a modellt használja | test | ⚪ |
+| MO-09 | A modellkártyáról vett korlátokat a forrásukkal és a mért gyengeségektől elkülönítve kell mutatni | A kártya állításai nem mérések | review | ⚪ |
+
+**Ajánló** (33. feladat)
+
+| ID | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| AD-01 | Egy feladatprofilnak legyen azonosítója, angol és magyar neve, kemény feltételei, súlyozott mutatói, és mutatónként az eredmény, amelyből a mutató jön | 8. döntés; a felület profillistája ebből jön | test | ⚪ |
+| AD-02 | A `bench advise --profile <id>` parancsnak a kemény feltételeknek megfelelő jelölt modelleket kell visszaadnia a súlyozott mutatók szerint rangsorolva | A válasz arra, hogy „melyik modell erre a feladatra?” | test | ⚪ |
+| AD-03 | A jelöltek alapból a telepített modellek legyenek, `--all-measured` mellett minden mért modell, `--models` mellett csak a megadott modellek | 9. döntés | test | ⚪ |
+| AD-04 | Minden jelöltnél, amely egy kemény feltételen elbukik, az ajánlónak meg kell neveznie a feltételt és az értéket, amelyen elbukott | A felhasználó látja, miért hiányzik egy modell | test | ⚪ |
+| AD-05 | Minden ajánlott modellnél az ajánlónak meg kell adnia az ajánlott betöltési beállításokat, a mintavételi profilt, a rangsoroló mutatókat, mutatónként az előnyeit és hátrányait a többi ajánlott modellhez képest, és a gyengeségeit (MO-07) | Több jó válasz is megkülönböztethető | test | ⚪ |
+| AD-06 | Egy válasz minden mutatójánál az ajánlónak meg kell mondania, hogy mért, közvetett (rokon mérés) vagy csak a modellkártyából való, és mért és nem mért értéket nem vonhat össze egy pontszámba | Nincs hamis biztonság ott, ahol semmit nem mértünk (például 3D-tervezés MCP-kapcsolattal a 6. feladat előtt) | test | ⚪ |
+| AD-07 | Ha a legjobb jelöltek intervallumai átfednek, az ajánlónak egy csoportként kell megneveznie őket, egyetlen legjobb nélkül | A bizonytalanságon belüli különbség nem rangsor (27. feladat) | test | ⚪ |
+| AD-08 | Ha a profil egy mutatójához egy jelöltnek nincs adata, az ajánlónak meg kell neveznie a feladatkészletet vagy futást, amely az adatot adná | A hiánytól a pótló futáshoz vezet | test | ⚪ |
+| AD-09 | Az ajánlónak az ismertető adatait (MO-01–MO-07) kell használnia, ugyanazokkal a kizárásokkal | Az adat egyetlen kiértékelése | test | ⚪ |
+| AD-10 | A `bench advise` parancsnak el kell fogadnia csak az adott hívásra érvényes kizárásokat, tárolás nélkül | Egy kizárás hatásának előnézete, mielőtt megtörténik | test | ⚪ |
+
+**A webes nézetek tervezése**
+
+| ID | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WD-01 | Mielőtt az export, a futásannotációk, a modellismertető vagy az ajánló webes nézete elkészül, legyen róla angol és magyar drótváz, és a tulajdonos hagyja jóvá | A nézetek a kód előtt egyeztetve vannak, mint az E lépés nézetei | review | ⚪ |
+| WD-02 | Mielőtt az ajánló vagy a futásannotációk webes nézetet kapnak, az Áttekintés drótvázát újra kell rajzolni az ajánló belépőjével és a kitűzött, címkézett és kizárt futásokkal, és a tulajdonosnak jóvá kell hagynia | Aki csak ajánlást akar, az első oldalról eljut hozzá | review | ⚪ |
+
+Tervezett webes nézetek (a WEB-követelményeik a tervezésükkor készülnek): Export (futások, formátum és nyelv
+választása, letöltés); Ajánló (profil listából, opcionális modell-részhalmaz, modellenkénti eredmény beállításokkal,
+indokokkal, előnyökkel, hátrányokkal és gyengeségekkel); Annotációk (kizárások indokkal, az RA-08 szerint megjelölt
+futások, visszavonás, a hatás az ajánlásra az AD-10 révén); az Áttekintésben közvetlen belépő az Ajánlóhoz, futásonként
+csillag és címke, és szűrő a kizárt futásokra. Az író nézetek (annotációk) nem tartoznak az E lépésbe, amely csak olvas.
+
+**Ellenőrzési terv:** azonosítónkénti offline tesztek rögzített eredményfájlokkal (több futás, egy kizárt, egy eltérő
+környezet); az `xlsx` munkafüzetet a tulajdonos egyszer megnyitja Excelben (grafikonok, táblázatok, számok magyar
+területi beállítással); élő ellenőrzés a modellismertetőn és az ajánlón a fejlesztőgép futásaival.
+
+**Nyitott, még nem követelmény:** hol legyenek a magyar szabályleírások, amikor a core-nak a `--lang hu` miatt kellenek
+(ma csak a webes felületen, WEB-91); tartalmaznak-e a tárolt sorok olyan adatot, amely mutatja, hogy futás közben más
+program használta a GPU-t (ellenőrizendő, mielőtt az RA-03 automatikus javaslatot kap); egyes sweep-jobok kizárása; az
+MO-07 küszöbei; több profil kombinálása (egy rangsor vagy profilonként egy rangsor egymás mellett); az LM Studio preset
+fájlformátuma; a feladatprofilok első készlete.

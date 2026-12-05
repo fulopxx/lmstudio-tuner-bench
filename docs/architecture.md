@@ -529,7 +529,8 @@ All routes are under `/api/v1`. "Needs" names a core or command line extension t
 | `POST /models/refresh` | `bench models refresh` | F | |
 
 The Plan step builds its forms from `bench commands --json` (defaults, choices, descriptions), so the interface keeps
-no copy of the options. Export (web concept candidate C15) gets its route when its format is decided. Which
+no copy of the options. Export (web concept candidate C15) gets its route when its view is planned; its format was decided on 2026-12-05
+([requirements](requirements.md), section 13). Which
 commands and options each graphical interface uses, has not used yet or deliberately leaves out is generated from
 the route tables into `docs/interface_coverage.md` (WEB-54 to WEB-56).
 

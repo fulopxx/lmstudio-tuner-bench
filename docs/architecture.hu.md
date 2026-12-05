@@ -536,7 +536,7 @@ előbb el kell készülnie.
 
 A Terv lépés az űrlapjait a `bench commands --json` kimenetéből építi (alapértékek, választható értékek, leírások), így
 a felület nem tart saját másolatot a kapcsolókról. Az export (a webes koncepció C15 jelöltje) akkor kap útvonalat, amikor
-a formátuma eldőlt. Hogy az egyes grafikus felületek mely parancsokat és kapcsolókat használják, melyeket még nem,
+a nézete tervezésre kerül; a formátuma 2026-12-05-én eldőlt ([követelmények](requirements.hu.md), 13. pont). Hogy az egyes grafikus felületek mely parancsokat és kapcsolókat használják, melyeket még nem,
 és melyeket hagyják ki szándékosan, azt egy szkript az útvonaltáblákból generálja a `docs/interface_coverage.md`
 dokumentumba (WEB-54–WEB-56).
 

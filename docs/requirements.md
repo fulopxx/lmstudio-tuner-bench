@@ -841,10 +841,10 @@ for another source; `bench status` shows only the active run or the latest sweep
 start, pause, stop and resume from the web, the source `web` in `bench status`, a restart of the server during a run
 (WEB-10, WEB-11, WEB-30).
 
-**Open, not yet requirements:** the export format (web concept C15: Markdown and CSV from the core, or an Excel
-workbook with charts, which needs a new dependency such as `openpyxl`; decided when the export is planned); an
+**Open, not yet requirements:** an
 estimated run time before the start (C5), the measured time of the beginner grid included (K3); the flag "dashboard
-was open" and the browser load (section 1, roadmap task 12); running the web tests in the CI workflow.
+was open" and the browser load (section 1, roadmap task 12); running the web tests in the CI workflow. The export
+format was decided on 2026-12-05 (section 13).
 
 **Deviations from the visual reference, to be revisited (step E4, 2026-12-03):**
 
@@ -870,3 +870,111 @@ was open" and the browser load (section 1, roadmap task 12); running the web tes
   the environment panel shows only the GGUF runtime (WEB-95). The Models view (step E7) has no selection and no
   viewpoint columns (they come with the Plan step, step F), does not show where a capability comes from (LM Studio or
   an own tag; the core merges them), nor the date of the registry snapshot: both need a core change.
+
+## 13. Using the results: export, run annotations, model overview and advisor (planned)
+
+Agreed with the owner on 2026-12-05. Covers the export of roadmap step E and task 11, the run annotations (task 32),
+the model overview (task 29) and the advisor (task 33). Order: the core and the command line first, then the web
+views after their wireframes (WD-01) and the core interface are agreed. State on 2026-12-05 (fact): there is no export
+command; `bench evaluate` and `bench agent report` write a Markdown and a JSON report per call; runs cannot be marked,
+labelled or excluded; there is no view over several runs; only `infra_error` attempts are left out of model scores
+(failure taxonomy).
+
+**Decisions**
+
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 1 | One export data model | The core builds named tables with column metadata (name, type, unit, short English description); one writer per format draws from it | One source for every format, the column glossary, the model overview and later the MCP server (task 28) |
+| 2 | Formats of step E | `xlsx`, `csv`, `md` and `json`. Later: an LM Studio preset file of the recommended settings (after checking which file LM Studio imports), DOT with the transition graph (task 17), OpenTelemetry spans (FA-14); Parquet or DuckDB are reconsidered with task 27. A printable style of the web views instead of an own HTML or PDF report | The four cover spreadsheet users, tools, sharing and the interfaces; the others wait for their feature or a need |
+| 3 | Library for `xlsx` | XlsxWriter, an optional dependency, pinned and installed by the owner; `openpyxl` only if a workbook ever has to be read back | Write only: native charts, Excel tables and conditional formatting; the other formats need no dependency |
+| 4 | Statistics in the workbook | Written as values computed by the core, never as Excel formulas | One source of truth for every number |
+| 5 | Exclusion of results | An annotation next to the results, never a deletion or change of result files; reversible, with a reason | The effect of an exclusion can always be checked against all data |
+| 6 | Exclusion and selection | An exclusion is a stored judgement on data validity and applies everywhere; a selection is a criterion of one question (capability, VRAM, context) and is not stored | Mixing the two hides why a run is missing |
+| 7 | Input of the advisor | First one predefined task profile chosen from a list; several profiles at once later; a free-text description last, and then only as a proposed profile the user confirms | The base works without a language model; the logic stays deterministic in the core |
+| 8 | Task profiles | A versioned configuration file in the repository, like `configs/sampling.json` | Profiles and their weights are visible and can be reviewed |
+| 9 | Candidate models of the advisor | The installed models by default; all models ever measured on request; a subset named by the user | A model that is no longer on disk is no useful answer by default |
+
+**Export**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| EX-01 | `bench export` must write the tables of the given runs (one or more run ids) in the format chosen with `--format` (`xlsx`, `csv`, `md`, `json`) | One command for every format; several runs in one file for comparisons (task 27) | test | ⚪ |
+| EX-02 | Every row of every raw table must carry the run id, the run kind and the model key | Rows of several runs stay apart in one file | test | ⚪ |
+| EX-03 | The load and sampling settings of a sweep job must appear as one column per setting, named after the setting and taken from the result rows, not from a fixed list | A new setting (speculative decoding, task 24) appears without a code change | test | ⚪ |
+| EX-04 | Every export must name its export schema version | Readers detect a changed format (as `schema_version`, IF-23) | test | ⚪ |
+| EX-05 | A test must fail when a column of an export table has no description in the column metadata | The glossary of the workbook and the interfaces stays complete | test | ⚪ |
+| EX-06 | The `xlsx` workbook must have an About sheet with the run ids, the export date, the tool and schema versions, the taxonomy version, the task set hash, the environment data of the runs, the options of the export, the column glossary and the rule descriptions | A workbook can be understood and traced back on its own | test | ⚪ |
+| EX-07 | The `xlsx` workbook must have a Summary sheet with one row per model and run: for a sweep the recommended configuration with its estimated seconds and peak VRAM, for an agent run the pass rate with its 95 % Wilson interval, the silent failures and the most frequent category, and the text conclusions of the core | The answer for a reader who does not want the raw data | test | ⚪ |
+| EX-08 | Every raw table of the `xlsx` workbook must be on its own sheet as an Excel table with a filter and a frozen header, with numbers stored as numeric cells | Own filters and pivots; numbers are not misread under a Hungarian locale | test | ⚪ |
+| EX-09 | The `xlsx` workbook must have a Charts sheet with native charts over the raw tables: estimated seconds against peak VRAM per model, pass rate with its interval per model, failures per category per model, and a model by category table with a colour scale | Charts stay live when the reader filters or edits | test | ⚪ |
+| EX-10 | When a text of a result (answer, tool result, prompt) is longer than 1000 characters, the export must shorten it and mark it as shortened; the events of a trace must be exported only with `--with-events` | An Excel cell holds at most 32 767 characters; traces would make the workbook unusable | test | ⚪ |
+| EX-11 | The headers of the raw tables must be the English column identifiers in every language; the About and Summary sheets and the `md` summary must follow `--lang` (`en`, `hu`) | Identifiers stay machine-readable; the readable parts follow the reader | test | ⚪ |
+| EX-12 | The `csv` format must write one UTF-8 file with a byte order mark per table, with a decimal point | For tools (pandas, R, other spreadsheet programs); the workbook is the format for Excel users | test | ⚪ |
+| EX-13 | The `md` format must write a summary with the tables of the Summary sheet and the conclusions of the core, without charts | A shareable text for issues, READMEs and messages | test | ⚪ |
+| EX-14 | When XlsxWriter is not installed, `bench export --format xlsx` must stop with the command that installs the pinned version, and the other formats must work without it | The dependency is optional and installed by the owner | test | ⚪ |
+| EX-15 | Every raw row of an excluded run or run and model must carry the exclusion and its reason, and the About sheet must list the exclusions | The reader sees what the overview leaves out (RA-03) | test | ⚪ |
+
+**Run annotations** (task 32; the planning note on marking runs, extended by exclusions)
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| RA-01 | The command line must pin and unpin a run by its id, and `bench runs` must show a `pinned` field in every row | Runs that are looked up often are found quickly, in every interface | test | ⚪ |
+| RA-02 | The command line must set, change and remove a label (free text, at most 80 characters) of a run, and `bench runs` must show it | Answers "which run was that?" | test | ⚪ |
+| RA-03 | The command line must exclude a run, or one model of a run, with a reason category (`gpu_contention`, `wrong_settings`, `aborted_manually`, `other`) and a free-text reason, both required, and must record the date | A result disturbed by an outside cause must not count, and why must be readable | test | ⚪ |
+| RA-04 | The command line must remove an exclusion, and the annotations must keep every exclusion and removal with its date | An exclusion is reversible and its history is traceable | test | ⚪ |
+| RA-05 | No annotation command may change a file under `results/` | Decision 5: the raw data stays complete | test | ⚪ |
+| RA-06 | When an annotation command gets a run id that `bench runs` does not list, it must refuse it with an error | No annotation of a run that does not exist | test | ⚪ |
+| RA-07 | `bench runs` must filter by pinned, by excluded and by a part of the label | The filters of the run list come from the core | test | ⚪ |
+| RA-08 | The core must flag, without excluding, a run or run and model whose environment, task set hash, sampling profile or harness version differs from the other runs of the same model and kind | Results that may not be comparable are shown; only the owner excludes | test | ⚪ |
+
+**Model overview** (task 29)
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| MO-01 | `bench overview` must compute the overview on every call from the registry, every result file and the annotations, and keep no copy of the results | A new model or run shows at once; no second source of truth | test | ⚪ |
+| MO-02 | The overview must show per model: capabilities with their source (LM Studio, model card, own tag), the sampling profile, own tags, the recommended load settings with speed and VRAM, and the agent and quality results with their intervals | The content agreed for task 29 | test | ⚪ |
+| MO-03 | The overview must leave out every excluded run and run and model, and with `--all-data` must include them | Exclusions apply; their effect can be compared with all data | test | ⚪ |
+| MO-04 | With `--explain`, the overview must name for every value the runs it comes from with their dates, and the excluded runs with their reason | Every number can be traced to its evidence | test | ⚪ |
+| MO-05 | The overview must combine agent results of several runs only when their task set hash, sampling profile and harness version are equal, and must show the others as separate rows | Results measured differently are not averaged | test | ⚪ |
+| MO-06 | The overview must compute speed values from the runs of the newest environment of a model and show older environments as history | Speed depends on the runtime, driver and LM Studio version; needs the hardware fingerprint (roadmap, planned improvements) | test | ⚪ |
+| MO-07 | The overview must state a weakness of a model (a failure category, silent failures, a chain length) only when the number of attempts and the upper bound of the interval meet the thresholds of a configuration file, and must mark weaker signs as "suspected, little data" | "Not reliable for" is useful only when the data supports it | test | ⚪ |
+| MO-08 | Next to every stated weakness the overview must show the mitigations of the core for its category | The user learns what to do if the model is used anyway | test | ⚪ |
+| MO-09 | Limitations taken from a model card must be shown with their source and apart from measured weaknesses | Claims of a card are not measurements | review | ⚪ |
+
+**Advisor** (task 33)
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| AD-01 | A task profile must have an id, an English and a Hungarian name, its hard conditions, its weighted measures and, per measure, the result it comes from | Decision 8; the profile list of the interface comes from it | test | ⚪ |
+| AD-02 | `bench advise --profile <id>` must return the candidate models that meet the hard conditions, ranked by the weighted measures | The answer to "which model for this task?" | test | ⚪ |
+| AD-03 | The candidates must be the installed models by default, every measured model with `--all-measured`, and only the given models with `--models` | Decision 9 | test | ⚪ |
+| AD-04 | For every candidate that fails a hard condition, the advisor must name the condition and the value that failed it | The user sees why a model is missing | test | ⚪ |
+| AD-05 | For every recommended model, the advisor must give the recommended load settings, the sampling profile, the measures that ranked it, its advantages and disadvantages against the other recommended models per measure, and its weaknesses (MO-07) | Several good answers can be told apart | test | ⚪ |
+| AD-06 | For every measure of an answer, the advisor must say whether it is measured, indirect (a related measurement) or from the model card only, and must not combine measured and unmeasured values into one score | No false certainty where nothing was measured (for example 3D design with an MCP connection before task 6) | test | ⚪ |
+| AD-07 | When the intervals of the best candidates overlap, the advisor must name them as one group without a single best | A difference within the uncertainty is no ranking (task 27) | test | ⚪ |
+| AD-08 | When a measure of the profile has no data for a candidate, the advisor must name the task set or run that would give it | Leads from a gap to the run that closes it | test | ⚪ |
+| AD-09 | The advisor must use the data of the overview (MO-01 to MO-07), with the same exclusions | One evaluation of the data | test | ⚪ |
+| AD-10 | `bench advise` must accept exclusions that apply to that call only, without storing them | Preview of the effect of an exclusion before it is made | test | ⚪ |
+
+**Design of the web views**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| WD-01 | Before a web view for the export, the run annotations, the model overview or the advisor is implemented, a wireframe of it must exist in English and in Hungarian and be approved by the owner | The views are agreed before code, as for the views of step E | review | ⚪ |
+| WD-02 | Before the advisor or the run annotations get web views, the wireframe of the Overview must be redrawn with an entry to the advisor and the pinned, labelled and excluded runs, and be approved by the owner | The user who only wants a recommendation reaches it from the first page | review | ⚪ |
+
+Planned web views (their WEB requirements are written when they are planned): Export (choose runs, format and
+language, download); Advisor (profile from a list, optional model subset, result per model with settings, reasons,
+advantages, disadvantages and weaknesses); Annotations (exclusions with reasons, flagged runs of RA-08, removal, the
+effect on the advice through AD-10); in the Overview a direct entry to the Advisor, a star and label per run and a
+filter for excluded runs. Writing views (annotations) do not belong to step E, which reads only.
+
+**Verification plan:** offline tests per ID with recorded result files (several runs, an excluded one, a changed
+environment); the `xlsx` workbook opened once in Excel by the owner (charts, tables, numbers under the Hungarian
+locale); a live check of the overview and the advisor on the runs of the development machine.
+
+**Open, not yet requirements:** where the Hungarian rule descriptions live when the core needs them for `--lang hu`
+(today only in the web interface, WEB-91); whether the stored rows hold data that shows GPU use by other programs
+during a run (to be checked before RA-03 gets an automatic suggestion); exclusion of single sweep jobs; the thresholds
+of MO-07; how several profiles are combined (one ranking or one ranking per profile side by side); the file format of
+an LM Studio preset; the first set of task profiles.
