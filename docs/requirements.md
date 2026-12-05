@@ -259,6 +259,12 @@ automatic choice of mitigations, the 14B model as a required row.
 ### Open
 
 - How the sandbox restricts model-generated shell commands. This must be decided before any such command is executed.
+  Candidate (2026-12-05): NVIDIA OpenShell, with only the tool execution in the sandbox (the harness and LM Studio
+  stay on the host, the sandbox needs no network), optionally a fresh sandbox per attempt. The investigation answers:
+  license and Windows support (WSL 2, container runtime); access from the TypeScript harness (SDK, API or command
+  line); time to create a sandbox, run one command and delete it; memory and CPU use while idle (it must not disturb
+  the speed measurements); how a refused action is reported (a possible error kind `policy_denied` next to
+  `outside_sandbox`); pinned versions. A plain container without network is compared in the same investigation.
 - Finding LM Studio's API port for the SDK without an internal file.
 
 ## 4. Investigation: is a model biased?

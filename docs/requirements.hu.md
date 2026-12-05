@@ -270,7 +270,13 @@ osztály), az ellenintézkedések automatikus kiválasztása, a 14B-s modell kö
 ### Nyitott
 
 - Hogyan korlátozza a sandbox a modell által generált shell-parancsokat. Ezt az első ilyen parancs futtatása előtt el
-  kell dönteni.
+  kell dönteni. Jelölt (2026-12-05): NVIDIA OpenShell, úgy, hogy csak a tool-végrehajtás megy a sandboxba (a harness
+  és az LM Studio a gazdagépen marad, a sandboxnak nem kell hálózat), opcionálisan próbálkozásonként friss sandboxszal.
+  A vizsgálat kérdései: licenc és Windows-támogatás (WSL 2, konténer-futtatókörnyezet); elérés a TypeScript
+  harnessből (SDK, API vagy parancssor); egy sandbox létrehozásának, egy parancs futtatásának és a törlésnek az ideje;
+  memória- és CPU-használat üresjáratban (nem zavarhatja a sebességméréseket); hogyan jelzi az elutasított műveletet
+  (lehetséges új hibafajta: `policy_denied` az `outside_sandbox` mellett); rögzített verziók. Ugyanebben a
+  vizsgálatban egy hálózat nélküli sima konténert is összevetünk vele.
 - A LM Studio API-portjának megtalálása az SDK-hoz belső fájl nélkül.
 
 ## 4. Vizsgálat: biased-e egy modell?
