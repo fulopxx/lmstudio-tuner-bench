@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 712" width="1040" height="712" role="img" aria-label="A core adattermékei és fogyasztóik" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1040" height="712" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker><marker id="o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f08c00"/></marker></defs>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">A core adattermékei és fogyasztóik</text>
+<text x="20" y="66" font-size="13" font-weight="600" fill="#1c7ed6">Források</text>
+<text x="240" y="66" font-size="13" font-weight="600" fill="#1c7ed6">Core (bench/core)</text>
+<text x="520" y="66" font-size="13" font-weight="600" fill="#1c7ed6">Parancssor (bench ...)</text>
+<text x="830" y="66" font-size="13" font-weight="600" fill="#1c7ed6">Fogyasztók</text>
+<rect x="20" y="92.0" width="180" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="28" y="109.0" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">results/</text>
+<text x="28" y="125.0" font-size="10.5" fill="#495057">eredménysorok: sweep, agent</text>
+<rect x="20" y="161.42857142857144" width="180" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="28" y="178.42857142857144" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">results/agent/&lt;run&gt;/</text>
+<text x="28" y="194.42857142857144" font-size="10.5" fill="#495057">próbálkozások trace-ei</text>
+<rect x="20" y="230.85714285714286" width="180" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="28" y="247.85714285714286" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">state/runs/&lt;id&gt;/</text>
+<text x="28" y="263.8571428571429" font-size="10.5" fill="#495057">terv, állapot, napló</text>
+<rect x="20" y="300.2857142857143" width="180" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="28" y="317.2857142857143" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">state/models.json</text>
+<text x="28" y="333.2857142857143" font-size="10.5" fill="#495057">regiszter; saját címkék</text>
+<rect x="20" y="369.7142857142857" width="180" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="28" y="386.7142857142857" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">configs/sampling.json</text>
+<text x="28" y="402.7142857142857" font-size="10.5" fill="#495057">mintavételi profilok</text>
+<rect x="20" y="439.14285714285717" width="180" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="28" y="456.14285714285717" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">gép</text>
+<text x="28" y="472.14285714285717" font-size="10.5" fill="#495057">nvidia-smi, LM Studio, verziók</text>
+<rect x="20" y="508.57142857142856" width="180" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="28" y="525.5714285714286" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">feladatprofilok</text>
+<text x="28" y="541.5714285714286" font-size="10.5" fill="#495057">konfigurációs fájl (AD-01)</text>
+<rect x="20" y="578.0" width="180" height="42" rx="7" fill="#fff4e6" stroke="#f08c00" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="28" y="595.0" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">annotációk</text>
+<text x="28" y="611.0" font-size="10.5" fill="#495057">kitűzés, címke, kizárás (RA)</text>
+<path d="M200,113 H220 V599.0" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M200,113.0 H220" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M200,182.42857142857144 H220" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M200,251.85714285714286 H220" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M200,321.2857142857143 H220" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M200,390.7142857142857 H220" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M200,460.14285714285717 H220" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M200,529.5714285714286 H220" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M200,599.0 H220" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M220,113 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="224" y="86" font-size="10.5" fill="#495057">a core olvassa</text>
+<path d="M220,167 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M220,221 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M220,275 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M220,329 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M220,383 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M220,437 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M220,491 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M220,545 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M220,599 H236" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M220,113 V599" fill="none" stroke="#495057" stroke-width="1.4"/>
+<rect x="240" y="92" width="250" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="248" y="109" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">evaluate.py</text>
+<text x="248" y="125" font-size="10.5" fill="#495057">sweep-kiértékelés, Pareto</text>
+<rect x="520" y="92" width="270" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="528" y="109" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench evaluate --json</text>
+<text x="528" y="125" font-size="10.5" fill="#495057">ajánlás modellenként</text>
+<path d="M490,113 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="240" y="146" width="250" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="248" y="163" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">agent_report.py, failures.py</text>
+<text x="248" y="179" font-size="10.5" fill="#495057">agent-riport, kategóriák</text>
+<rect x="520" y="146" width="270" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="528" y="163" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench agent report | show --json</text>
+<text x="528" y="179" font-size="10.5" fill="#495057">pass rate, hibák, trace</text>
+<path d="M490,167 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="240" y="200" width="250" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="248" y="217" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">failures.RULES</text>
+<text x="248" y="233" font-size="10.5" fill="#495057">szabályszövegek; magyar: IF-65</text>
+<rect x="476" y="206" width="8" height="8" rx="2" fill="#f59f00"/>
+<rect x="520" y="200" width="270" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="528" y="217" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench rules --json</text>
+<text x="528" y="233" font-size="10.5" fill="#495057">IF-66</text>
+<path d="M490,221 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="240" y="254" width="250" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="248" y="271" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">runs.py</text>
+<text x="248" y="287" font-size="10.5" fill="#495057">futáslista</text>
+<rect x="520" y="254" width="270" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="528" y="271" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench runs --json</text>
+<text x="528" y="287" font-size="10.5" fill="#495057">annotációk a sorokban: RA-09</text>
+<rect x="776" y="260" width="8" height="8" rx="2" fill="#f59f00"/>
+<path d="M490,275 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="240" y="308" width="250" height="42" rx="7" fill="#fff4e6" stroke="#f08c00" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="248" y="325" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">annotációk</text>
+<text x="248" y="341" font-size="10.5" fill="#495057">kitűzés, címke, kizárás</text>
+<rect x="520" y="308" width="270" height="42" rx="7" fill="#fff4e6" stroke="#f08c00" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="528" y="325" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench runs --pin | --label | --exclude</text>
+<text x="528" y="341" font-size="10.5" fill="#495057">RA-01–RA-08</text>
+<path d="M490,329 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="240" y="362" width="250" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="248" y="379" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">check.py, machine.py</text>
+<text x="248" y="395" font-size="10.5" fill="#495057">gépellenőrzés, környezet</text>
+<rect x="520" y="362" width="270" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="528" y="379" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench check --json</text>
+<text x="528" y="395" font-size="10.5" fill="#495057">environment mező: IF-64</text>
+<rect x="776" y="368" width="8" height="8" rx="2" fill="#f59f00"/>
+<path d="M490,383 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="240" y="416" width="250" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="248" y="433" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">models.py</text>
+<text x="248" y="449" font-size="10.5" fill="#495057">modellregiszter</text>
+<rect x="520" y="416" width="270" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="528" y="433" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench models list --json</text>
+<text x="528" y="449" font-size="10.5" fill="#495057">képességek, saját címkék</text>
+<path d="M490,437 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="240" y="470" width="250" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="248" y="487" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">export-adatmodell</text>
+<text x="248" y="503" font-size="10.5" fill="#495057">táblák + oszlopleírás</text>
+<rect x="520" y="470" width="270" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="528" y="487" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench export</text>
+<text x="528" y="503" font-size="10.5" fill="#495057">--format, --list-formats (EX)</text>
+<path d="M490,491 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="240" y="524" width="250" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="248" y="541" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">modellismertető</text>
+<text x="248" y="557" font-size="10.5" fill="#495057">minden eredmény a kizártak nélkül</text>
+<rect x="520" y="524" width="270" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="528" y="541" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench overview</text>
+<text x="528" y="557" font-size="10.5" fill="#495057">--explain, --all-data (MO)</text>
+<path d="M490,545 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="240" y="578" width="250" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="248" y="595" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">ajánló</text>
+<text x="248" y="611" font-size="10.5" fill="#495057">feladatprofil -&gt; modellek</text>
+<rect x="520" y="578" width="270" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="528" y="595" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench advise</text>
+<text x="528" y="611" font-size="10.5" fill="#495057">--profile, --models (AD)</text>
+<path d="M490,599 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="493" y="86" font-size="10.5" fill="#495057">egy függvény = egy parancs</text>
+<path d="M240,337 H230 V629.0 H110.0 V622.0" fill="none" stroke="#f08c00" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#o)"/>
+<text x="116.0" y="643.0" font-size="10.5" fill="#d9480f">ír (RA)</text>
+<path d="M790,113 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M790,167 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M790,221 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M790,275 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M790,329 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M790,383 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M790,437 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M790,491 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M790,545 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M790,599 H808" fill="none" stroke="#495057" stroke-width="1.4"/>
+<path d="M808,113 V599" fill="none" stroke="#495057" stroke-width="1.4"/>
+<rect x="830" y="92" width="200" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="838" y="109" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">terminál</text>
+<text x="838" y="125" font-size="10.5" fill="#495057"></text>
+<text x="838" y="125" font-size="10.5" fill="#495057">szöveges kimenet</text>
+<path d="M808,113 H826" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="830" y="154" width="200" height="55" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="838" y="171" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">webszerver (FastAPI)</text>
+<text x="838" y="187" font-size="10.5" fill="#495057"></text>
+<text x="838" y="187" font-size="10.5" fill="#495057">bench ... --json futtatása</text>
+<text x="838" y="200" font-size="10.5" fill="#495057">(WEB-01)</text>
+<path d="M808,175 H826" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="830" y="232" width="200" height="55" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="838" y="249" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">webes nézetek</text>
+<text x="838" y="265" font-size="10.5" fill="#495057"></text>
+<text x="838" y="265" font-size="10.5" fill="#495057">Áttekintés, Kiértékelés,</text>
+<text x="838" y="278" font-size="10.5" fill="#495057">Próbálkozás, Gép, Modellek</text>
+<rect x="830" y="314" width="200" height="68" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="838" y="331" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">új webes nézetek</text>
+<text x="838" y="347" font-size="10.5" fill="#495057"></text>
+<text x="838" y="347" font-size="10.5" fill="#495057">Export, Annotációk, Ajánló;</text>
+<text x="838" y="360" font-size="10.5" fill="#495057">belépő az Áttekintésből</text>
+<text x="838" y="373" font-size="10.5" fill="#495057">(WD-01, WD-02)</text>
+<rect x="830" y="410" width="200" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="838" y="427" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">exportfájlok</text>
+<text x="838" y="443" font-size="10.5" fill="#495057"></text>
+<text x="838" y="443" font-size="10.5" fill="#495057">xlsx, csv, md, json (EX)</text>
+<path d="M808,431 H826" fill="none" stroke="#495057" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="830" y="476" width="200" height="42" rx="7" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="838" y="493" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">LM Studio preset fájl</text>
+<text x="838" y="509" font-size="10.5" fill="#495057"></text>
+<text x="838" y="509" font-size="10.5" fill="#495057">ajánlott beállítás (később)</text>
+<path d="M808,497 H826" fill="none" stroke="#495057" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="830" y="542" width="200" height="42" rx="7" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="838" y="559" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">MCP-szerver</text>
+<text x="838" y="575" font-size="10.5" fill="#495057"></text>
+<text x="838" y="575" font-size="10.5" fill="#495057">28. feladat (később)</text>
+<path d="M808,563 H826" fill="none" stroke="#495057" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<path d="M808,563 V599" fill="none" stroke="#495057" stroke-width="1.4" stroke-dasharray="5 4"/>
+<path d="M860,209 V228" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M860,287 V310" fill="none" stroke="#495057" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="20" y="678" width="26" height="16" rx="4" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<text x="52" y="690" font-size="11" fill="#495057">megvan</text>
+<rect x="104" y="678" width="26" height="16" rx="4" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
+<rect x="119" y="682" width="7" height="7" rx="2" fill="#f59f00"/>
+<text x="136" y="690" font-size="11" fill="#495057">megvan; bővítés tervezett</text>
+<rect x="302" y="678" width="26" height="16" rx="4" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="334" y="690" font-size="11" fill="#495057">tervezett (követelmények 13. pont)</text>
+<rect x="554" y="678" width="26" height="16" rx="4" fill="#fff4e6" stroke="#f08c00" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="586" y="690" font-size="11" fill="#495057">adatot ír (nem az E lépés olvasó nézete)</text>
+<rect x="842" y="678" width="26" height="16" rx="4" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="874" y="690" font-size="11" fill="#495057">később, követelmény még nincs</text>
+</svg>

@@ -539,6 +539,181 @@ WEB_CONTROL_TEXT = {
 }
 
 
+# Data products of the core and their consumers (architecture section 12, requirements section 13). Each row pairs a
+# core function with the command that gives it out; keep it current when a command or a consumer is added.
+FLOW_TEXT = {
+    "en": {"title": "Data products of the core and their consumers",
+           "heads": ["Sources", "Core (bench/core)", "Command line (bench ...)", "Consumers"],
+           "reads": "read by the core", "one": "one function = one command", "writes": "writes (RA)",
+           "sources": [("results/", "result rows: sweep, agent", "ok"), ("results/agent/<run>/", "traces of attempts", "ok"),
+                       ("state/runs/<id>/", "plan, status, progress", "ok"),
+                       ("state/models.json", "registry; own tags", "ok"), ("configs/sampling.json", "sampling profiles", "ok"),
+                       ("machine", "nvidia-smi, LM Studio, versions", "ok"),
+                       ("task profiles", "config file (AD-01)", "plan"), ("annotations", "pin, label, exclusion (RA)", "write")],
+           "rows": [("evaluate.py", "sweep evaluation, Pareto", "bench evaluate --json", "recommendation per model", "ok"),
+                    ("agent_report.py, failures.py", "agent report, categories", "bench agent report | show --json",
+                     "pass rate, failures, trace", "ok"),
+                    ("failures.RULES", "rule texts; Hungarian: IF-65", "bench rules --json", "IF-66", "part/plan"),
+                    ("runs.py", "run list", "bench runs --json", "annotations in rows: RA-09", "ok/part"),
+                    ("annotations", "pin, label, exclusion", "bench runs --pin | --label | --exclude", "RA-01 to RA-08",
+                     "write"),
+                    ("check.py, machine.py", "machine check, environment", "bench check --json",
+                     "environment field: IF-64", "ok/part"),
+                    ("models.py", "model registry", "bench models list --json", "capabilities, own tags", "ok"),
+                    ("export data model", "tables + column metadata", "bench export", "--format, --list-formats (EX)",
+                     "plan"),
+                    ("overview", "all results minus exclusions", "bench overview", "--explain, --all-data (MO)", "plan"),
+                    ("advisor", "task profile -> models", "bench advise", "--profile, --models (AD)", "plan")],
+           "cons": [("terminal", "text output", "ok"), ("web server (FastAPI)", "runs bench ... --json (WEB-01)", "ok"),
+                    ("web views", "Overview, Evaluate, Attempt, Machine, Models", "ok"),
+                    ("new web views", "Export, Annotations, Advisor; Overview entry (WD-01, WD-02)", "plan"),
+                    ("export files", "xlsx, csv, md, json (EX)", "plan"),
+                    ("LM Studio preset file", "recommended settings (later)", "later"),
+                    ("MCP server", "task 28 (later)", "later")],
+           "legend": [("ok", "exists"), ("part", "exists; extension planned"), ("plan", "planned (requirements section 13)"),
+                      ("write", "writes data (not a reading view of step E)"), ("later", "later, no requirements yet")]},
+    "hu": {"title": "A core adattermékei és fogyasztóik",
+           "heads": ["Források", "Core (bench/core)", "Parancssor (bench ...)", "Fogyasztók"],
+           "reads": "a core olvassa", "one": "egy függvény = egy parancs", "writes": "ír (RA)",
+           "sources": [("results/", "eredménysorok: sweep, agent", "ok"), ("results/agent/<run>/", "próbálkozások trace-ei", "ok"),
+                       ("state/runs/<id>/", "terv, állapot, napló", "ok"),
+                       ("state/models.json", "regiszter; saját címkék", "ok"), ("configs/sampling.json", "mintavételi profilok", "ok"),
+                       ("gép", "nvidia-smi, LM Studio, verziók", "ok"),
+                       ("feladatprofilok", "konfigurációs fájl (AD-01)", "plan"),
+                       ("annotációk", "kitűzés, címke, kizárás (RA)", "write")],
+           "rows": [("evaluate.py", "sweep-kiértékelés, Pareto", "bench evaluate --json", "ajánlás modellenként", "ok"),
+                    ("agent_report.py, failures.py", "agent-riport, kategóriák", "bench agent report | show --json",
+                     "pass rate, hibák, trace", "ok"),
+                    ("failures.RULES", "szabályszövegek; magyar: IF-65", "bench rules --json", "IF-66", "part/plan"),
+                    ("runs.py", "futáslista", "bench runs --json", "annotációk a sorokban: RA-09", "ok/part"),
+                    ("annotációk", "kitűzés, címke, kizárás", "bench runs --pin | --label | --exclude", "RA-01–RA-08",
+                     "write"),
+                    ("check.py, machine.py", "gépellenőrzés, környezet", "bench check --json",
+                     "environment mező: IF-64", "ok/part"),
+                    ("models.py", "modellregiszter", "bench models list --json", "képességek, saját címkék", "ok"),
+                    ("export-adatmodell", "táblák + oszlopleírás", "bench export", "--format, --list-formats (EX)",
+                     "plan"),
+                    ("modellismertető", "minden eredmény a kizártak nélkül", "bench overview", "--explain, --all-data (MO)",
+                     "plan"),
+                    ("ajánló", "feladatprofil -> modellek", "bench advise", "--profile, --models (AD)", "plan")],
+           "cons": [("terminál", "szöveges kimenet", "ok"), ("webszerver (FastAPI)", "bench ... --json futtatása (WEB-01)", "ok"),
+                    ("webes nézetek", "Áttekintés, Kiértékelés, Próbálkozás, Gép, Modellek", "ok"),
+                    ("új webes nézetek", "Export, Annotációk, Ajánló; belépő az Áttekintésből (WD-01, WD-02)", "plan"),
+                    ("exportfájlok", "xlsx, csv, md, json (EX)", "plan"),
+                    ("LM Studio preset fájl", "ajánlott beállítás (később)", "later"),
+                    ("MCP-szerver", "28. feladat (később)", "later")],
+           "legend": [("ok", "megvan"), ("part", "megvan; bővítés tervezett"), ("plan", "tervezett (követelmények 13. pont)"),
+                      ("write", "adatot ír (nem az E lépés olvasó nézete)"), ("later", "később, követelmény még nincs")]},
+}
+FLOW_STYLE = {"ok": ("#ffffff", "#4dabf7", False), "part": ("#ffffff", "#4dabf7", False),
+              "plan": ("#ffffff", "#868e96", True), "write": ("#fff4e6", "#f08c00", True),
+              "later": ("#f8f9fa", "#adb5bd", True)}
+
+
+def _flow_box(x, y, w, h, title, sub, kind):
+    fill, stroke, dashed = FLOW_STYLE[kind]
+    dash = ' stroke-dasharray="5 4"' if dashed else ""
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="7" fill="{fill}" stroke="{stroke}" '
+           f'stroke-width="1.5"{dash}/>',
+           f'<text x="{x + 8}" y="{y + 17}" font-size="12" font-weight="600" font-family="Consolas, monospace" '
+           f'fill="#212529">{escape(title)}</text>',
+           f'<text x="{x + 8}" y="{y + 33}" font-size="10.5" fill="#495057">{escape(sub)}</text>']
+    if kind == "part":
+        out.append(f'<rect x="{x + w - 14}" y="{y + 6}" width="8" height="8" rx="2" fill="#f59f00"/>')
+    return out
+
+
+def data_flow(lang):
+    t = FLOW_TEXT[lang]
+    W, H = 1040, 712
+    line = 'fill="none" stroke="#495057" stroke-width="1.4"'
+    sx, sw, cx, cw, lx, lw, ox, ow = 20, 180, 240, 250, 520, 270, 830, 200
+    top, step, bh = 92, 54, 42
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+        f'role="img" aria-label="{escape(t["title"])}" font-family="Segoe UI, Arial, sans-serif">',
+        f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+        '<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" '
+        'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker>'
+        '<marker id="o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" '
+        'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f08c00"/></marker></defs>',
+        f'<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">{escape(t["title"])}</text>',
+    ]
+    for x, head in zip((sx, cx, lx, ox), t["heads"]):
+        out.append(f'<text x="{x}" y="66" font-size="13" font-weight="600" fill="#1c7ed6">{escape(head)}</text>')
+    # sources, spread over the height of the rows
+    s_step = (step * (len(t["rows"]) - 1)) / (len(t["sources"]) - 1)
+    for i, (title, sub, kind) in enumerate(t["sources"]):
+        out += _flow_box(sx, top + i * s_step, sw, bh, title, sub, kind)
+    # the core reads every source: a bus between the columns
+    bus_x = 220
+    out.append(f'<path d="M{sx + sw},{top + 21} H{bus_x} V{top + 21 + s_step * 7}" {line}/>')
+    for i in range(8):
+        out.append(f'<path d="M{sx + sw},{top + 21 + i * s_step} H{bus_x}" {line}/>')
+    out.append(f'<path d="M{bus_x},{top + 21 + step * 0} H{cx - 4}" {line} marker-end="url(#a)"/>')
+    out.append(f'<text x="{bus_x + 4}" y="{top - 6}" font-size="10.5" fill="#495057">{escape(t["reads"])}</text>')
+    for i in range(1, len(t["rows"])):
+        out.append(f'<path d="M{bus_x},{top + 21 + i * step} H{cx - 4}" {line} marker-end="url(#a)"/>')
+    out.append(f'<path d="M{bus_x},{top + 21} V{top + 21 + step * (len(t["rows"]) - 1)}" {line}/>')
+    # core function -> command, one row each
+    for i, (c_title, c_sub, l_title, l_sub, kind) in enumerate(t["rows"]):
+        y = top + i * step
+        c_kind, _, l_kind = kind.partition("/")  # "core/command" when the two differ
+        out += _flow_box(cx, y, cw, bh, c_title, c_sub, c_kind)
+        out += _flow_box(lx, y, lw, bh, l_title, l_sub, l_kind or c_kind)
+        out.append(f'<path d="M{cx + cw},{y + 21} H{lx - 4}" {line} marker-end="url(#a)"/>')
+    out.append(f'<text x="{cx + cw + 3}" y="{top - 6}" font-size="10.5" fill="#495057">{escape(t["one"])}</text>')
+    # annotations write back into their source
+    ay = top + 4 * step + 21
+    src_y = top + 7 * s_step + 21
+    out.append(f'<path d="M{cx},{ay + 8} H{cx - 10} V{src_y + 30} H{sx + sw / 2} V{src_y + 23}" fill="none" '
+               'stroke="#f08c00" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#o)"/>')
+    out.append(f'<text x="{sx + sw / 2 + 6}" y="{src_y + 44}" font-size="10.5" fill="#d9480f">{escape(t["writes"])}</text>')
+    # commands -> consumers through a bus
+    cbus = lx + lw + 18
+    last = top + step * (len(t["rows"]) - 1) + 21
+    for i in range(len(t["rows"])):
+        out.append(f'<path d="M{lx + lw},{top + i * step + 21} H{cbus}" {line}/>')
+    out.append(f'<path d="M{cbus},{top + 21} V{last}" {line}/>')
+    cons_y = [top, top + 62, top + 140, top + 222, top + 318, top + 384, top + 450]
+    heights = []
+    for i, ((title, sub, kind), y) in enumerate(zip(t["cons"], cons_y)):
+        words, rows_, cur = sub.split(" "), [], ""
+        for w_ in words:
+            if cur and len(cur) + len(w_) + 1 > 30:
+                rows_.append(cur)
+                cur = w_
+            else:
+                cur = (cur + " " + w_).strip()
+        rows_.append(cur)
+        h = bh + 13 * (len(rows_) - 1)
+        heights.append(h)
+        out += _flow_box(ox, y, ow, h, title, "", kind)
+        for k, r in enumerate(rows_):
+            out.append(f'<text x="{ox + 8}" y="{y + 33 + 13 * k}" font-size="10.5" fill="#495057">{escape(r)}</text>')
+        if i in (0, 1, 4, 5, 6):
+            dashed = ' stroke-dasharray="5 4"' if kind in ("plan", "later") else ""
+            out.append(f'<path d="M{cbus},{y + 21} H{ox - 4}" {line}{dashed} marker-end="url(#a)"/>')
+    out.append(f'<path d="M{cbus},{cons_y[6] + 21} V{last}" {line} stroke-dasharray="5 4"/>')
+    out.append(f'<path d="M{ox + 30},{cons_y[1] + heights[1]} V{cons_y[2] - 4}" {line} marker-end="url(#a)"/>')
+    out.append(f'<path d="M{ox + 30},{cons_y[2] + heights[2]} V{cons_y[3] - 4}" {line} stroke-dasharray="5 4" '
+               'marker-end="url(#a)"/>')
+    # legend
+    ly = H - 34
+    x = 20
+    for kind, label in t["legend"]:
+        fill, stroke, dashed = FLOW_STYLE[kind]
+        dash = ' stroke-dasharray="5 4"' if dashed else ""
+        out.append(f'<rect x="{x}" y="{ly}" width="26" height="16" rx="4" fill="{fill}" stroke="{stroke}" '
+                   f'stroke-width="1.5"{dash}/>')
+        if kind == "part":
+            out.append(f'<rect x="{x + 15}" y="{ly + 4}" width="7" height="7" rx="2" fill="#f59f00"/>')
+        out.append(f'<text x="{x + 32}" y="{ly + 12}" font-size="11" fill="#495057">{escape(label)}</text>')
+        x += 32 + 6 * len(label) + 16
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def web_start(lang):
     t = WEB_START_TEXT[lang]
     return _sequence_diagram(t["title"], t["actors"], t["steps"], WEB_SEQ_LEGEND[lang])
@@ -554,7 +729,8 @@ def main():
     for lang, suffix in (("en", ""), ("hu", ".hu")):
         for name, build in (("run_states", run_states), ("structure", structure), ("control", control),
                             ("sequence_states", sequence_states), ("web_components", web_components),
-                            ("web_start", web_start), ("web_control", web_control)):
+                            ("web_start", web_start), ("web_control", web_control),
+                            ("data_flow", data_flow)):
             p = OUT / f"{name}{suffix}.svg"
             p.write_text(build(lang), encoding="utf-8")
             print("written", p)

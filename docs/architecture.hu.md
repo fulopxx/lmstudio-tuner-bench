@@ -595,3 +595,39 @@ vész el abból, amit az oldalba beírtak. Build nélkül (fejlesztés a Vite-sz
 | Végponttól végpontig | Playwright (F lépés) | A felület a szerverrel és a hamis parancssorral, GPU és LM Studio nélkül; mérés közben nem fut |
 
 A tesztek megnevezik az általuk lefedett követelmény-azonosítókat (roadmap 25. feladat).
+
+## 12. A core adattermékei és fogyasztóik
+
+Rajzolva 2026-12-05-én a követelmények 13. pontjához: mit állít elő a core, melyik parancson át adja ki, és ki
+használja. Az ábrát a `tools/make_diagrams.py` generálja (`data_flow`); ha új parancs, forrás vagy fogyasztó jön,
+frissíteni kell.
+
+![A core adattermékei és fogyasztóik](img/data_flow.hu.svg)
+
+**Az ábra szabályai**
+
+- Minden fogyasztó parancson át kapja a core adatait, sosem a core importálásával: a terminál a szöveges kimenetet
+  olvassa, a webszerver ugyanazt a parancsot futtatja `--json` kapcsolóval (WEB-01, WEB-02), és egy későbbi
+  MCP-szerver (28. feladat) is így tesz. A core egy függvénye egy parancs.
+- A forrásokat csak a core olvassa. A tervezett parancsok közül csak az annotációk (RA) írnak forrást; ezek írási
+  műveletek, ezért nem részei az E lépésnek, amely csak olvas.
+- Az exportot (EX) a core írja fájlokba; a webszerver csak letöltésre kínálja őket, és egy export CSV-fájljait egy
+  zip-fájlba csomagolja.
+- A modellismertető (MO) és az ajánló (AD) minden hívásnál az összes forrásból számolja a válaszát, így egy új modell
+  vagy futás azonnal beszámít; az ajánló az ismertető adatait használja, ugyanazokkal a kizárásokkal (AD-09).
+
+**Termékek**
+
+| Termék | Parancs | Fogyasztók | Állapot |
+|---|---|---|---|
+| Sweep-kiértékelés: ajánlás modellenként és kontextusonként, Pareto-front | `bench evaluate --json` | terminál, Kiértékelés nézet, export | megvan |
+| Agent-riport és próbálkozás-részletek: pass rate intervallummal, hibakategóriák, trace a szabályokkal | `bench agent report --json`, `bench agent show --json` | terminál, Kiértékelés és próbálkozás nézet, export | megvan |
+| Szabályszövegek | `bench rules --json` | webes nézetek, export (`--lang hu`) | angol szövegek a core-ban; a magyar szövegek a core-ban és a parancs tervezett (IF-65, IF-66) |
+| Futáslista | `bench runs --json` | terminál, Áttekintés | megvan; az annotációk a sorokban tervezettek (RA-09) |
+| Futásannotációk: kitűzés, címke, kizárás | `bench runs --pin`, `--label`, `--exclude` | terminál, Annotációk nézet, modellismertető, export | tervezett (RA-01–RA-08) |
+| Gépellenőrzés és környezet | `bench check --json` | terminál, Gép nézet, az export Leírás lapja | megvan; az `environment` mező tervezett (IF-64) |
+| Modellregiszter | `bench models list --json` | terminál, Modellek nézet, modellismertető | megvan |
+| Exporttáblák oszlopleírással | `bench export` | exportfájlok, Export nézet | tervezett (EX-01–EX-21) |
+| Modellismertető | `bench overview` | terminál, ismertető nézet, ajánló | tervezett (MO-01–MO-09) |
+| Ajánlás feladatprofilonként | `bench advise` | terminál, Ajánló nézet | tervezett (AD-01–AD-10) |
+| LM Studio preset fájl, MCP-szerver | nincs eldöntve | LM Studio, MCP-kliensek | később (követelmények 13. pont, 2. döntés; roadmap 28. feladat) |
