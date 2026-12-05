@@ -919,6 +919,9 @@ labelled or excluded; there is no view over several runs; only `infra_error` att
 | EX-13 | The `md` format must write a summary with the tables of the Summary sheet and the conclusions of the core, without charts | A shareable text for issues, READMEs and messages | test | ⚪ |
 | EX-14 | When XlsxWriter is not installed, `bench export --format xlsx` must stop with the command that installs the pinned version, and the other formats must work without it | The dependency is optional and installed by the owner | test | ⚪ |
 | EX-15 | Every raw row of an excluded run or run and model must carry the exclusion and its reason, and the About sheet must list the exclusions | The reader sees what the overview leaves out (RA-03) | test | ⚪ |
+| EX-16 | With `--json`, `bench export` must print a manifest with the export schema version, the format and, per written file, its path, its table and its size in bytes | The web interface offers the written files for download without searching the folder | test | ⚪ |
+| EX-17 | `bench export` must write into the folder given with `--out`, and without `--out` into a new folder under `report/` named after the time of the export | The web interface chooses the place; on the command line no option is needed | test | ⚪ |
+| EX-18 | `bench export --list-formats` must list every format with whether it is available and, when it is not, the reason and the command that installs the missing dependency | An interface disables an unavailable format before the user chooses it (EX-14) | test | ⚪ |
 
 **Run annotations** (task 32; the planning note on marking runs, extended by exclusions)
 
@@ -932,6 +935,7 @@ labelled or excluded; there is no view over several runs; only `infra_error` att
 | RA-06 | When an annotation command gets a run id that `bench runs` does not list, it must refuse it with an error | No annotation of a run that does not exist | test | ⚪ |
 | RA-07 | `bench runs` must filter by pinned, by excluded and by a part of the label | The filters of the run list come from the core | test | ⚪ |
 | RA-08 | The core must flag, without excluding, a run or run and model whose environment, task set hash, sampling profile or harness version differs from the other runs of the same model and kind | Results that may not be comparable are shown; only the owner excludes | test | ⚪ |
+| RA-09 | Every row of `bench runs --json` must carry `pinned`, the label, every exclusion in force with its category, text, date and scope, and the flags of RA-08 with the fields that differ | The interfaces show the annotations as the core holds them | test | ⚪ |
 
 **Model overview** (task 29)
 
@@ -942,7 +946,7 @@ labelled or excluded; there is no view over several runs; only `infra_error` att
 | MO-03 | The overview must leave out every excluded run and run and model, and with `--all-data` must include them | Exclusions apply; their effect can be compared with all data | test | ⚪ |
 | MO-04 | With `--explain`, the overview must name for every value the runs it comes from with their dates, and the excluded runs with their reason | Every number can be traced to its evidence | test | ⚪ |
 | MO-05 | The overview must combine agent results of several runs only when their task set hash, sampling profile and harness version are equal, and must show the others as separate rows | Results measured differently are not averaged | test | ⚪ |
-| MO-06 | The overview must compute speed values from the runs of the newest environment of a model and show older environments as history | Speed depends on the runtime, driver and LM Studio version; needs the hardware fingerprint (roadmap, planned improvements) | test | ⚪ |
+| MO-06 | The overview must compute speed values from the runs of the newest environment of a model and show older environments as history | Speed depends on the runtime, driver and LM Studio version; the result rows record the environment (step C3) | test | ⚪ |
 | MO-07 | The overview must state a weakness of a model (a failure category, silent failures, a chain length) only when the number of attempts and the upper bound of the interval meet the thresholds of a configuration file, and must mark weaker signs as "suspected, little data" | "Not reliable for" is useful only when the data supports it | test | ⚪ |
 | MO-08 | Next to every stated weakness the overview must show the mitigations of the core for its category | The user learns what to do if the model is used anyway | test | ⚪ |
 | MO-09 | Limitations taken from a model card must be shown with their source and apart from measured weaknesses | Claims of a card are not measurements | review | ⚪ |
@@ -962,6 +966,17 @@ labelled or excluded; there is no view over several runs; only `infra_error` att
 | AD-09 | The advisor must use the data of the overview (MO-01 to MO-07), with the same exclusions | One evaluation of the data | test | ⚪ |
 | AD-10 | `bench advise` must accept exclusions that apply to that call only, without storing them | Preview of the effect of an exclusion before it is made | test | ⚪ |
 
+**Core extensions for the interfaces** (IF-63 is kept for the quality suites)
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| IF-64 | `bench check --json` must have a field `environment` with the environment of the machine as the result rows record it (GPU, total VRAM, driver, GGUF runtime, SDK, harness, operating system, Python and Node.js versions); a value the check cannot read, such as the LM Studio version outside a model load, must be `null` | The Machine view shows the environment (WEB-95) and the About sheet needs it (EX-06); no value is guessed | test | ⚪ |
+| IF-65 | The core must keep a Hungarian description next to the English one for every rule, and a test of the core must fail when a rule has no Hungarian text, a Hungarian text has no rule, or the `{n}` placeholder differs between them | One source of the rule texts for the export (`--lang hu`, EX-11) and every interface | test | ⚪ |
+| IF-66 | `bench rules --json` must list every rule with its id and its English and Hungarian description | The web interface reads the texts through the command line (WEB-01) instead of keeping a copy | test | ⚪ |
+
+Until the web interface uses IF-66, its copy `rules.hu.json` stays, checked by WEB-91; WEB-91 is withdrawn when the
+copy is removed.
+
 **Design of the web views**
 
 | ID | Requirement | Reason | Verification | State |
@@ -970,7 +985,7 @@ labelled or excluded; there is no view over several runs; only `infra_error` att
 | WD-02 | Before the advisor or the run annotations get web views, the wireframe of the Overview must be redrawn with an entry to the advisor and the pinned, labelled and excluded runs, and be approved by the owner | The user who only wants a recommendation reaches it from the first page | review | ⚪ |
 
 Planned web views (their WEB requirements are written when they are planned): Export (choose runs, format and
-language, download); Advisor (profile from a list, optional model subset, result per model with settings, reasons,
+language, download; the server packs the CSV files of one export into one zip file for the download); Advisor (profile from a list, optional model subset, result per model with settings, reasons,
 advantages, disadvantages and weaknesses); Annotations (exclusions with reasons, flagged runs of RA-08, removal, the
 effect on the advice through AD-10); in the Overview a direct entry to the Advisor, a star and label per run and a
 filter for excluded runs. Writing views (annotations) do not belong to step E, which reads only.
@@ -979,8 +994,7 @@ filter for excluded runs. Writing views (annotations) do not belong to step E, w
 environment); the `xlsx` workbook opened once in Excel by the owner (charts, tables, numbers under the Hungarian
 locale); a live check of the overview and the advisor on the runs of the development machine.
 
-**Open, not yet requirements:** where the Hungarian rule descriptions live when the core needs them for `--lang hu`
-(today only in the web interface, WEB-91); whether the stored rows hold data that shows GPU use by other programs
+**Open, not yet requirements:** whether the stored rows hold data that shows GPU use by other programs
 during a run (to be checked before RA-03 gets an automatic suggestion); exclusion of single sweep jobs; the thresholds
 of MO-07; how several profiles are combined (one ranking or one ranking per profile side by side); the file format of
 an LM Studio preset; the first set of task profiles.

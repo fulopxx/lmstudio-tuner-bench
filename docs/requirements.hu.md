@@ -943,6 +943,9 @@ modellpontszámokból csak az `infra_error` próbálkozások maradnak ki (hibata
 | EX-13 | Az `md` formátumnak egy összefoglalót kell írnia az Összegzés lap tábláival és a core következtetéseivel, grafikonok nélkül | Megosztható szöveg issue-khoz, README-khez, üzenetekhez | test | ⚪ |
 | EX-14 | Ha az XlsxWriter nincs telepítve, a `bench export --format xlsx` parancsnak a rögzített verziót telepítő paranccsal kell leállnia, a többi formátumnak pedig nélküle is működnie kell | A függőség opcionális, és a tulajdonos telepíti | test | ⚪ |
 | EX-15 | Egy kizárt futás vagy futás és modell minden nyers sorának tartalmaznia kell a kizárást és annak indokát, és a Leírás lapnak fel kell sorolnia a kizárásokat | Az olvasó látja, mit hagy ki a modellismertető (RA-03) | test | ⚪ |
+| EX-16 | A `bench export` parancsnak `--json` mellett egy jegyzéket kell kiírnia az export sémaverziójával, a formátummal és minden megírt fájl útvonalával, táblájával és bájtban mért méretével | A webes felület a mappa átkeresése nélkül kínálja letöltésre a megírt fájlokat | test | ⚪ |
+| EX-17 | A `bench export` parancsnak a `--out` kapcsolóval megadott mappába kell írnia, `--out` nélkül pedig egy új mappába a `report/` alatt, az export időpontjáról elnevezve | A helyet a webes felület választja; a parancssorban nem kell hozzá kapcsoló | test | ⚪ |
+| EX-18 | A `bench export --list-formats` parancsnak minden formátumot fel kell sorolnia azzal, hogy elérhető-e, és ha nem, az okkal és a hiányzó függőséget telepítő paranccsal | Egy felület letilthatja az elérhetetlen formátumot, mielőtt a felhasználó választ (EX-14) | test | ⚪ |
 
 **Futásannotációk** (32. feladat; a futásjelölés planning-jegyzete, kizárással bővítve)
 
@@ -956,6 +959,7 @@ modellpontszámokból csak az `infra_error` próbálkozások maradnak ki (hibata
 | RA-06 | Ha egy annotációs parancs olyan futásazonosítót kap, amelyet a `bench runs` nem listáz, hibával el kell utasítania | Nem létező futás nem kaphat annotációt | test | ⚪ |
 | RA-07 | A `bench runs` parancsnak szűrnie kell kitűzés, kizárás és a címke egy része szerint | A futáslista szűrői a core-ból jönnek | test | ⚪ |
 | RA-08 | A core-nak kizárás nélkül meg kell jelölnie azt a futást vagy futás és modell párt, amelynek környezete, feladatkészlet-hash-e, mintavételi profilja vagy harness-verziója eltér ugyanazon modell és fajta többi futásától | A lehet, hogy nem összevethető eredmények látszanak; kizárni csak a tulajdonos zár ki | test | ⚪ |
+| RA-09 | A `bench runs --json` minden sorának tartalmaznia kell a `pinned` mezőt, a címkét, minden érvényes kizárást a kategóriájával, szövegével, dátumával és hatókörével, és az RA-08 jelzéseit az eltérő mezőkkel | A felületek úgy mutatják az annotációkat, ahogy a core tárolja őket | test | ⚪ |
 
 **Modellismertető** (29. feladat)
 
@@ -966,7 +970,7 @@ modellpontszámokból csak az `infra_error` próbálkozások maradnak ki (hibata
 | MO-03 | Az ismertetőnek ki kell hagynia minden kizárt futást és futás és modell párt, a `--all-data` kapcsolóval pedig be kell vennie őket | A kizárások érvényesek; hatásuk összevethető a teljes adattal | test | ⚪ |
 | MO-04 | A `--explain` kapcsolóval az ismertetőnek minden értéknél meg kell neveznie a futásokat, amelyekből az érték jön, a dátumukkal, és a kizárt futásokat az indokukkal | Minden szám visszavezethető a bizonyítékára | test | ⚪ |
 | MO-05 | Az ismertető több futás agent-eredményét csak akkor vonhatja össze, ha a feladatkészlet-hash, a mintavételi profil és a harness-verzió egyezik, a többit külön sorokban kell mutatnia | Másképp mért eredmények nem átlagolódnak | test | ⚪ |
-| MO-06 | Az ismertetőnek a sebességértékeket egy modell legújabb környezetének futásaiból kell számolnia, a régebbi környezeteket előzményként kell mutatnia | A sebesség függ a runtime-, a driver- és az LM Studio-verziótól; ehhez kell a hardver-ujjlenyomat (roadmap, tervezett fejlesztések) | test | ⚪ |
+| MO-06 | Az ismertetőnek a sebességértékeket egy modell legújabb környezetének futásaiból kell számolnia, a régebbi környezeteket előzményként kell mutatnia | A sebesség függ a runtime-, a driver- és az LM Studio-verziótól; az eredménysorok rögzítik a környezetet (C3 lépés) | test | ⚪ |
 | MO-07 | Az ismertető egy modell gyengeségét (hibakategória, csendes hibák, lánchossz) csak akkor állíthatja, ha a próbálkozások száma és az intervallum felső széle megfelel egy konfigurációs fájl küszöbeinek, a gyengébb jeleket pedig „gyanú, kevés adat” jelöléssel kell mutatnia | A „mire nem megbízható” csak akkor hasznos, ha az adat alátámasztja | test | ⚪ |
 | MO-08 | Minden állított gyengeség mellett az ismertetőnek meg kell mutatnia a core mitigációit az adott kategóriához | A felhasználó megtudja, mit tehet, ha mégis ezt a modellt használja | test | ⚪ |
 | MO-09 | A modellkártyáról vett korlátokat a forrásukkal és a mért gyengeségektől elkülönítve kell mutatni | A kártya állításai nem mérések | review | ⚪ |
@@ -986,6 +990,17 @@ modellpontszámokból csak az `infra_error` próbálkozások maradnak ki (hibata
 | AD-09 | Az ajánlónak az ismertető adatait (MO-01–MO-07) kell használnia, ugyanazokkal a kizárásokkal | Az adat egyetlen kiértékelése | test | ⚪ |
 | AD-10 | A `bench advise` parancsnak el kell fogadnia csak az adott hívásra érvényes kizárásokat, tárolás nélkül | Egy kizárás hatásának előnézete, mielőtt megtörténik | test | ⚪ |
 
+**Core-bővítések a felületekhez** (az IF-63 a minőségcsomagoknak van fenntartva)
+
+| ID | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| IF-64 | A `bench check --json` kimenetében legyen egy `environment` mező a gép környezetével úgy, ahogy az eredménysorok rögzítik (GPU, teljes VRAM, driver, GGUF runtime, SDK, harness, operációs rendszer, Python- és Node.js-verzió); az az érték, amelyet a check nem tud kiolvasni, például az LM Studio verziója modellbetöltésen kívül, legyen `null` | A Gép nézet mutatja a környezetet (WEB-95), és a Leírás lapnak is kell (EX-06); egyetlen érték sem becsült | test | ⚪ |
+| IF-65 | A core-nak minden szabályhoz az angol mellett magyar leírást is tartania kell, és a core egy tesztjének el kell buknia, ha egy szabálynak nincs magyar szövege, egy magyar szövegnek nincs szabálya, vagy a `{n}` helyőrző eltér a kettő között | A szabályszövegek egy forrása az exportnak (`--lang hu`, EX-11) és minden felületnek | test | ⚪ |
+| IF-66 | A `bench rules --json` parancsnak minden szabályt fel kell sorolnia az azonosítójával, valamint angol és magyar leírásával | A webes felület a parancssoron át olvassa a szövegeket (WEB-01), saját másolat helyett | test | ⚪ |
+
+Amíg a webes felület nem használja az IF-66-ot, a `rules.hu.json` másolata megmarad, a WEB-91 ellenőrzi; a WEB-91-et
+a másolat megszűnésekor visszavonjuk.
+
 **A webes nézetek tervezése**
 
 | ID | Követelmény | Indok | Ellenőrzés | Állapot |
@@ -994,7 +1009,7 @@ modellpontszámokból csak az `infra_error` próbálkozások maradnak ki (hibata
 | WD-02 | Mielőtt az ajánló vagy a futásannotációk webes nézetet kapnak, az Áttekintés drótvázát újra kell rajzolni az ajánló belépőjével és a kitűzött, címkézett és kizárt futásokkal, és a tulajdonosnak jóvá kell hagynia | Aki csak ajánlást akar, az első oldalról eljut hozzá | review | ⚪ |
 
 Tervezett webes nézetek (a WEB-követelményeik a tervezésükkor készülnek): Export (futások, formátum és nyelv
-választása, letöltés); Ajánló (profil listából, opcionális modell-részhalmaz, modellenkénti eredmény beállításokkal,
+választása, letöltés; egy export CSV-fájljait a szerver a letöltéshez egy zip-fájlba csomagolja); Ajánló (profil listából, opcionális modell-részhalmaz, modellenkénti eredmény beállításokkal,
 indokokkal, előnyökkel, hátrányokkal és gyengeségekkel); Annotációk (kizárások indokkal, az RA-08 szerint megjelölt
 futások, visszavonás, a hatás az ajánlásra az AD-10 révén); az Áttekintésben közvetlen belépő az Ajánlóhoz, futásonként
 csillag és címke, és szűrő a kizárt futásokra. Az író nézetek (annotációk) nem tartoznak az E lépésbe, amely csak olvas.
@@ -1003,8 +1018,7 @@ csillag és címke, és szűrő a kizárt futásokra. Az író nézetek (annotá
 környezet); az `xlsx` munkafüzetet a tulajdonos egyszer megnyitja Excelben (grafikonok, táblázatok, számok magyar
 területi beállítással); élő ellenőrzés a modellismertetőn és az ajánlón a fejlesztőgép futásaival.
 
-**Nyitott, még nem követelmény:** hol legyenek a magyar szabályleírások, amikor a core-nak a `--lang hu` miatt kellenek
-(ma csak a webes felületen, WEB-91); tartalmaznak-e a tárolt sorok olyan adatot, amely mutatja, hogy futás közben más
+**Nyitott, még nem követelmény:** tartalmaznak-e a tárolt sorok olyan adatot, amely mutatja, hogy futás közben más
 program használta a GPU-t (ellenőrizendő, mielőtt az RA-03 automatikus javaslatot kap); egyes sweep-jobok kizárása; az
 MO-07 küszöbei; több profil kombinálása (egy rangsor vagy profilonként egy rangsor egymás mellett); az LM Studio preset
 fájlformátuma; a feladatprofilok első készlete.
