@@ -362,7 +362,7 @@ WEB_TEXT = {
            "state": "state/runs/<id>/: status.json, control.json, progress.log   state/active.json: GPU lock",
            "state2": "results/, report/: result rows and reports",
            "direct": "direct read: progress.log, active.json",
-           "legend_planned": "dashed box: planned (steps E, F)", "legend_read": "dotted: direct file read"},
+           "legend_planned": "dashed arrow: planned (step F: starting long runs)", "legend_read": "dotted: direct file read"},
     "hu": {"title": "Webes felület: komponensek és kommunikáció",
            "browser": "Böngésző: webes felület (React)", "browser_sub": "web/frontend: Mantine, ECharts, Lucide; en és hu",
            "http": "HTTP és JSON a /api/v1 alatt, lekérdezés 3 mp-enként",
@@ -373,7 +373,7 @@ WEB_TEXT = {
            "state": "state/runs/<id>/: status.json, control.json, progress.log   state/active.json: GPU-zár",
            "state2": "results/, report/: eredménysorok és riportok",
            "direct": "közvetlen olvasás: progress.log, active.json",
-           "legend_planned": "szaggatott doboz: tervezett (E, F lépés)", "legend_read": "pontozott: közvetlen fájlolvasás"},
+           "legend_planned": "szaggatott nyíl: tervezett (F lépés: hosszú futás indítása)", "legend_read": "pontozott: közvetlen fájlolvasás"},
 }
 
 
@@ -388,12 +388,12 @@ def web_components(lang):
         'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>',
         f'<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">{escape(t["title"])}</text>',
     ]
-    out += _box(180, 48, 440, 48, t["browser"], t["browser_sub"], dashed=True, mono=False, stroke="#868e96")
+    out += _box(180, 48, 440, 48, t["browser"], t["browser_sub"], mono=False, stroke="#1c7ed6")
     out.append(f'<path d="M400,96 V136" {line} marker-end="url(#a)"/>')
     out.append(f'<text x="410" y="121" font-size="11.5" fill="#343a40">{escape(t["http"])}</text>')
-    out += _box(180, 140, 440, 48, t["server"], t["server_sub"], dashed=True, mono=False, stroke="#868e96")
+    out += _box(180, 140, 440, 48, t["server"], t["server_sub"], mono=False, stroke="#1c7ed6")
     out.append(f'<path d="M290,188 V236" {line} marker-end="url(#a)"/>')
-    out.append(f'<path d="M510,188 V236" {line} marker-end="url(#a)"/>')
+    out.append(f'<path d="M510,188 V236" {line} stroke-dasharray="5 4" marker-end="url(#a)"/>')  # WEB-10, step F
     out += _box(40, 240, 340, 48, t["short"], t["short_sub"], fill="#d0ebff", stroke="#1c7ed6")
     out += _box(420, 240, 340, 48, t["long"], t["long_sub"], fill="#fff3bf", stroke="#f08c00")
     out.append(f'<path d="M210,288 V326" {line} marker-end="url(#a)"/>')
@@ -409,8 +409,7 @@ def web_components(lang):
     out.append(f'<path d="M620,164 H782 V447 H764" {line} stroke-dasharray="2 3" marker-end="url(#a)"/>')
     out.append(f'<text x="776" y="208" text-anchor="end" font-size="11.5" fill="#343a40">{escape(t["direct"])}</text>')
     out += [
-        '<rect x="40" y="500" width="30" height="16" rx="4" fill="#ffffff" stroke="#868e96" stroke-width="1.5" '
-        'stroke-dasharray="5 4"/>',
+        '<path d="M40,508 H70" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4"/>',
         f'<text x="78" y="512" font-size="12" fill="#495057">{escape(t["legend_planned"])}</text>',
         '<path d="M400,508 H440" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 3"/>',
         f'<text x="448" y="512" font-size="12" fill="#495057">{escape(t["legend_read"])}</text>',

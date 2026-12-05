@@ -2,16 +2,16 @@
 <rect width="800" height="540" fill="#ffffff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>
 <text x="20" y="28" font-size="15" font-weight="600" fill="#212529">Webes felület: komponensek és kommunikáció</text>
-<rect x="180" y="48" width="440" height="48" rx="8" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="180" y="48" width="440" height="48" rx="8" fill="#ffffff" stroke="#1c7ed6" stroke-width="1.5"/>
 <text x="400.0" y="65" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Böngésző: webes felület (React)</text>
 <text x="400.0" y="83" text-anchor="middle" font-size="11" fill="#495057">web/frontend: Mantine, ECharts, Lucide; en és hu</text>
 <path d="M400,96 V136" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
 <text x="410" y="121" font-size="11.5" fill="#343a40">HTTP és JSON a /api/v1 alatt, lekérdezés 3 mp-enként</text>
-<rect x="180" y="140" width="440" height="48" rx="8" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="180" y="140" width="440" height="48" rx="8" fill="#ffffff" stroke="#1c7ed6" stroke-width="1.5"/>
 <text x="400.0" y="157" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">web/server (FastAPI, uvicornon)</text>
 <text x="400.0" y="175" text-anchor="middle" font-size="11" fill="#495057">127.0.0.1:8770; Host- és Origin-ellenőrzés; útvonaltábla</text>
 <path d="M290,188 V236" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
-<path d="M510,188 V236" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M510,188 V236" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
 <rect x="40" y="240" width="340" height="48" rx="8" fill="#d0ebff" stroke="#1c7ed6" stroke-width="1.5"/>
 <text x="210.0" y="257" text-anchor="middle" font-size="14" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench &lt;parancs&gt; --json</text>
 <text x="210.0" y="275" text-anchor="middle" font-size="11" fill="#495057">rövid parancs: a szerver megvárja a kimenetét</text>
@@ -29,8 +29,8 @@
 <text x="56" y="464" font-size="12" font-family="Consolas, monospace" fill="#212529">results/, report/: eredménysorok és riportok</text>
 <path d="M620,164 H782 V447 H764" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#a)"/>
 <text x="776" y="208" text-anchor="end" font-size="11.5" fill="#343a40">közvetlen olvasás: progress.log, active.json</text>
-<rect x="40" y="500" width="30" height="16" rx="4" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="78" y="512" font-size="12" fill="#495057">szaggatott doboz: tervezett (E, F lépés)</text>
+<path d="M40,508 H70" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="78" y="512" font-size="12" fill="#495057">szaggatott nyíl: tervezett (F lépés: hosszú futás indítása)</text>
 <path d="M400,508 H440" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 3"/>
 <text x="448" y="512" font-size="12" fill="#495057">pontozott: közvetlen fájlolvasás</text>
 </svg>
