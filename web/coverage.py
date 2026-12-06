@@ -37,6 +37,7 @@ NOT_YET: dict[tuple[str, ...], tuple[str, list[str]]] = {
                              "--temperature", "--load-timeout", "--run-timeout", "--min-free-mib", "--max-util",
                              "--busy-retry", "--dry-run", "--json"]),
     ("models", "refresh"): ("F", ["--json"]),
+    ("rules",): ("E", ["--json"]),
 }
 
 # Deliberately not used: (command path, option) -> reason in English and Hungarian.
