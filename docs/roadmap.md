@@ -183,7 +183,7 @@ with step C.
 
 ### Dependencies
 
-Dependency advisory in `harness/`: `npm audit` reports
+Dependency advisory in `harness/` (the same one GitHub Dependabot alert 1 shows): `npm audit` reports
 [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) (memory exhaustion in `zod` below 4.6.6),
 pulled in by `@lmstudio/sdk` 2.1.0, which requires `zod ^3.22.4`. Assessed as low risk for local use (availability
 only; input comes from the local server and from model output, so limit tool argument sizes). Do not run

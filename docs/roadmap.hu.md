@@ -183,7 +183,7 @@ lépéssel együtt.
 
 ### Függőségek
 
-Függőségi figyelmeztetés a `harness/` mappában: az `npm audit` a
+Függőségi figyelmeztetés a `harness/` mappában (ugyanez a GitHub Dependabot 1. riasztása): az `npm audit` a
 [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) jelzést adja (memóriakimerítés a 4.6.6 alatti
 `zod`-ban), amelyet az `@lmstudio/sdk` 2.1.0 hoz be, mert `zod ^3.22.4`-et vár. Helyi használatban alacsony
 kockázatúnak értékeltük (csak a rendelkezésre állást érinti; a bemenet a helyi szervertől és a modellkimenetből jön,
