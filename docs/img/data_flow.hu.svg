@@ -67,11 +67,10 @@
 <path d="M490,167 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
 <rect x="240" y="200" width="250" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
 <text x="248" y="217" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">failures.RULES</text>
-<text x="248" y="233" font-size="10.5" fill="#495057">szabályszövegek; magyar: IF-65</text>
-<rect x="476" y="206" width="8" height="8" rx="2" fill="#f59f00"/>
-<rect x="520" y="200" width="270" height="42" rx="7" fill="#ffffff" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="248" y="233" font-size="10.5" fill="#495057">szabályszövegek, angol és magyar</text>
+<rect x="520" y="200" width="270" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
 <text x="528" y="217" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench rules --json</text>
-<text x="528" y="233" font-size="10.5" fill="#495057">IF-66</text>
+<text x="528" y="233" font-size="10.5" fill="#495057">export, web (IF-65, IF-66)</text>
 <path d="M490,221 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
 <rect x="240" y="254" width="250" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
 <text x="248" y="271" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">runs.py</text>
@@ -93,8 +92,7 @@
 <text x="248" y="395" font-size="10.5" fill="#495057">gépellenőrzés, környezet</text>
 <rect x="520" y="362" width="270" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
 <text x="528" y="379" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench check --json</text>
-<text x="528" y="395" font-size="10.5" fill="#495057">environment mező: IF-64</text>
-<rect x="776" y="368" width="8" height="8" rx="2" fill="#f59f00"/>
+<text x="528" y="395" font-size="10.5" fill="#495057">environment mező (IF-64)</text>
 <path d="M490,383 H516" fill="none" stroke="#495057" stroke-width="1.4" marker-end="url(#a)"/>
 <rect x="240" y="416" width="250" height="42" rx="7" fill="#ffffff" stroke="#4dabf7" stroke-width="1.5"/>
 <text x="248" y="433" font-size="12" font-weight="600" font-family="Consolas, monospace" fill="#212529">models.py</text>

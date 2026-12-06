@@ -616,10 +616,10 @@ source or a consumer is added.
 |---|---|---|---|
 | Sweep evaluation: recommendation per model and context, Pareto front | `bench evaluate --json` | terminal, Evaluate view, export | exists |
 | Agent report and attempt detail: pass rate with interval, failure categories, trace with rules | `bench agent report --json`, `bench agent show --json` | terminal, Evaluate and attempt views, export | exists |
-| Rule texts | `bench rules --json` | web views, export (`--lang hu`) | English texts in the core; Hungarian texts in the core and the command planned (IF-65, IF-66) |
+| Rule texts | `bench rules --json` | web views, export (`--lang hu`) | English and Hungarian texts in the core (`failures.RULES`, `RULES_HU`); the command exists (IF-65, IF-66) |
 | Run list | `bench runs --json` | terminal, Overview | exists; annotations in the rows planned (RA-09) |
 | Run annotations: pin, label, exclusion | `bench runs --pin`, `--label`, `--exclude` | terminal, Annotations view, overview, export | planned (RA-01 to RA-08) |
-| Machine check and environment | `bench check --json` | terminal, Machine view, About sheet of the export | exists; field `environment` planned (IF-64) |
+| Machine check and environment | `bench check --json` | terminal, Machine view, About sheet of the export | exists, with the field `environment` (IF-64) |
 | Model registry | `bench models list --json` | terminal, Models view, overview | exists |
 | Export tables with column metadata | `bench export` | export files, Export view | planned (EX-01 to EX-21) |
 | Model overview | `bench overview` | terminal, overview view, advisor | planned (MO-01 to MO-09) |

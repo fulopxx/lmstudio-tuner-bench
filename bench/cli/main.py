@@ -9,6 +9,7 @@
   bench stop [--now]       exit; can be resumed later, also after a reboot
   bench evaluate [--run]   rank the configurations of a finished sweep (offline)
   bench check              the machine check of a run, without measuring (exit code 1 if a run could not start)
+  bench rules              every failure rule with its English and Hungarian description
   bench runs               every sweep and agent run with its state
   bench close <run>        mark an unfinished run as closed; it stays readable, it is never resumed
   bench agent run [--dry-run] | tasks [<name>] | report | show
@@ -30,7 +31,7 @@ import time
 from pathlib import Path
 
 from bench import __version__
-from bench.core import agent, check, machine, progress, runs, sequence, sweep
+from bench.core import agent, check, failures, machine, progress, runs, sequence, sweep
 from bench.core import models as registry
 from bench.core.progress import CoreError
 from bench.core.smoke import StepError
@@ -266,6 +267,16 @@ def cmd_check(a):
     return code
 
 
+def cmd_rules(a):
+    result = failures.rules_listing()
+    if a.json:
+        return out_json(result)
+    for r in result["rules"]:
+        print(f"{r['id']}: {r['description']}")
+        print(f"  {r['description_hu']}")
+    return 0
+
+
 def cmd_runs(a):
     result = runs.list_runs()
     if a.json:
@@ -344,6 +355,7 @@ def add_sweep_commands(sub):
     e.add_argument("--no-write", action="store_true", help="print the evaluation without writing the report file")
     c = command(sub, "check", "the machine check of a run, without measuring (IF-20)")
     add_check_options(c)
+    command(sub, "rules", "every failure rule with its English and Hungarian description (IF-66)")
     command(sub, "runs", "every sweep, agent run and sequence with its state (IF-21, IF-42)")
     command(sub, "grids", "every grid file of configs/ with its number of jobs, or why a run would refuse it (WEB-32)")
     x = command(sub, "close", "mark an unfinished run or sequence as closed (IF-22, IF-48)")
@@ -896,7 +908,7 @@ def main(argv=None):
     a = bench_parser().parse_args(argv)
     json_mode(a)
     commands = {"run": cmd_run, "resume": cmd_resume, "status": cmd_status, "evaluate": cmd_evaluate,
-                "pause": cmd_control, "stop": cmd_control, "check": cmd_check, "runs": cmd_runs, "close": cmd_close,
+                "pause": cmd_control, "stop": cmd_control, "check": cmd_check, "rules": cmd_rules, "runs": cmd_runs, "close": cmd_close,
                 "grids": cmd_grids, "sequence": cmd_sequence, "commands": cmd_commands}
     try:
         return commands[a.cmd](a)

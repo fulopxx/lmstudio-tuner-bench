@@ -622,10 +622,10 @@ frissíteni kell.
 |---|---|---|---|
 | Sweep-kiértékelés: ajánlás modellenként és kontextusonként, Pareto-front | `bench evaluate --json` | terminál, Kiértékelés nézet, export | megvan |
 | Agent-riport és próbálkozás-részletek: pass rate intervallummal, hibakategóriák, trace a szabályokkal | `bench agent report --json`, `bench agent show --json` | terminál, Kiértékelés és próbálkozás nézet, export | megvan |
-| Szabályszövegek | `bench rules --json` | webes nézetek, export (`--lang hu`) | angol szövegek a core-ban; a magyar szövegek a core-ban és a parancs tervezett (IF-65, IF-66) |
+| Szabályszövegek | `bench rules --json` | webes nézetek, export (`--lang hu`) | angol és magyar szövegek a core-ban (`failures.RULES`, `RULES_HU`); a parancs megvan (IF-65, IF-66) |
 | Futáslista | `bench runs --json` | terminál, Áttekintés | megvan; az annotációk a sorokban tervezettek (RA-09) |
 | Futásannotációk: kitűzés, címke, kizárás | `bench runs --pin`, `--label`, `--exclude` | terminál, Annotációk nézet, modellismertető, export | tervezett (RA-01–RA-08) |
-| Gépellenőrzés és környezet | `bench check --json` | terminál, Gép nézet, az export Leírás lapja | megvan; az `environment` mező tervezett (IF-64) |
+| Gépellenőrzés és környezet | `bench check --json` | terminál, Gép nézet, az export Leírás lapja | megvan, az `environment` mezővel (IF-64) |
 | Modellregiszter | `bench models list --json` | terminál, Modellek nézet, modellismertető | megvan |
 | Exporttáblák oszlopleírással | `bench export` | exportfájlok, Export nézet | tervezett (EX-01–EX-21) |
 | Modellismertető | `bench overview` | terminál, ismertető nézet, ajánló | tervezett (MO-01–MO-09) |

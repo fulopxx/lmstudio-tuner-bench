@@ -8,7 +8,7 @@ A `bench` 0.2.0 parancsai és opciói (harness 0.3.0). A `tools/make_cli_docs.py
 
 measure and compare local LLMs in LM Studio: speed sweeps over load settings, an agent harness and the model registry
 
-Alparancsok: `bench run`, `bench status`, `bench pause`, `bench stop`, `bench resume`, `bench evaluate`, `bench check`, `bench runs`, `bench grids`, `bench close`, `bench sequence`, `bench agent`, `bench models`, `bench commands`
+Alparancsok: `bench run`, `bench status`, `bench pause`, `bench stop`, `bench resume`, `bench evaluate`, `bench check`, `bench rules`, `bench runs`, `bench grids`, `bench close`, `bench sequence`, `bench agent`, `bench models`, `bench commands`
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
@@ -87,6 +87,7 @@ rank configurations of a finished sweep (offline)
 | `--run` | `RUN` (str) | the latest sweep | run id (see `bench runs`) |
 | `--in-tokens` | `IN_TOKENS` (int) | `2000` | prompt tokens of the request the ranking estimates the time of |
 | `--out-tokens` | `OUT_TOKENS` (int) | `500` | generated tokens of the request the ranking estimates the time of |
+| `--no-write` | — | — | print the evaluation without writing the report file |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ## bench check
@@ -97,6 +98,14 @@ the machine check of a run, without measuring (IF-20)
 |---|---|---|---|
 | `--min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | free VRAM in MiB the machine check requires |
 | `--max-util` | `MAX_UTIL` (int) | `30` | GPU load in percent above which the machine check fails |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## bench rules
+
+every failure rule with its English and Hungarian description (IF-66)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ## bench runs
@@ -207,6 +216,7 @@ aggregate one or more runs: pass rates, categories, chains (offline)
 | `--tasks` | `TASKS` (str) | the copy in the run folder | judge with this task file instead of the copy in the run folder |
 | `--k` | `K` (int) | `5` | k of pass^k |
 | `--reliable` | `RELIABLE` (float) | `0.8` | pass rate a chain length needs to count as reliable |
+| `--no-write` | — | — | print the report without writing its files |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ### bench agent show

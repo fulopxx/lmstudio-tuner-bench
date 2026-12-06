@@ -98,6 +98,7 @@ Egyik terminálban a futtatás (élő napló), a másikban a vezérlés.
 | `.\bench run --models qwen3-8b,qwen2.5-coder-7b-instruct` | Csak a megadott modellek |
 | `.\bench run --grid configs\quick.json` | Megadott rácsfájl (modellek és konfigurációk), itt a minta |
 | `.\bench check` | Egy futás gépellenőrzése mérés nélkül: válaszol-e a LM Studio, nincs-e idegen modell betöltve, szabad VRAM, GPU-terhelés, runtime, harness, nincs-e aktív futás |
+| `.\bench rules` | Minden hibaszabály angol és magyar leírással (`--json` programoknak) |
 | `.\bench status --watch` | Élő státusz (3 s-onként frissül, a Ctrl+C csak a nézetből lép ki) |
 | `.\bench status --jobs` | Minden job sorszámmal és állapottal |
 | `.\bench status --run <id>` | Egy megadott futás állapota, akár aktív, akár nem (azonosítók: `bench runs`) |

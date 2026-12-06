@@ -204,5 +204,26 @@ class CloseTest(StateDirTest):
         self.assertRegex(text, r"20260101_000003\s+sweep\s+closed")
 
 
+class RulesAndEnvironmentTest(unittest.TestCase):
+    def run_cli(self, *argv):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = cli.main(list(argv))
+        return code, json.loads(buf.getvalue())
+
+    def test_rules_json_lists_both_languages(self):  # IF-66
+        code, out = self.run_cli("rules", "--json")
+        self.assertEqual(code, 0)
+        self.assertEqual(out["schema_version"], 1)
+        self.assertTrue(all({"id", "description", "description_hu"} <= set(r) for r in out["rules"]))
+
+    def test_check_has_environment_with_nones_not_guesses(self):  # IF-64
+        fake = {"gpu": None, "vram_total_mib": None, "driver": None, "lmstudio_app": None, "runtime": None,
+                "sdk": None, "harness": "h", "os": "o", "python": "p", "node": None}
+        with mock.patch.object(check, "loaded_instances", side_effect=check.StepError("fail", "no lms")),                 mock.patch.object(sweep, "gpu_state", side_effect=ValueError("none")),                 mock.patch.object(sweep, "environment", side_effect=check.StepError("fail", "none")),                 mock.patch.object(agent, "harness_problem", return_value=None),                 mock.patch.object(check.machine, "fingerprint", return_value=fake):
+            result = check.machine_check()
+        self.assertEqual(result["environment"], fake)
+
+
 if __name__ == "__main__":
     unittest.main()

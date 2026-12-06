@@ -8,7 +8,7 @@ import json
 import statistics
 import time
 
-from . import runstate
+from . import machine, runstate
 from .smoke import LMS, StepError, sh
 
 OWN_IDENTIFIERS = ("bench-sweep", "bench-agent")  # the model instances that bench runs load and remove
@@ -103,4 +103,5 @@ def machine_check(min_free_mib=3500, max_util=30, samples=3):
     lock = runstate.active()
     out.append(finding("active_run", "fail" if lock else "ok", lock and lock["run"],
                        f"{lock['kind']} run {lock['run']} is active" if lock else "no run is active"))
-    return {"ready": first_failure(out) is None, "min_free_mib": min_free_mib, "max_util": max_util, "findings": out}
+    return {"ready": first_failure(out) is None, "min_free_mib": min_free_mib, "max_util": max_util, "findings": out,
+            "environment": machine.fingerprint(refresh=True)}  # IF-64: a value that cannot be read is None

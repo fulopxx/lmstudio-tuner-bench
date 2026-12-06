@@ -57,5 +57,23 @@ class RuleTableTest(unittest.TestCase):
             self.assertIsNotNone(failures.rule_description(finding["rule"]))
 
 
+class HungarianTextsTest(unittest.TestCase):
+    """IF-65: every rule has a Hungarian text and the placeholder is the same."""
+
+    def test_same_rules_in_both_languages(self):
+        self.assertEqual(sorted(set(failures.RULES) - set(failures.RULES_HU)), [], "rules without a Hungarian text")
+        self.assertEqual(sorted(set(failures.RULES_HU) - set(failures.RULES)), [], "Hungarian texts without a rule")
+
+    def test_placeholder_is_the_same(self):
+        for rule, text in failures.RULES.items():
+            self.assertEqual("{n}" in text, "{n}" in failures.RULES_HU[rule], rule)
+            self.assertTrue(failures.RULES_HU[rule].strip().endswith("."), rule)
+
+    def test_listing(self):
+        listing = failures.rules_listing()["rules"]
+        self.assertEqual([r["id"] for r in listing], list(failures.RULES))
+        self.assertTrue(all(r["description"] and r["description_hu"] for r in listing))
+
+
 if __name__ == "__main__":
     unittest.main()

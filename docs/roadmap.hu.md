@@ -52,7 +52,7 @@ bias-vizsgálat, feladatkészletek, core és eredményformátum, vezérlő inter
 ### Tervezett fejlesztések
 
 - Eredményformátum: sémaverzió és hardver-ujjlenyomat (GPU, driver, LM Studio és runtime verzió). Mindkettő a C3
-  lépés óta benne van az eredménysorokban (`machine.fingerprint()`); a parancssor még nem mutatja a környezetet (IF-64).
+  lépés óta benne van az eredménysorokban (`machine.fingerprint()`); a `bench check --json` az `environment` mezőben mutatja (IF-64, 2026-12-06).
 - Modellenként ajánlott preset, összevetve a jelenlegi LM Studio-beállításokkal. Alkalmazás csak megerősítés után.
   Exportfájlként is, amelyet a felhasználó importál az LM Studióba ([követelmények](requirements.hu.md), 13. pont, 2. döntés).
 - Később: mintavételi paraméterek hangolása.

@@ -973,9 +973,9 @@ labelled or excluded; there is no view over several runs; only `infra_error` att
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| IF-64 | `bench check --json` must have a field `environment` with the environment of the machine as the result rows record it (GPU, total VRAM, driver, GGUF runtime, SDK, harness, operating system, Python and Node.js versions); a value the check cannot read, such as the LM Studio version outside a model load, must be `null` | The Machine view shows the environment (WEB-95) and the About sheet needs it (EX-06); no value is guessed | test | ⚪ |
-| IF-65 | The core must keep a Hungarian description next to the English one for every rule, and a test of the core must fail when a rule has no Hungarian text, a Hungarian text has no rule, or the `{n}` placeholder differs between them | One source of the rule texts for the export (`--lang hu`, EX-11) and every interface | test | ⚪ |
-| IF-66 | `bench rules --json` must list every rule with its id and its English and Hungarian description | The web interface reads the texts through the command line (WEB-01) instead of keeping a copy | test | ⚪ |
+| IF-64 | `bench check --json` must have a field `environment` with the environment of the machine as the result rows record it (GPU, total VRAM, driver, GGUF runtime, SDK, harness, operating system, Python and Node.js versions); a value the check cannot read, such as the LM Studio version outside a model load, must be `null` | The Machine view shows the environment (WEB-95) and the About sheet needs it (EX-06); no value is guessed | test | ✅ (2026-12-06; offline tests; `bench check` tried live) |
+| IF-65 | The core must keep a Hungarian description next to the English one for every rule, and a test of the core must fail when a rule has no Hungarian text, a Hungarian text has no rule, or the `{n}` placeholder differs between them | One source of the rule texts for the export (`--lang hu`, EX-11) and every interface | test | ✅ (2026-12-06; offline tests) |
+| IF-66 | `bench rules --json` must list every rule with its id and its English and Hungarian description | The web interface reads the texts through the command line (WEB-01) instead of keeping a copy | test | ✅ (2026-12-06; offline tests) |
 
 Until the web interface uses IF-66, its copy `rules.hu.json` stays, checked by WEB-91; WEB-91 is withdrawn when the
 copy is removed.

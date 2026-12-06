@@ -52,7 +52,7 @@ Status: ✅ **done** (verified by running), 🟡 **partial**, 🔵 **in progress
 ### Planned improvements
 
 - Result format: schema version and hardware fingerprint (GPU, driver, LM Studio and runtime version). Both are in the
-  result rows since step C3 (`machine.fingerprint()`); the command line does not show the environment yet (IF-64).
+  result rows since step C3 (`machine.fingerprint()`); `bench check --json` shows it in the field `environment` (IF-64, 2026-12-06).
 - Recommended preset per model, compared with the current LM Studio settings. Applied only after confirmation. Also
   as an export file that the user imports into LM Studio ([requirements](requirements.md), section 13, decision 2).
 - Later: tuning of sampling parameters.

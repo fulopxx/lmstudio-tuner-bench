@@ -997,9 +997,9 @@ modellpontszámokból csak az `infra_error` próbálkozások maradnak ki (hibata
 
 | ID | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| IF-64 | A `bench check --json` kimenetében legyen egy `environment` mező a gép környezetével úgy, ahogy az eredménysorok rögzítik (GPU, teljes VRAM, driver, GGUF runtime, SDK, harness, operációs rendszer, Python- és Node.js-verzió); az az érték, amelyet a check nem tud kiolvasni, például az LM Studio verziója modellbetöltésen kívül, legyen `null` | A Gép nézet mutatja a környezetet (WEB-95), és a Leírás lapnak is kell (EX-06); egyetlen érték sem becsült | test | ⚪ |
-| IF-65 | A core-nak minden szabályhoz az angol mellett magyar leírást is tartania kell, és a core egy tesztjének el kell buknia, ha egy szabálynak nincs magyar szövege, egy magyar szövegnek nincs szabálya, vagy a `{n}` helyőrző eltér a kettő között | A szabályszövegek egy forrása az exportnak (`--lang hu`, EX-11) és minden felületnek | test | ⚪ |
-| IF-66 | A `bench rules --json` parancsnak minden szabályt fel kell sorolnia az azonosítójával, valamint angol és magyar leírásával | A webes felület a parancssoron át olvassa a szövegeket (WEB-01), saját másolat helyett | test | ⚪ |
+| IF-64 | A `bench check --json` kimenetében legyen egy `environment` mező a gép környezetével úgy, ahogy az eredménysorok rögzítik (GPU, teljes VRAM, driver, GGUF runtime, SDK, harness, operációs rendszer, Python- és Node.js-verzió); az az érték, amelyet a check nem tud kiolvasni, például az LM Studio verziója modellbetöltésen kívül, legyen `null` | A Gép nézet mutatja a környezetet (WEB-95), és a Leírás lapnak is kell (EX-06); egyetlen érték sem becsült | test | ✅ (2026-12-06; offline tesztek; a `bench check` élőben kipróbálva) |
+| IF-65 | A core-nak minden szabályhoz az angol mellett magyar leírást is tartania kell, és a core egy tesztjének el kell buknia, ha egy szabálynak nincs magyar szövege, egy magyar szövegnek nincs szabálya, vagy a `{n}` helyőrző eltér a kettő között | A szabályszövegek egy forrása az exportnak (`--lang hu`, EX-11) és minden felületnek | test | ✅ (2026-12-06; offline tesztek) |
+| IF-66 | A `bench rules --json` parancsnak minden szabályt fel kell sorolnia az azonosítójával, valamint angol és magyar leírásával | A webes felület a parancssoron át olvassa a szövegeket (WEB-01), saját másolat helyett | test | ✅ (2026-12-06; offline tesztek) |
 
 Amíg a webes felület nem használja az IF-66-ot, a `rules.hu.json` másolata megmarad, a WEB-91 ellenőrzi; a WEB-91-et
 a másolat megszűnésekor visszavonjuk.
