@@ -36,6 +36,13 @@ class ServerTest(unittest.TestCase):
         return self.client.get("/api/v1" + path, **kw)
 
     # ---- answers (WEB-01, WEB-05 to WEB-07)
+    def test_web_117_rules_route_returns_the_rule_texts_of_the_core(self):
+        r = self.get("/rules")
+        self.assertEqual(r.status_code, 200)
+        fixture = json.loads((FAKE.parent.parent / "fixtures" / "rules.json").read_text(encoding="utf-8"))
+        self.assertEqual(r.json(), fixture["stdout"])
+        self.assertTrue(all(rule["description_hu"] for rule in r.json()["rules"]))
+
     def test_web_05_document_unchanged_with_200(self):
         r = self.get("/runs")
         self.assertEqual(r.status_code, 200)

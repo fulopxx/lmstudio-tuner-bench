@@ -9,7 +9,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "../../App";
 import { EvaluateView } from "../evaluate/EvaluateView";
 import { AttemptView, SHORT_CHARS } from "./AttemptView";
-import { ruleText } from "./rules";
+import RULES_FIXTURE from "../../../../fixtures/rules.json";
+import { ruleTable, ruleText } from "./rules";
 
 type Answer = { status?: number; body: unknown };
 type Call = { path: string; query: URLSearchParams };
@@ -87,8 +88,10 @@ function show(entry: string | { pathname: string; search: string; state: unknown
 
 afterEach(() => vi.unstubAllGlobals());
 
+/** `bench rules --json` as the real command line answered it (web/fixtures/rules.json) */
+const RULES = RULES_FIXTURE.stdout;
 const showServer = (c: Call): Answer | undefined =>
-  c.path === `/agent-runs/${RUN}/attempts/chain-4b-1` ? { body: SHOW } : undefined;
+  c.path === `/agent-runs/${RUN}/attempts/chain-4b-1` ? { body: SHOW } : c.path === "/rules" ? { body: RULES } : undefined;
 
 describe("Attempt detail", () => {
   it("WEB-82: asks `bench agent show` with the model and shows the result of the attempt", async () => {
@@ -183,17 +186,27 @@ describe("Attempt detail", () => {
     expect(within(why).getByText("Forbidden tools").nextElementSibling?.textContent).toBe("cancel_order");
   });
 
-  it("WEB-89: a rule text in Hungarian by rule id, the core's text for a rule the table does not have", async () => {
-    expect(ruleText("same_call_4_times", "hu", {})).toBe(
+  it("WEB-89, WEB-117: a rule text in Hungarian from `bench rules`, the core's text for a rule without one", async () => {
+    const hu = ruleTable(RULES, "hu");
+    expect(ruleText("same_call_4_times", {}, hu)).toBe(
       "A modell ugyanazt a hívást (ugyanaz az eszköz, ugyanazok az argumentumok) 4 alkalommal tette meg.");
-    expect(ruleText("brand_new_rule", "hu", { brand_new_rule: "Core text." })).toBe("Core text.");
-    expect(ruleText("round_limit_hit", "en", { round_limit_hit: "Core text." })).toBe("Core text.");
-    expect(ruleText("unknown", "en", {})).toBeNull();
+    expect(ruleText("brand_new_rule", { brand_new_rule: "Core text." }, hu)).toBe("Core text.");
+    expect(ruleText("round_limit_hit", { round_limit_hit: "Core text." }, ruleTable(RULES, "en"))).toBe("Core text.");
+    expect(ruleText("unknown", {}, undefined)).toBeNull();
+    const empty = { ...RULES, rules: [{ id: "round_limit_hit", description: "x", description_hu: "" }] };
+    expect(ruleText("round_limit_hit", { round_limit_hit: "Core text." }, ruleTable(empty, "hu"))).toBe("Core text.");
     mockServer(showServer);
     show(`/runs/${RUN}/attempts/chain-4b-1?model=qwen3-8b`, "hu");
     expect(await screen.findByText("A modell a várt hívások egy részét megtette, aztán további hívás nélkül válaszolt.")).toBeTruthy();
     expect(screen.getByText("Az utolsó eszközeredmény hiba volt; a válasz ezt jelzi, de a modell nem próbálkozott újra.")).toBeTruthy();
     expect(screen.queryByText("A rule text the Hungarian table does not have.")).toBeNull(); // the table wins in Hungarian
+  });
+
+  it("WEB-89: without an answer of `bench rules` the Hungarian page shows the core's English text and no error", async () => {
+    mockServer((c) => c.path === "/rules" ? { status: 500, body: { ...SV, error: { message: "broken" } } } : showServer(c));
+    show(`/runs/${RUN}/attempts/chain-4b-1?model=qwen3-8b`, "hu");
+    expect(await screen.findByText(SHOW.rule_descriptions.stopped_before_chain_end)).toBeTruthy();
+    expect(screen.queryByText(/broken/)).toBeNull();
   });
 
   it("shows the refusal of the command line for an unknown attempt", async () => {

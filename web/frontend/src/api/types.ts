@@ -181,3 +181,6 @@ export type ExportDoc = {
   runs: ExportRun[];
   files: { path: string; table: string; bytes: number }[];
 };
+
+/** `bench rules` (IF-66): every failure rule with its English and Hungarian description */
+export type RulesDoc = { schema_version: number; rules: { id: string; description: string; description_hu: string | null }[] };

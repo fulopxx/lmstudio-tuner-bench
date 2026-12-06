@@ -4,7 +4,7 @@
 
 A `bench` 0.2.0 parancsai és opciói közül melyiket használják az egyes grafikus felületek. A `python -m web.coverage` írja a `bench commands --json` kimenetéből, a `web/server/routes.py` útvonaltáblából és a `web/coverage.py` besorolásából (WEB-54–WEB-56 követelmények); kézzel ne szerkeszd. A „használja” azt jelenti, hogy a szervernek van rá útvonala; az útvonalat olvasó nézetek lépésenként készülnek el (roadmap E és F).
 
-Webes felület: 36 használt, 73 még nem használt, 5 szándékosan nem használt.
+Webes felület: 37 használt, 72 még nem használt, 5 szándékosan nem használt.
 
 ## bench
 
@@ -110,8 +110,8 @@ Webes felület: 36 használt, 73 még nem használt, 5 szándékosan nem haszná
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | E lépés |
-| `--json` | még nem | E lépés |
+| maga a parancs | használja | `GET /api/v1/rules` |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench runs
 

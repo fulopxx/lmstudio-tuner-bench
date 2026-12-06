@@ -69,6 +69,7 @@ ROUTES: tuple[Route, ...] = (
     Route("GET", "/task-sets/{name}", ("agent", "tasks"), (Param("name", None, kind="path"),)),
     Route("GET", "/grids", ("grids",)),
     Route("GET", "/commands", ("commands",)),
+    Route("GET", "/rules", ("rules",)),  # the rule texts in English and Hungarian (IF-66, WEB-117)
     # the export (step E8; WEB-100 to WEB-104): the formats, the export into a folder of the server, its download
     Route("GET", "/exports/formats", ("export",), fixed=("--list-formats",)),
     Route("POST", "/exports", ("export",),

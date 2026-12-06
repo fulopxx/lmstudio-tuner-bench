@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, CornerDownRight, FileText, ListOrdered, Scale } 
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { getDoc } from "../../api/client";
-import type { AttemptDoc, AttemptFinding, TraceEvent } from "../../api/types";
+import type { AttemptDoc, AttemptFinding, RulesDoc, TraceEvent } from "../../api/types";
 import { usePoll } from "../../api/usePoll";
 import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { PageHead } from "../../components/PageHead";
@@ -15,7 +15,7 @@ import { StepBar } from "../../components/StepBar";
 import { NONE, num } from "../../format";
 import { useI18n } from "../../i18n/i18n";
 import { runSteps } from "../run/RunRoute";
-import { expectedCallText, ruleText } from "./rules";
+import { expectedCallText, ruleTable, ruleText } from "./rules";
 
 /** One attempt of a list the detail was opened from. */
 export type AttemptRef = { model: string; attempt: string };
@@ -146,6 +146,9 @@ export function AttemptView() {
   const nav = (useLocation().state ?? null) as AttemptNav | null;
   const doc = usePoll(() => getDoc<AttemptDoc>(`/agent-runs/${run}/attempts/${attempt}`, model ? { model } : undefined),
     null, `${run}:${attempt}:${model}`);
+  // the rule texts of the core in both languages, once per view (WEB-89, WEB-117); without them the English text of
+  // the attempt stays, so an error of this read is not shown
+  const rules = usePoll(() => getDoc<RulesDoc>("/rules"), null);
   const d = doc.data;
   const r = d?.row;
   // a tool call and its result share call_seq; the result may come later than right after its call (parallel calls,
@@ -161,7 +164,7 @@ export function AttemptView() {
   const category = r?.primary ? (r.subcode ? `${r.primary}/${r.subcode}` : r.primary) : null;
   const start = d?.events.find((e) => e.event === "task_start");
   const offered = Array.isArray(start?.tools) ? (start.tools as unknown[]).map(str) : [];
-  const rule = (id: string | null | undefined) => ruleText(id, lang, d?.rule_descriptions);
+  const rule = (id: string | null | undefined) => ruleText(id, d?.rule_descriptions, ruleTable(rules.data, lang));
   const yes = (v: boolean | null | undefined) => (v === null || v === undefined ? NONE : t(v ? "attempt.yes" : "attempt.no"));
 
   return (

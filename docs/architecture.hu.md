@@ -348,6 +348,7 @@ szerepelnek.
 | `bench check [--min-free-mib] [--max-util]` (kilépési kód 1, ha egy futás nem indulhatna) | `GET /machine/check` |
 | `bench runs` | `GET /runs` |
 | `bench grids` | `GET /grids` |
+| `bench rules` | `GET /rules` |
 | `bench export <run>... [--format] [--lang] [--with-events] [--list-formats]` | `POST /exports`, `GET /exports/formats` |
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
 
@@ -531,6 +532,7 @@ előbb el kell készülnie.
 | `GET /task-sets`, `GET /task-sets/{name}` | `bench agent tasks [<name>]` | E | |
 | `GET /grids` | `bench grids` | E | WEB-32 |
 | `GET /commands` | `bench commands` | E | |
+| `GET /rules` | `bench rules` | E | IF-66 |
 | `GET /exports/formats` | `bench export --list-formats` | E | EX-18 |
 | `POST /exports` | `bench export <run>... --format [--lang] [--with-events] --out report/web/<id>` | E | EX-16 |
 | `GET /exports/{id}/download` | az export fájljainak közvetlen olvasása (egy fájl, vagy több fájl egy zipben) | E | WEB-103 |

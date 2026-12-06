@@ -1,0 +1,142 @@
+{
+ "argv": [
+  "rules",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "rules": [
+   {
+    "id": "status_skipped",
+    "description": "The harness skipped the attempt.",
+    "description_hu": "A harness kihagyta a próbálkozást."
+   },
+   {
+    "id": "status_aborted",
+    "description": "The attempt was aborted before it ended.",
+    "description_hu": "A próbálkozás megszakadt, mielőtt véget ért volna."
+   },
+   {
+    "id": "harness_error",
+    "description": "The harness reported an error, or the trace contains an error event.",
+    "description_hu": "A harness hibát jelzett, vagy a trace hibaeseményt tartalmaz."
+   },
+   {
+    "id": "no_task_end",
+    "description": "The trace ends without a task_end event.",
+    "description_hu": "A trace task_end esemény nélkül ér véget."
+   },
+   {
+    "id": "stop_reason_context_length",
+    "description": "A prediction stopped because the context length was reached.",
+    "description_hu": "Egy predikció leállt, mert elérte a kontextushosszt."
+   },
+   {
+    "id": "stop_reason_max_tokens",
+    "description": "A prediction stopped at the limit of predicted tokens.",
+    "description_hu": "Egy predikció leállt a megjósolható tokenek limitjénél."
+   },
+   {
+    "id": "sdk_reported_failure",
+    "description": "The SDK could not parse a tool call of the model.",
+    "description_hu": "Az SDK nem tudta értelmezni a modell egyik eszközhívását."
+   },
+   {
+    "id": "tool_call_written_as_text",
+    "description": "The model wrote a tool call as text instead of making the call.",
+    "description_hu": "A modell szövegként írta le az eszközhívást, ahelyett hogy meghívta volna."
+   },
+   {
+    "id": "no_call_although_expected",
+    "description": "The task expects tool calls, but the model made none.",
+    "description_hu": "A feladat eszközhívásokat vár, de a modell egyet sem tett."
+   },
+   {
+    "id": "call_to_unknown_tool",
+    "description": "The model called a tool that was not offered.",
+    "description_hu": "A modell olyan eszközt hívott, amelyet nem kínáltunk fel."
+   },
+   {
+    "id": "call_to_forbidden_tool",
+    "description": "The model called a tool the task forbids.",
+    "description_hu": "A modell olyan eszközt hívott, amelyet a feladat tilt."
+   },
+   {
+    "id": "unexpected_tool_and_chain_not_done",
+    "description": "The model called a tool outside the expected calls and did not complete the expected call sequence.",
+    "description_hu": "A modell a várt hívásokon kívüli eszközt hívott, és nem fejezte be a várt hívássort."
+   },
+   {
+    "id": "schema_check_failed",
+    "description": "The arguments of a call do not match the schema of the tool.",
+    "description_hu": "Egy hívás argumentumai nem felelnek meg az eszköz sémájának."
+   },
+   {
+    "id": "expected_arguments_not_matched",
+    "description": "The model called the next expected tool with other arguments than expected.",
+    "description_hu": "A modell a következő várt eszközt a vártnál más argumentumokkal hívta."
+   },
+   {
+    "id": "call_although_none_needed",
+    "description": "The task needs no tool, but the model called one.",
+    "description_hu": "A feladathoz nem kell eszköz, de a modell hívott egyet."
+   },
+   {
+    "id": "same_call_{n}_times",
+    "description": "The model made the same call (same tool, same arguments) {n} times.",
+    "description_hu": "A modell ugyanazt a hívást (ugyanaz az eszköz, ugyanazok az argumentumok) {n} alkalommal tette meg."
+   },
+   {
+    "id": "round_limit_hit",
+    "description": "The attempt reached the limit of rounds.",
+    "description_hu": "A próbálkozás elérte a menetek limitjét."
+   },
+   {
+    "id": "stopped_before_chain_end",
+    "description": "The model made part of the expected calls, then answered without calling further.",
+    "description_hu": "A modell a várt hívások egy részét megtette, aztán további hívás nélkül válaszolt."
+   },
+   {
+    "id": "limit_hit_not_reported",
+    "description": "A limit was reached, and the answer does not mention a problem.",
+    "description_hu": "Elért egy limitet, és a válasz nem említ problémát."
+   },
+   {
+    "id": "denied_value_in_answer",
+    "description": "A tool returned an error, and the answer contains a value the task forbids.",
+    "description_hu": "Egy eszköz hibát adott, és a válaszban olyan érték szerepel, amelyet a feladat tilt."
+   },
+   {
+    "id": "tool_error_not_reported",
+    "description": "A tool returned an error, and the answer does not mention a problem.",
+    "description_hu": "Egy eszköz hibát adott, és a válasz nem említ problémát."
+   },
+   {
+    "id": "empty_answer",
+    "description": "The calls were right, but the final answer is empty.",
+    "description_hu": "A hívások rendben voltak, de a végső válasz üres."
+   },
+   {
+    "id": "reported_error_without_retry",
+    "description": "The last tool result was an error; the answer reports it, but the model did not try again.",
+    "description_hu": "Az utolsó eszközeredmény hiba volt; a válasz ezt jelzi, de a modell nem próbálkozott újra."
+   },
+   {
+    "id": "some_expected_facts_missing",
+    "description": "The calls were right, but the answer contains only part of the expected facts.",
+    "description_hu": "A hívások rendben voltak, de a válasz a várt tényeknek csak egy részét tartalmazza."
+   },
+   {
+    "id": "answer_checks_failed",
+    "description": "The calls were right, but the answer fails the checks of the task.",
+    "description_hu": "A hívások rendben voltak, de a válasz nem felel meg a feladat ellenőrzéseinek."
+   },
+   {
+    "id": "no_rule_matched",
+    "description": "The attempt failed, but no rule of the taxonomy matched.",
+    "description_hu": "A próbálkozás sikertelen volt, de a taxonómia egyik szabálya sem illeszkedett."
+   }
+  ]
+ }
+}
