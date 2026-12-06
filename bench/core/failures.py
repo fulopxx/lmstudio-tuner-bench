@@ -149,8 +149,7 @@ def _text_tool_call(pred, tools):
 # Short English descriptions of the rules a finding can name, by rule id (IF-62). A `{n}` in an id stands for a
 # number written into the id by the detector (the loop threshold). The rules may still change with new task sets:
 # keep every change here, and tests/test_failure_rules.py fails when a detector names a rule missing from this table
-# or the table keeps a rule no detector names. Keep it a plain literal dict: web/tests/test_rule_texts.py reads it
-# from this source with ast.literal_eval to check the Hungarian texts of the interface (WEB-91).
+# or the table keeps a rule no detector names. `bench rules` lists it with RULES_HU (IF-65, IF-66).
 RULES = {
     "status_skipped": "The harness skipped the attempt.",
     "status_aborted": "The attempt was aborted before it ended.",
