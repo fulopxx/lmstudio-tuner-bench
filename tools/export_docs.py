@@ -32,7 +32,7 @@ STATES = {"done": "done", "partial": "partial", "in progress": "running", "open"
           "kész": "done", "részben": "partial", "folyamatban": "running", "nyitott": "open"}
 STATUS_HEADERS = ("status", "állapot")
 STATUS_ICONS = "✅🟡🔵⚪ "  # done, partial, in progress, open
-NOWRAP_HEADERS = ("Source", "Forrás", "Option", "Opció")
+NOWRAP_HEADERS = ("Source", "Forrás", "Option", "Opció", "ID", "Azonosító")
 CONTENTS = {"en": "Contents", "hu": "Tartalom"}
 FOOTER = {"en": "Generated: {stamp} · source: {path}", "hu": "Generálva: {stamp} · forrás: {path}"}
 
@@ -54,7 +54,7 @@ td { border-bottom: 1px solid #d9e2ec; padding: 4.5px 7px; vertical-align: top; 
 tr { break-inside: avoid; }
 tbody tr:nth-child(even) td { background: #f4f7fb; }
 td.num { width: 26px; text-align: center; font-weight: 600; color: #486581; }
-td.nw { white-space: nowrap; }
+td.nw, span.nw { white-space: nowrap; }
 pre { background: #f4f7fb; border: 1px solid #d9e2ec; border-radius: 5px; padding: 8px 10px; margin: 4px 0 10px; white-space: pre-wrap; break-inside: avoid; }
 pre code { background: none; padding: 0; }
 figure { margin: 6px 0 10px; break-inside: avoid; border: 1px solid #d9e2ec; border-radius: 6px; padding: 6px; }
@@ -82,6 +82,9 @@ def inline(text):
         p = html.escape(p, quote=False)
         p = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", p)
         p = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', p)
+        # an identifier such as WEB-53 stays on one line: no break at its hyphen
+        p = re.sub(r"(<[^>]*>)|\b([A-Z]{2,5}-\d+)\b",
+                   lambda m: m.group(1) or f'<span class="nw">{m.group(2)}</span>', p)
         out.append(p)
     s = "".join(out)
     # bold spans that contain code

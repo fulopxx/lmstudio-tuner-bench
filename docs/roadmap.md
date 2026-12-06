@@ -5,7 +5,7 @@
 Last updated: 2026-12-05. Goal: tune and compare downloaded local models on your own hardware, for your own use cases,
 using LM Studio.
 
-Related documents: [requirements](requirements.md) (interface, testing, agent harness, speculative decoding, bias investigation, task sets, core and result format, control interface, web interface; export, run annotations, model overview and advisor) and
+Related documents: [requirements](requirements.md) (interface, testing, agent harness, speculative decoding, bias investigation, task sets, core and result format, control interface, web interface; export, run annotations, model overview and advisor), [testing](testing.md) (how the project is tested) and
 [measurement findings](findings.md).
 
 ## 1. Tasks

@@ -246,7 +246,7 @@ quantization, maximum context, size); own tags such as `mtp` go into `configs\mo
 | `tasks\` | Agent tasks with their checks, and the fixture files copied into each task's sandbox |
 | `tests\` | Offline tests (no GPU) and one live control test that uses the GPU |
 | `tools\` | PDF export of the documents, the diagram generator and the generator of the command reference |
-| `docs\` | [Roadmap](docs/roadmap.md), [requirements](docs/requirements.md), [architecture](docs/architecture.md), [findings](docs/findings.md), [failure taxonomy](docs/failure_taxonomy.md), [load parameters](docs/lmstudio_load_parameters.md) and [command reference](docs/cli.md), in English and Hungarian |
+| `docs\` | [Roadmap](docs/roadmap.md), [requirements](docs/requirements.md), [architecture](docs/architecture.md), [testing](docs/testing.md), [findings](docs/findings.md), [failure taxonomy](docs/failure_taxonomy.md), [load parameters](docs/lmstudio_load_parameters.md) and [command reference](docs/cli.md), in English and Hungarian |
 
 Created while running, not tracked by git:
 

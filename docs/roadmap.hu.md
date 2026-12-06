@@ -6,7 +6,7 @@ Utolsó frissítés: 2026-12-05. Cél: a letöltött helyi modellek optimalizál
 a saját felhasználási esetekre, LM Studióval.
 
 Kapcsolódó dokumentumok: [követelmények](requirements.hu.md) (felület, tesztelés, agent harness, speculative decoding,
-bias-vizsgálat, feladatkészletek, core és eredményformátum, vezérlő interfész, webes felület; export, futásannotációk, modellismertető és ajánló) és [mérési megállapítások](findings.hu.md).
+bias-vizsgálat, feladatkészletek, core és eredményformátum, vezérlő interfész, webes felület; export, futásannotációk, modellismertető és ajánló), [tesztelés](testing.hu.md) (hogyan teszteljük a projektet) és [mérési megállapítások](findings.hu.md).
 
 ## 1. Feladatok
 
