@@ -7,7 +7,8 @@ skipped or rebuilt from traces after a killed harness (agent); otherwise it is `
 but whose process is gone is `gone`.
 
 A sequence (`bench sequence`, IF-42) is listed as its own row with its phase and the ids of its two runs; its done
-count is the number of its runs that ended `done`, out of 2. Every run started by a sequence carries its id as
+count is the number of its runs that ended `done`, out of 2. For an agent run `done`
+counts the judged attempts (not the `skipped` ones a stop writes) and `total` is attempts_total of its status (IF-75). Every run started by a sequence carries its id as
 `parent` (IF-41).
 
 `closed` (agreed 2026-11-27): a stopped, aborted, gone or unknown run can be closed. Its files stay, it stays readable
@@ -68,7 +69,10 @@ def describe(run_id, kind_hint=None):
     else:
         path = sweep.ROOT / "results" / f"agent_{run_id}.jsonl"
         rows = list(results.read_rows(path)) if path.exists() else []
-        item["done"] = sum(1 for r in rows if r.get("task") != "*")
+        # IF-75: the same count as attempts_done of `bench status`: an attempt that never ran (`skipped`, written by a
+        # stop) is not a judged attempt; the plan's size is attempts_total of the status file
+        item["done"] = sum(1 for r in rows if r.get("task") != "*" and r.get("status") != "skipped")
+        item["total"] = (st or {}).get("attempts_total")
         complete = bool(rows) and not any(r.get("status") in INTERRUPTED or r.get("rebuilt_from_traces") for r in rows)
     if st:
         item["alive"] = runstate.runner_alive(st)

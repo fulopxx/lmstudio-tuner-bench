@@ -147,7 +147,7 @@ class RunsTest(StateDirTest):
                                          "20260101_000007": "done"})
         listed = {r["run"]: r for r in runs.list_runs()["runs"]}
         self.assertEqual((listed["20260101_000002"]["done"], listed["20260101_000002"]["total"]), (1, 2))
-        self.assertEqual((listed["20260101_000006"]["kind"], listed["20260101_000006"]["done"]), ("agent", 3))
+        self.assertEqual((listed["20260101_000006"]["kind"], listed["20260101_000006"]["done"]), ("agent", 2))  # IF-75: the skipped attempt is not counted
         self.assertEqual(listed["20260101_000001"]["started"], "2026-01-01T00:00:01")
 
 
