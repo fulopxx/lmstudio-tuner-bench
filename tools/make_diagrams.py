@@ -109,7 +109,7 @@ def run_states(lang):
 # Keep it current whenever modules, entry points or external processes change.
 STRUCT_TEXT = {
     "en": {"title": "Program structure", "cmd": "bench.cmd", "cli": "bench/cli", "cli_sub": "parsing, formatting",
-           "api": "web/ (API, web UI)", "api_sub": "planned (steps E, F)", "core": "bench/core",
+           "api": "web/ (API, web UI)", "api_sub": "E built, F in progress", "core": "bench/core",
            "modules": [("sweep.py", "sweep runner, control"), ("evaluate.py", "sweep evaluation"),
                        ("smoke.py", "helpers, smoke test"), ("progress.py", "progress sink, errors"),
                        ("agent.py", "agent runs, checks"), ("agent_report.py", "agent report"),
@@ -117,14 +117,14 @@ STRUCT_TEXT = {
                        ("results.py", "result format, migration"), ("machine.py", "paths, env fingerprint"),
                        ("models.py", "model registry"), ("runstate.py", "run state, GPU lock"),
                        ("check.py", "machine check"), ("runs.py", "run list, close"),
-                       ("sequence.py", "sweep, then agent run")],
+                       ("sequence.py", "sweep, then agent run"), ("export.py", "data model, export files")],
            "ext": [("harness (Node)", "load-model, run-tasks"), ("lms.exe", "list, ps, unload, server"),
                    ("REST server", "generation, measurement"), ("nvidia-smi", "VRAM, GPU load")],
            "lms": "LM Studio (application, SDK, models)", "gpu": "GPU",
            "in": "configs/, tasks/ (input)", "outp": "state/, results/, report/ (output)",
-           "legend": "dashed box: planned"},
+           "legend": "dashed box: not finished"},
     "hu": {"title": "A program felépítése", "cmd": "bench.cmd", "cli": "bench/cli", "cli_sub": "feldolgozás, formázás",
-           "api": "web/ (API, webes felület)", "api_sub": "tervezett (E, F lépés)", "core": "bench/core",
+           "api": "web/ (API, webes felület)", "api_sub": "E kész, F folyamatban", "core": "bench/core",
            "modules": [("sweep.py", "sweep futtató, vezérlés"), ("evaluate.py", "sweep kiértékelése"),
                        ("smoke.py", "segédek, smoke teszt"), ("progress.py", "előrehaladás, hibák"),
                        ("agent.py", "agent-futás, ellenőrzés"), ("agent_report.py", "agent riport"),
@@ -132,12 +132,12 @@ STRUCT_TEXT = {
                        ("results.py", "eredményformátum, migráció"), ("machine.py", "útvonalak, ujjlenyomat"),
                        ("models.py", "modellregiszter"), ("runstate.py", "futásállapot, GPU-zár"),
                        ("check.py", "gépellenőrzés"), ("runs.py", "futáslista, lezárás"),
-                       ("sequence.py", "sweep, majd agent-futás")],
+                       ("sequence.py", "sweep, majd agent-futás"), ("export.py", "adatmodell, exportfájlok")],
            "ext": [("harness (Node)", "load-model, run-tasks"), ("lms.exe", "lista, ps, unload, szerver"),
                    ("REST szerver", "generálás, mérés"), ("nvidia-smi", "VRAM, GPU-terhelés")],
            "lms": "LM Studio (alkalmazás, SDK, modellek)", "gpu": "GPU",
            "in": "configs/, tasks/ (bemenet)", "outp": "state/, results/, report/ (kimenet)",
-           "legend": "szaggatott doboz: tervezett"},
+           "legend": "szaggatott doboz: nincs kész"},
 }
 
 

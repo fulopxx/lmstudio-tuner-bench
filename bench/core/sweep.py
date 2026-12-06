@@ -638,9 +638,17 @@ def grid_problem(grid):
     return None
 
 
+def load_grid(grid_path):
+    """The grid file as a dict; a file that is missing or not valid JSON is a CoreError, not a traceback (IF-72)."""
+    try:
+        return json.loads(Path(grid_path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise CoreError(f"cannot read the grid {grid_path}: {e}") from e
+
+
 def plan_run(grid_path, models=None, where=None):
     """The jobs a run would measure, without starting anything; raises CoreError for unknown models."""
-    grid = json.loads(Path(grid_path).read_text(encoding="utf-8"))
+    grid = load_grid(grid_path)
     keys = [k.strip() for k in models.split(",")] if models else grid.get("models", [])
     if where:  # CR-24: the given models, or every model of the registry, that match the capability filter
         keys = registry.select_fresh(where, [k.strip() for k in models.split(",")] if models else None)

@@ -924,6 +924,11 @@ def models_main(argv):
                   f"{str(f.get('max_context') or '-'):>8} {size_gb(f.get('size_bytes')):>5}  {', '.join(flags)}")
         print(f"{len(result['models'])} model(s)")
         return 0
+    except StepError as e:  # IF-73
+        if a.json:
+            return error_json(e, 3)
+        say(f"models {a.cmd} failed: {e}")
+        return 3
     except CoreError as e:
         if a.json:
             return error_json(e, e.code)
@@ -946,6 +951,11 @@ def main(argv=None):
                 "grids": cmd_grids, "sequence": cmd_sequence, "commands": cmd_commands}
     try:
         return commands[a.cmd](a)
+    except StepError as e:  # a step outside the program failed (IF-73): `lms` not found, `lms ls` failed, a timeout
+        if a.json:
+            return error_json(e, 3)
+        say(sweep.stamp(f"{a.cmd} failed: {e}"))
+        return 3
     except CoreError as e:
         if a.json:
             return error_json(e, e.code)
