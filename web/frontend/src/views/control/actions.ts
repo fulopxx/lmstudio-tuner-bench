@@ -19,7 +19,7 @@ export type Target = {
   state: RunState | "?" | undefined;
   /** a pending pause or stop request (IF-14) */
   requested: Request | null;
-  /** why a paused sweep waits (IF-74); undefined while the core does not give it */
+  /** why a paused sweep waits (IF-74); undefined from an older core without the field */
   pausedBy?: "request" | "machine" | null;
   /** jobs of the sweep's plan, for "from job N" (WEB-137); null when not known */
   total: number | null;
@@ -40,8 +40,9 @@ export function targetOfStatus(st: StatusDoc): Target | null {
     state: partState, requested: st.requested ?? null, pausedBy: pausedByOf(st), total: st.kind === "sweep" ? st.total ?? null : null };
 }
 
+/** IF-74; an older core without the field: undefined, and a pause offers what a requested one does */
 function pausedByOf(st: StatusDoc): Target["pausedBy"] {
-  const v = (st as { paused_by?: unknown }).paused_by;
+  const v = st.paused_by;
   return v === "request" || v === "machine" || v === null ? v : undefined;
 }
 

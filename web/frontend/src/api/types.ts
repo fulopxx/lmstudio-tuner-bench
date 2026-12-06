@@ -63,6 +63,8 @@ export type StatusDoc = {
   gone?: boolean;
   finished: boolean;
   reason?: string | null;
+  /** IF-74: who paused a sweep, "request" or "machine"; null when not paused; missing from an older core */
+  paused_by?: "request" | "machine" | null;
   warning?: string | null;
   heartbeat_late_s?: number | null;
   requested?: Request | null;

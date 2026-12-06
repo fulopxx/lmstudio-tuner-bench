@@ -201,6 +201,31 @@ describe("run controls", () => {
     expect(await screen.findByText("Resume from job: sent.")).toBeTruthy();
   });
 
+  it("WEB-131, IF-74: a pause because the machine is not ready offers Keep paused, a requested one Resume", async () => {
+    const paused = (by: string) => ({ body: { ...SV, run: RUN, kind: "sweep", state: "paused", alive: true, finished: false,
+      total: 4, finished_jobs: 1, paused_by: by, reason: by === "machine" ? "GPU busy (checking again every 90 s)" : "paused by user" } });
+    let by = "machine";
+    mockServer({ [`GET /runs/${RUN}/status`]: () => paused(by),
+      [`GET /runs/${RUN}/log`]: { body: { ...SV, run: RUN, offset: 0, size: 0, lines: [] } } });
+    const view = render(
+      <Providers><MemoryRouter initialEntries={[`/runs/${RUN}/measure`]}>
+        <Routes><Route path="/runs/:run/measure" element={<MeasureView pollMs={1_000_000} />} /></Routes>
+      </MemoryRouter></Providers>,
+    );
+    expect(await screen.findByRole("button", { name: "Keep paused" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
+    expect(screen.getByText(/GPU busy \(checking again every 90 s\)/)).toBeTruthy(); // WEB-136: the core's reason
+    view.unmount();
+    by = "request";
+    render(
+      <Providers><MemoryRouter initialEntries={[`/runs/${RUN}/measure`]}>
+        <Routes><Route path="/runs/:run/measure" element={<MeasureView pollMs={1_000_000} />} /></Routes>
+      </MemoryRouter></Providers>,
+    );
+    expect(await screen.findByRole("button", { name: "Resume" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Keep paused" })).toBeNull();
+  });
+
   it("WEB-131: the Measure view shows the controls of the run's state, with the request pending (WEB-133)", async () => {
     mockServer({ [`GET /runs/${RUN}/status`]: { body: { ...SV, run: RUN, kind: "sweep", state: "running", alive: true,
       finished: false, total: 4, finished_jobs: 1, requested: { cmd: "stop", now: false },
