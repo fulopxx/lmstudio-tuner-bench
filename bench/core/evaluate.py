@@ -17,6 +17,38 @@ from . import results
 PROMPT_SPILL, DECODE_SPILL = 0.5, 0.6
 DECODE_SPREAD, PROMPT_SPREAD = 0.10, 0.25
 
+# The load settings of a configuration in the order a user sets them, with the name of the row in the load panel of
+# LM Studio (`label`, English as shown; None where `docs/lmstudio_load_parameters.md` does not document it: IF-70)
+# and a short Hungarian description (`label_hu`). Documented for LM Studio 1.2.0, not rechecked for 1.2.4 (IF-69).
+SETUP = (
+    ("context_length", "Context Length", "A context hossza (tokenek)"),
+    ("offload_ratio", "GPU Offload", "A GPU-ra kitett rétegek aránya"),
+    ("flash_attention", "Flash Attention", "Flash attention használata"),
+    ("eval_batch_size", None, "A prompt feldolgozásának batch-mérete"),
+    ("physical_batch_size", "Physical Batch Size", "Fizikai batch-méret"),
+    ("parallel", None, "Párhuzamos előrejelzések száma"),
+    ("offload_kv_cache_to_gpu", None, "A KV-cache a GPU memóriájában van"),
+    ("threads", "CPU Thread Pool Size", "CPU-szálak száma"),
+    ("kv_quant", "K Cache Quantization Type, V Cache Quantization Type", "A KV-cache kvantálása (K és V)"),
+    ("unified_kv", "Unified KV Cache", "Egyesített KV-cache"),
+)
+
+
+def setup_lines(settings):
+    """IF-68: the load settings of a configuration as a list of {key, label, label_hu, value} in the order of SETUP; a
+    setting the table does not know follows with no label (nothing of a row is dropped)."""
+    known = {key for key, _, _ in SETUP}
+    lines = [{"key": key, "label": label, "label_hu": hu, "value": settings[key]}
+             for key, label, hu in SETUP if key in settings]
+    lines += [{"key": key, "label": None, "label_hu": None, "value": value}
+              for key, value in settings.items() if key not in known]
+    return lines
+
+
+def setup_text(value):
+    """A value as the report prints it: on, off or the number."""
+    return "on" if value is True else "off" if value is False or value is None else str(value)
+
 
 def row_key(r):
     """The job id of a row; rows of the earliest sweeps have none and are identified by model and configuration
@@ -53,7 +85,8 @@ def analyze(rows, in_tokens=2000, out_tokens=500):
                  "kv": s.get("kv_quant") or "f16", "offload": s.get("offload_ratio"),
                  "batch": s.get("eval_batch_size"), "flash": s.get("flash_attention"),
                  "prompt": r.get("prompt_tok_s"), "decode": r.get("decode_tok_s"),
-                 "vram_peak": r.get("vram_peak_mib"), "est_s": None, "flags": [], "pareto": False}
+                 "vram_peak": r.get("vram_peak_mib"), "est_s": None, "flags": [], "pareto": False,
+                 "settings": dict(s)}
             if r in ok:
                 e["est_s"] = round(in_tokens / r["prompt_tok_s"] + out_tokens / r["decode_tok_s"], 1)
                 if (r["prompt_tok_s"] < PROMPT_SPILL * best_prompt
@@ -94,7 +127,8 @@ def recommendations(analysis):
             recs.append({"model": model, "ctx": ctx, "candidates": len(by_ctx[ctx]),
                          "alternative": f"{alt['config']} ({alt['est_s']} s)" if alt else "",
                          **{k: best[k] for k in
-                            ("config", "kv", "offload", "batch", "prompt", "decode", "est_s", "flags")}})
+                            ("config", "kv", "offload", "batch", "prompt", "decode", "est_s", "flags")},
+                         "settings": best["settings"], "setup": setup_lines(best["settings"])})
     return recs
 
 
@@ -113,10 +147,14 @@ def report(rows, run_id, in_tokens, out_tokens):
             "| model | context | config | KV | offload | batch | prompt t/s | decode t/s | est. s | choices | flags "
             "| unflagged alternative |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    for x in recommendations(analysis):
+    recs = recommendations(analysis)
+    for x in recs:
         out.append(f"| {x['model']} | {x['ctx']} | {x['config']} | {x['kv']} | {x['offload']} | {x['batch']} | "
                    f"{x['prompt']} | {x['decode']} | {x['est_s']} | {x['candidates']} | {' '.join(x['flags'])} | "
                    f"{x['alternative']} |")
+    for x in recs:  # IF-71: how to set the recommended configuration up
+        out += ["", f"Setup of {x['model']} ({x['config']}, context {x['ctx']}):"]
+        out += [f"- {line['label'] or line['key']}: {setup_text(line['value'])}" for line in x["setup"]]
     for model, entries in analysis.items():
         out += ["", f"## {model}", "",
                 "| config | context | prompt t/s | decode t/s | est. s | VRAM peak MiB | flags | Pareto front |",

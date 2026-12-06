@@ -112,7 +112,7 @@ Egyik terminálban a futtatás (élő napló), a másikban a vezérlés.
 | `.\bench resume --from 12` | A 12. jobtól mindent újramér |
 | `.\bench resume --redo-failed` | A hibás és timeoutos jobokat is újraméri |
 | `.\bench stop` / `.\bench stop --now` | Kilépés, később folytatható |
-| `.\bench evaluate` | A lefutott sweepet becsült válaszidő szerint rangsorolja és riportot ír (offline) |
+| `.\bench evaluate` | A lefutott sweepet becsült válaszidő szerint rangsorolja és riportot ír az ajánlott betöltési beállításokkal (offline) |
 | `.\bench evaluate --in-tokens 8000 --out-tokens 300` | Ugyanez más input / output arányra |
 
 Viselkedés:

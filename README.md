@@ -109,7 +109,7 @@ Run the sweep in one terminal (live log) and control it from another.
 | `.\bench resume --from 12` | Measure everything again from job 12 |
 | `.\bench resume --redo-failed` | Also measure failed and timed-out jobs again |
 | `.\bench stop` / `.\bench stop --now` | Exit; can be resumed later |
-| `.\bench evaluate` | Ranks the finished sweep by estimated response time and writes a report (offline) |
+| `.\bench evaluate` | Ranks the finished sweep by estimated response time and writes a report with the recommended load settings (offline) |
 | `.\bench evaluate --in-tokens 8000 --out-tokens 300` | The same for a different input / output ratio |
 
 Behaviour:

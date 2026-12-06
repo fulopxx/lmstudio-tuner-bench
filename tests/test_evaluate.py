@@ -1,4 +1,5 @@
 """Offline test of ranking, warnings and recommendations."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -62,6 +63,58 @@ class EvaluateTest(unittest.TestCase):
         self.assertIn("| Pareto front |", text)
         self.assertRegex(text, r"\| slow-small \|.*\| yes \|\r?\n")
         self.assertRegex(text, r"\| dominated \|.*\|  \|\r?\n")
+
+
+class SetupTest(unittest.TestCase):
+    """IF-67 to IF-71: the load settings and the setup lines of a recommendation."""
+
+    def rec(self, settings=None):
+        r = row("a", 400, 20)
+        if settings is not None:
+            r["settings"] = settings
+        analysis = evaluate.analyze([r], 2000, 500)
+        return evaluate.recommendations(analysis)[0], analysis
+
+    def test_settings_are_those_of_the_result_row(self):  # IF-67
+        settings = {"context_length": 8192, "offload_ratio": 0.75, "kv_quant": "q8_0", "threads": 6}
+        rec, _ = self.rec(settings)
+        self.assertEqual(rec["settings"], settings)
+
+    def test_setup_has_key_label_hu_and_value_in_a_fixed_order(self):  # IF-68
+        rec, _ = self.rec({"unified_kv": True, "context_length": 8192, "flash_attention": False})
+        self.assertEqual([line["key"] for line in rec["setup"]], ["context_length", "flash_attention", "unified_kv"])
+        first = rec["setup"][0]
+        self.assertEqual(set(first), {"key", "label", "label_hu", "value"})
+        self.assertEqual((first["label"], first["value"]), ("Context Length", 8192))
+        self.assertTrue(first["label_hu"])
+        self.assertIs(rec["setup"][1]["value"], False)
+
+    def test_unknown_setting_is_kept_without_a_label(self):  # IF-68
+        rec, _ = self.rec({"context_length": 4096, "future_option": 3})
+        self.assertEqual(rec["setup"][-1], {"key": "future_option", "label": None, "label_hu": None, "value": 3})
+
+    def test_table_has_an_entry_for_every_setting_a_grid_can_set(self):  # IF-69
+        grid = json.loads((Path(__file__).resolve().parent.parent / "configs" / "quick.json")
+                          .read_text(encoding="utf-8"))
+        self.assertEqual({key for key, _, _ in evaluate.SETUP}, set(grid["defaults"]))
+        for key, _, hu in evaluate.SETUP:
+            self.assertTrue(hu, key)
+
+    def test_a_label_exists_only_where_the_documentation_names_the_row(self):  # IF-70
+        doc = (Path(__file__).resolve().parent.parent / "docs" / "lmstudio_load_parameters.md").read_text(
+            encoding="utf-8")
+        for key, label, _ in evaluate.SETUP:
+            for name in label.split(", ") if label else []:
+                self.assertIn(f"| {name} |", doc, key)
+        self.assertEqual([k for k, label, _ in evaluate.SETUP if label is None],
+                         ["eval_batch_size", "parallel", "offload_kv_cache_to_gpu"])
+
+    def test_text_report_prints_the_setup_lines_under_the_recommendation(self):  # IF-71
+        text = evaluate.report([row("a", 400, 20, ctx=8192)], "r1", 2000, 500)
+        head = text.split("\n## ", 2)[1]  # the section the command prints on the terminal
+        self.assertIn("Setup of m (a, context 8192):", head)
+        self.assertIn("- Context Length: 8192", head)
+        self.assertIn("- eval_batch_size: 2048", head)
 
 
 if __name__ == "__main__":
