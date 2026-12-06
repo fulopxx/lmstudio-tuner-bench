@@ -606,6 +606,49 @@ vész el abból, amit az oldalba beírtak. Build nélkül (fejlesztés a Vite-sz
 
 A tesztek megnevezik az általuk lefedett követelmény-azonosítókat (roadmap 25. feladat). Hogyan és miért így teszteljük a projektet: [tesztelés](testing.hu.md).
 
+### 11.9 A futások állapotai és a felület műveletei (F lépés)
+
+2026-12-06-án, az F0 lépésben készült, a vezérlő nézetek előtt (WEB-47, WEB-131, WEB-145, WEB-148). A felület minden
+állapotban az alábbi műveleteket kínálja, mást nem; minden művelet a megnevezett parancsot futtatja a 11.4 pont
+route-jain át. A szünet, a leállítás és a folytatás `--source web`-bel megy (WEB-119); az a folytatás, amely új
+processt indít, leválasztva indítja (11.5 pont). A „Részeredmények” és a „Kiértékelés” a Kiértékelés nézetet nyitja
+meg, és semmit nem változtat. A döntés a core-é marad: egy általa elutasított kérésnél az üzenete látszik (WEB-135).
+
+**Sweep, és egy sorozat a sweep fázisában.** Az élő futásnak szóló kérés az aktív futáshoz megy (a `bench pause` és a
+`bench stop` parancsnak nincs `--run` kapcsolója); a lemezről folytatás sorozatnál a sorozatot nevezi meg.
+
+| Állapot | Műveletek (haladó) | Parancs | Kezdő szöveg és műveletek |
+|---|---|---|---|
+| `starting` | Leállítás, Leállítás most | `bench stop [--now]` | „Indul…”; Leállítás |
+| `running` | Szünet, Szünet most, Leállítás, Leállítás most | `bench pause [--now]`, `bench stop [--now]` | százalék; Szünet, Leállítás |
+| `running`, függő szünet- vagy leállításkérés | A kérés visszavonása; Leállítás most, hacsak nem egy azonnali leállítás függ | `bench resume`; `bench stop --now` | „Hamarosan szünetel” vagy „Hamarosan leáll” |
+| `paused` kérésre | Folytatás, Leállítás | `bench resume`, `bench stop` | „Szünetel”; Folytatás, Leállítás |
+| `paused`, a gép nem kész | Szünetben tartás, Leállítás | `bench pause` (leállítja az automatikus újraellenőrzést), `bench stop` | „A gépre vár” az okkal; Leállítás |
+| `stopped`, vagy a processe megszűnt | Folytatás, Folytatás az N. jobtól, A hibásak újramérése, Részeredmények, Lezárás | `bench resume --run <id> [--from N] [--redo-failed]`; `bench close <id>` | „Leállítva” vagy „Megszakadt”; Folytatás, Lezárás |
+| `aborted` | Folytatás, A hibásak újramérése, Folytatás az új környezettel, Részeredmények, Lezárás | `bench resume --run <id> [--redo-failed] [--allow-env-change]`; `bench close <id>` | az ok; Folytatás, Lezárás |
+| `done` | Kiértékelés, Újra az N. jobtól, A hibásak újramérése | `bench resume --run <id> --from N`, `bench resume --run <id> --redo-failed` | az eredménykártyák (WEB-146) |
+| `closed` | Kiértékelés (csak olvasás) | – | „Lezárva” |
+| `unknown` | Részeredmények, Lezárás | `bench close <id>` | csak haladó |
+
+**Agent-futás, és egy sorozat az agent fázisában.** Egy agent-futás sosem szüneteltethető és nem folytatható (5. pont).
+
+| Állapot | Műveletek (haladó) | Parancs | Kezdő |
+|---|---|---|---|
+| `starting`, `running` (a gépre várással együtt) | Leállítás, megerősítéssel (WEB-132) | `bench stop` | a kezdő nem indít ilyet (WEB-144) |
+| `running`, függő leállítás | nincs: a leállítás nem vonható vissza | – | |
+| `stopped`, `aborted`, vagy a processe megszűnt | Részeredmények, Lezárás | `bench close <id>` | |
+| `done` | Kiértékelés | – | |
+| `closed` | Kiértékelés (csak olvasás) | – | |
+| `unknown` | Részeredmények, Lezárás | `bench close <id>` | |
+
+**A sorozat egészként.** Egy sorozat két futása a sorozat műveleteit mutatja, nem a sajátját. A sweep fázisában
+`stopped`, `aborted` vagy megszűnt állapotban véget ért sorozat `bench resume --run <sorozat>` paranccsal folytatható
+(T10, a sweepre a `--from`, `--redo-failed` és `--allow-env-change` kapcsolóval); az agent fázisában véget ért csak
+Részeredményeket és Lezárást kínál (`bench close <sorozat>`). Egy `done` sorozat mindkét futására Kiértékelést kínál.
+
+**Új mérés.** Amíg egy futás aktív, az indítás tiltott (WEB-127). Amíg egy futás `stopped`, `aborted`, `unknown`
+állapotú, vagy a processe megszűnt, egy új mérés előbb ezeket a futásokat sorolja fel a fenti műveletekkel (WEB-128).
+
 ## 12. A core adattermékei és fogyasztóik
 
 Rajzolva 2026-12-05-én a követelmények 13. pontjához: mit állít elő a core, melyik parancson át adja ki, és ki

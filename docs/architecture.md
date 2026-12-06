@@ -600,6 +600,49 @@ Without a build (development with the Vite server) there is no header and no che
 
 Tests name the requirement IDs they cover (roadmap task 25). How the project is tested and why: [testing](testing.md).
 
+### 11.9 Run states and the actions of the interface (step F)
+
+Written on 2026-12-06 in step F0, before the control views (WEB-47, WEB-131, WEB-145, WEB-148). The interface offers
+for each state the actions below and nothing else; each action runs the command named, through the routes of section
+11.4. Pause, stop and resume carry `--source web` (WEB-119); a resume that starts a new process starts it detached
+(section 11.5). "Partial results" and "Evaluate" open the Evaluate view and change nothing. The core stays the judge:
+a request it refuses shows its message (WEB-135).
+
+**Sweep, and a sequence in its sweep phase.** Requests to a living run go to the active run (`bench pause` and `bench
+stop` have no `--run`); a resume from disk names the sequence for a sequence.
+
+| State | Actions (advanced) | Command | Beginner text and actions |
+|---|---|---|---|
+| `starting` | Stop, Stop now | `bench stop [--now]` | "Starting…"; Stop |
+| `running` | Pause, Pause now, Stop, Stop now | `bench pause [--now]`, `bench stop [--now]` | percentage; Pause, Stop |
+| `running`, pause or stop pending | Cancel the request; Stop now, unless a stop now is pending | `bench resume`; `bench stop --now` | "Pausing soon" or "Stopping soon" |
+| `paused` by a request | Resume, Stop | `bench resume`, `bench stop` | "Paused"; Resume, Stop |
+| `paused`, machine not ready | Keep paused, Stop | `bench pause` (ends the automatic re-checks), `bench stop` | "Waiting for the machine" with the reason; Stop |
+| `stopped`, or its process is gone | Resume, Resume from job N, Redo failed, Partial results, Close | `bench resume --run <id> [--from N] [--redo-failed]`; `bench close <id>` | "Stopped" or "Interrupted"; Resume, Close |
+| `aborted` | Resume, Redo failed, Resume with the new environment, Partial results, Close | `bench resume --run <id> [--redo-failed] [--allow-env-change]`; `bench close <id>` | the reason; Resume, Close |
+| `done` | Evaluate, Again from job N, Redo failed | `bench resume --run <id> --from N`, `bench resume --run <id> --redo-failed` | the result cards (WEB-146) |
+| `closed` | Evaluate (read only) | – | "Closed" |
+| `unknown` | Partial results, Close | `bench close <id>` | advanced only |
+
+**Agent run, and a sequence in its agent phase.** An agent run is never paused or resumed (section 5).
+
+| State | Actions (advanced) | Command | Beginner |
+|---|---|---|---|
+| `starting`, `running` (waiting for the machine included) | Stop, with confirmation (WEB-132) | `bench stop` | not started by the beginner (WEB-144) |
+| `running`, stop pending | none: a stop cannot be withdrawn | – | |
+| `stopped`, `aborted`, or its process is gone | Partial results, Close | `bench close <id>` | |
+| `done` | Evaluate | – | |
+| `closed` | Evaluate (read only) | – | |
+| `unknown` | Partial results, Close | `bench close <id>` | |
+
+**Sequence as a whole.** The two runs of a sequence show the actions of the sequence, not their own. A sequence that
+ended `stopped`, `aborted` or gone in its sweep phase is resumed as `bench resume --run <sequence>` (T10, with
+`--from`, `--redo-failed` and `--allow-env-change` for the sweep); one that ended in its agent phase offers only
+Partial results and Close (`bench close <sequence>`). A `done` sequence offers Evaluate for each of its runs.
+
+**New measurement.** While a run is active, the start is disabled (WEB-127). While a run is `stopped`, `aborted`,
+`unknown` or its process is gone, a new measurement first lists those runs with the actions above (WEB-128).
+
 ## 12. Data products of the core and their consumers
 
 Drawn on 2026-12-05 for requirements section 13: what the core produces, through which command it gives it out and

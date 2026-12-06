@@ -866,6 +866,70 @@ Agreed with the owner on 2026-12-06, after the Export wireframes of the web conc
 |---|---|---|---|---|
 | WEB-118 | After a check, the environment panel of the Machine view must show every field of the `environment` of `bench check` (IF-64) in the order GPU, total VRAM, driver, LM Studio, GGUF runtime, SDK, harness, operating system, Python, Node.js, a value the core gives as `null` as "unknown", and, for an answer without `environment`, the GGUF runtime of the findings with the note that the other data is missing | The environment of the wireframe and the visual reference; no value is guessed (IF-64); a server of an older checkout still shows what it has (replaces WEB-95) | test | ✅ (2026-12-06; offline tests `machine.test.tsx`: the ten fields in order, unknown values, the Hungarian page, no fields before a check, an answer without `environment`; live 2026-12-06 on the development machine, English and Hungarian, light and dark theme, 800 and 1400 px wide: ten fields, the LM Studio version unknown with its note) |
 
+**Step F: control routes (2026-12-06)**
+
+Written in step F0 before any code of step F; the states and actions are in [architecture](architecture.md), section
+11.9. WEB-10 to WEB-12, WEB-42 and WEB-47 belong to step F as well.
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| WEB-119 | Every `bench pause`, `bench stop` and `bench resume` the server runs must carry `--source web` | The run state shows that the request came from the web (IF-14, WEB-30) | test | ⚪ |
+| WEB-120 | The server must write the standard output and the standard error of every run it starts into a file of its own below `web/.runtime/`, named by the run id | A run started from the web has no terminal; its messages stay readable after the server answered (architecture, section 11.3) | test | ⚪ |
+
+**Step F: Plan step (2026-12-06)**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| WEB-121 | The Plan step must offer the kinds sweep, agent run and sequence | One start for each kind the command line can start (IF-34, web concept K14) | test | ⚪ |
+| WEB-122 | For a sweep and a sequence, the Plan step must offer the grids of `bench grids`; a grid the core lists with a problem must not be selectable and must be shown with its problem | The interface reads no grid file itself (WEB-32) | test | ⚪ |
+| WEB-123 | For an agent run and a sequence, the Plan step must offer the task sets of `bench agent tasks` | The interface reads no task file itself (IF-32) | test | ⚪ |
+| WEB-124 | The Plan step must let the user choose models of `bench models list` and pass the chosen ones as `--models`; while no model is chosen, it must disable the start and say why | A start without models would only be refused by the core | test | ⚪ |
+| WEB-125 | Before it offers the start, the Plan step must show the plan of the `--dry-run` of the same command with the current options: the number of jobs of a sweep, the number of attempts of an agent run, both for a sequence | The user sees what will run before anything starts (IF-24, IF-39) | test | ⚪ |
+| WEB-126 | When the `--dry-run` is refused, the Plan step must show the core's message unchanged and disable the start | Options the core cannot use are not started | test | ⚪ |
+| WEB-127 | While a run is active, the Plan step must disable the start and name the kind and id of the active run | One GPU run at a time (IF-13); the start would be refused | test | ⚪ |
+| WEB-128 | When a new measurement is begun while a run is `stopped`, `aborted`, of unknown state or its process is gone, the interface must first list these runs with the actions of section 11.9 for their state and a control that goes on without them | Unfinished runs are not forgotten and never removed automatically (web concept section 8.3) | test | ⚪ |
+| WEB-129 | When the start is answered with a run id (WEB-11), the interface must open the Measure view of that run | The user follows the run that was started | test | ⚪ |
+| WEB-130 | When the start is refused, the Plan step must show the core's message unchanged and keep the chosen options | The user can correct the options without entering them again | test | ⚪ |
+
+**Step F: control of a run (2026-12-06)**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| WEB-131 | For the state of a run or a sequence, the interface must offer every action that [architecture](architecture.md), section 11.9, lists for that state | Every control the command line has for a state is reachable from the web (completes WEB-47) | test | ⚪ |
+| WEB-132 | Before closing a run, stopping an agent run or stopping a sequence in its agent phase, the interface must ask for a confirmation that names the consequence | These actions cannot be undone: a closed run and a stopped agent run are never resumed (IF-22, section 5 of the architecture) | test | ⚪ |
+| WEB-133 | While a pause or stop request of a run is pending, the interface must show the request, whether it takes effect after the job or now, its source and its time | The user sees what will happen and who asked (IF-14, web concept section 8.2) | test | ⚪ |
+| WEB-134 | While a control request of a run is being sent, the interface must disable every control of that run | One click must send one request | test | ⚪ |
+| WEB-135 | When a control request is refused, the interface must show the core's message unchanged | The core decides what a state allows; the interface does not guess (architecture, section 11.5) | test | ⚪ |
+| WEB-136 | While a sweep or a sequence is paused because the machine is not ready, the interface must show the reason the core gives | The user knows why the run waits and what to change | test | ⚪ |
+| WEB-137 | The control "resume from job N" must accept only a whole number from 1 to the number of jobs of the run's plan | `bench resume --from` takes a job number; other values would only be refused | test | ⚪ |
+| WEB-138 | The Models view must offer a control that runs `bench models refresh` and then shows the list again | Newly installed models reach the registry without the command line (web concept, H2) | test | ⚪ |
+
+**Step F: beginner mode (2026-12-06)**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| WEB-139 | While the browser has no stored mode, the interface must ask for the mode before the first view, with Beginner preselected | The first start decides how much the user sees (web concept section 2; wireframe of concept v2.1, section 6.5) | test | ⚪ |
+| WEB-140 | The interface must store the chosen mode in the browser and must not ask again while it is stored | The question comes once; the header switch changes the mode later (K11) | test | ⚪ |
+| WEB-141 | In beginner mode, the machine, the models and the start must be on one page | Steps 1 to 3 are one page for the beginner (web concept section 6, K1) | test | ⚪ |
+| WEB-142 | In beginner mode, the start page must show every finding of `bench check` that is not ok with the core's message, and must disable the start while the check is not ready | The beginner sees what to fix before a run that would wait or be refused | test | ⚪ |
+| WEB-143 | In beginner mode, the start page must offer the models of `bench models list` to tick, all ticked at first | The beginner decides only which models to measure | test | ⚪ |
+| WEB-144 | The beginner start must run a sweep with the beginner grid `configs/beginner.json` and 3 repeats on the ticked models, and no agent run | The first round of the beginner measures speed only (web concept K3, K14; WEB-34) | test | ⚪ |
+| WEB-145 | In beginner mode, the Measure view must show the percentage of the run, the beginner text of its state and the beginner actions of [architecture](architecture.md), section 11.9, and no job list or log | The beginner sees no jobs or parameters (web concept section 2, K2) | test | ⚪ |
+| WEB-146 | In beginner mode, a finished sweep must show one card per model with the recommendation of `bench evaluate`: configuration, context length and estimated seconds | The result of the beginner is one answer per model (web concept K3) | test | ⚪ |
+| WEB-147 | The result card page must offer a control that switches to advanced mode and opens the Evaluate view of the same run | The beginner can see the full evaluation (web concept section 7) | test | ⚪ |
+
+**Step F: end-to-end tests (2026-12-06)**
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| WEB-148 | An end-to-end test must open the interface in a browser with the server and the fake command line for every state of [architecture](architecture.md), section 11.9, and must fail when the offered actions differ from the table | The table is checked as the user sees it (roadmap step F, WEB-47, WEB-52) | test | ⚪ |
+| WEB-149 | The end-to-end tests must fail when the page makes a request to a host other than its server | WEB-45 checked in a browser, not only by review | test | ⚪ |
+
+**Open for step F, not yet requirements (2026-12-06):** the setup instructions of the beginner result card (how to
+set a model up in LM Studio) have no source in the core yet; the card shows the recommendation only until the core
+gives them (a request to the core and the command line). The estimated run time before the start stays open (C5). The
+end-to-end tool (architecture, section 11.8: Playwright) is a new pinned dependency installed by the owner.
+
 **Dependencies and tests**
 
 | ID | Requirement | Reason | Verification | State |

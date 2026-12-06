@@ -889,6 +889,71 @@ A tulajdonossal egyeztetve 2026-12-06-án, a webes koncepció Export-drótvázai
 |---|---|---|---|---|
 | WEB-118 | Egy ellenőrzés után a Gép nézet környezet-paneljének a `bench check` `environment` mezőjének (IF-64) minden adatát meg kell mutatnia ebben a sorrendben: GPU, teljes VRAM, driver, LM Studio, GGUF runtime, SDK, harness, operációs rendszer, Python, Node.js; a core által `null`-ként adott értéket „ismeretlen”-ként, és az `environment` nélküli válasznál a megállapítások GGUF runtime-ját a megjegyzéssel, hogy a többi adat hiányzik | A drótváz és a látványterv környezete; semmilyen értéket nem találgatunk (IF-64); egy régebbi checkout szervere is megmutatja, amije van (a WEB-95 helyett) | teszt | ✅ (2026-12-06; offline tesztek: `machine.test.tsx`: a tíz mező sorrendben, ismeretlen értékek, a magyar oldal, ellenőrzés előtt nincs mező, `environment` nélküli válasz; élőben 2026-12-06-án a fejlesztői gépen, angolul és magyarul, világos és sötét témában, 800 és 1400 px szélesen: tíz mező, az LM Studio verziója ismeretlen, a megjegyzésével) |
 
+**F lépés: vezérlő route-ok (2026-12-06)**
+
+Az F0 lépésben készült, az F lépés minden kódja előtt; az állapotok és műveletek az [architektúra](architecture.hu.md)
+11.9 pontjában vannak. A WEB-10–WEB-12, a WEB-42 és a WEB-47 is az F lépéshez tartozik.
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-119 | Minden `bench pause`, `bench stop` és `bench resume` parancsnak, amelyet a szerver futtat, `--source web` kapcsolóval kell mennie | A futás állapota mutatja, hogy a kérés a webről jött (IF-14, WEB-30) | teszt | ⚪ |
+| WEB-120 | A szervernek minden általa indított futás standard kimenetét és standard hibakimenetét egy saját, a futásazonosítóról elnevezett fájlba kell írnia a `web/.runtime/` alatt | A webről indított futásnak nincs terminálja; az üzenetei a szerver válasza után is olvashatók maradnak (architektúra, 11.3 pont) | teszt | ⚪ |
+
+**F lépés: Terv lépés (2026-12-06)**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-121 | A Terv lépésnek a sweep, az agent-futás és a sorozat fajtát kell kínálnia | Egy indítás minden fajtára, amelyet a parancssor indítani tud (IF-34, webes koncepció K14) | teszt | ⚪ |
+| WEB-122 | Sweepnél és sorozatnál a Terv lépésnek a `bench grids` rácsait kell kínálnia; egy rács, amelyet a core problémával sorol fel, nem lehet kiválasztható, és a problémájával kell látszania | A felület maga nem olvas rácsfájlt (WEB-32) | teszt | ⚪ |
+| WEB-123 | Agent-futásnál és sorozatnál a Terv lépésnek a `bench agent tasks` feladatkészleteit kell kínálnia | A felület maga nem olvas feladatfájlt (IF-32) | teszt | ⚪ |
+| WEB-124 | A Terv lépésnek lehetővé kell tennie, hogy a felhasználó a `bench models list` modelljei közül válasszon, és a kiválasztottakat `--models`-szel kell átadnia; amíg nincs kiválasztott modell, az indítást tiltania kell, és meg kell mondania, miért | Egy modellek nélküli indítást a core úgyis elutasítana | teszt | ⚪ |
+| WEB-125 | Mielőtt az indítást felkínálja, a Terv lépésnek meg kell mutatnia ugyanannak a parancsnak a `--dry-run` tervét a mostani beállításokkal: sweepnél a jobok számát, agent-futásnál a próbálkozások számát, sorozatnál mindkettőt | A felhasználó látja, mi fog futni, mielőtt bármi elindul (IF-24, IF-39) | teszt | ⚪ |
+| WEB-126 | Ha a `--dry-run` elutasítva jön vissza, a Terv lépésnek változatlanul meg kell mutatnia a core üzenetét, és tiltania kell az indítást | Olyan beállítás nem indul el, amelyet a core nem tud használni | teszt | ⚪ |
+| WEB-127 | Amíg egy futás aktív, a Terv lépésnek tiltania kell az indítást, és meg kell neveznie az aktív futás fajtáját és azonosítóját | Egyszerre egy GPU-futás (IF-13); az indítást a core elutasítaná | teszt | ⚪ |
+| WEB-128 | Ha új mérés kezdődik, miközben egy futás `stopped`, `aborted`, ismeretlen állapotú, vagy a processe megszűnt, a felületnek előbb fel kell sorolnia ezeket a futásokat a 11.9 pont szerinti, állapotukhoz tartozó műveletekkel, és egy vezérlővel, amely nélkülük megy tovább | A befejezetlen futások nem merülnek feledésbe, és sosem törlődnek automatikusan (webes koncepció, 8.3 pont) | teszt | ⚪ |
+| WEB-129 | Ha az indításra futásazonosító a válasz (WEB-11), a felületnek meg kell nyitnia annak a futásnak a Mérés nézetét | A felhasználó az elindított futást követi | teszt | ⚪ |
+| WEB-130 | Ha az indítást elutasítják, a Terv lépésnek változatlanul meg kell mutatnia a core üzenetét, és meg kell tartania a kiválasztott beállításokat | A felhasználó újbóli megadás nélkül javíthatja a beállításokat | teszt | ⚪ |
+
+**F lépés: egy futás vezérlése (2026-12-06)**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-131 | Egy futás vagy sorozat állapotához a felületnek minden olyan műveletet kínálnia kell, amelyet az [architektúra](architecture.hu.md) 11.9 pontja abban az állapotban felsorol | Minden vezérlés, amelyet a parancssor egy állapotban ad, a webről is elérhető (a WEB-47 kiegészítése) | teszt | ⚪ |
+| WEB-132 | Egy futás lezárása, egy agent-futás leállítása és egy sorozat agent fázisbeli leállítása előtt a felületnek a következményt megnevező megerősítést kell kérnie | Ezek a műveletek nem vonhatók vissza: egy lezárt futás és egy leállított agent-futás sosem folytatható (IF-22, az architektúra 5. pontja) | teszt | ⚪ |
+| WEB-133 | Amíg egy futás szünet- vagy leállításkérése függőben van, a felületnek meg kell mutatnia a kérést, azt, hogy a job után vagy azonnal hat-e, a forrását és az idejét | A felhasználó látja, mi fog történni, és ki kérte (IF-14, webes koncepció, 8.2 pont) | teszt | ⚪ |
+| WEB-134 | Amíg egy futás vezérlőkérése úton van, a felületnek a futás minden vezérlőjét tiltania kell | Egy kattintás egy kérést küldjön | teszt | ⚪ |
+| WEB-135 | Ha egy vezérlőkérést elutasítanak, a felületnek változatlanul meg kell mutatnia a core üzenetét | Hogy egy állapot mit enged, azt a core dönti el; a felület nem találgat (architektúra, 11.5 pont) | teszt | ⚪ |
+| WEB-136 | Amíg egy sweep vagy sorozat azért szünetel, mert a gép nem kész, a felületnek meg kell mutatnia a core által adott okot | A felhasználó tudja, miért vár a futás, és mit kell megváltoztatnia | teszt | ⚪ |
+| WEB-137 | A „folytatás az N. jobtól” vezérlőnek csak 1 és a futás tervében lévő jobok száma közötti egész számot szabad elfogadnia | A `bench resume --from` jobszámot vár; más értéket úgyis elutasítana | teszt | ⚪ |
+| WEB-138 | A Modellek nézetnek egy olyan vezérlőt kell kínálnia, amely lefuttatja a `bench models refresh` parancsot, majd újra megmutatja a listát | Az újonnan telepített modellek parancssor nélkül is bekerülnek a nyilvántartásba (webes koncepció, H2) | teszt | ⚪ |
+
+**F lépés: kezdő mód (2026-12-06)**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-139 | Amíg a böngészőben nincs tárolt mód, a felületnek az első nézet előtt rá kell kérdeznie a módra, előre kiválasztott Kezdővel | Az első indítás dönti el, mennyit lát a felhasználó (webes koncepció, 2. pont; a v2.1 koncepció drótváza, 6.5 pont) | teszt | ⚪ |
+| WEB-140 | A felületnek a választott módot a böngészőben kell tárolnia, és amíg tárolva van, nem kérdezhet rá újra | A kérdés egyszer jön; később a fejléc kapcsolója változtatja a módot (K11) | teszt | ⚪ |
+| WEB-141 | Kezdő módban a gépnek, a modelleknek és az indításnak egy oldalon kell lennie | A kezdőnek az 1–3. lépés egy oldal (webes koncepció, 6. pont, K1) | teszt | ⚪ |
+| WEB-142 | Kezdő módban az indítóoldalnak a `bench check` minden nem rendben lévő megállapítását a core üzenetével kell mutatnia, és tiltania kell az indítást, amíg az ellenőrzés nem kész | A kezdő látja, mit kell rendbe tenni, mielőtt egy futás várakozna vagy elutasítanák | teszt | ⚪ |
+| WEB-143 | Kezdő módban az indítóoldalnak a `bench models list` modelljeit kell kipipálásra kínálnia, kezdetben mindet kipipálva | A kezdő csak azt dönti el, mely modelleket méri | teszt | ⚪ |
+| WEB-144 | A kezdő indításnak egy sweepet kell futtatnia a `configs/beginner.json` kezdő ráccsal és 3 ismétléssel a kipipált modelleken, és agent-futást nem | A kezdő első köre csak sebességet mér (webes koncepció K3, K14; WEB-34) | teszt | ⚪ |
+| WEB-145 | Kezdő módban a Mérés nézetnek a futás százalékát, az állapot kezdő szövegét és az [architektúra](architecture.hu.md) 11.9 pontjának kezdő műveleteit kell mutatnia, joblistát és logot nem | A kezdő nem lát jobokat és paramétereket (webes koncepció, 2. pont, K2) | teszt | ⚪ |
+| WEB-146 | Kezdő módban egy befejezett sweepnek modellenként egy kártyát kell mutatnia a `bench evaluate` ajánlásával: konfiguráció, kontextushossz és becsült másodperc | A kezdő eredménye modellenként egy válasz (webes koncepció K3) | teszt | ⚪ |
+| WEB-147 | Az eredménykártyák oldalának egy olyan vezérlőt kell kínálnia, amely haladó módra vált, és megnyitja ugyanannak a futásnak a Kiértékelés nézetét | A kezdő megnézheti a teljes kiértékelést (webes koncepció, 7. pont) | teszt | ⚪ |
+
+**F lépés: végponttól végpontig tartó tesztek (2026-12-06)**
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| WEB-148 | Egy végponttól végpontig tartó tesztnek böngészőben kell megnyitnia a felületet a szerverrel és a hamis parancssorral az [architektúra](architecture.hu.md) 11.9 pontjának minden állapotára, és el kell buknia, ha a felkínált műveletek eltérnek a táblázattól | A táblázat úgy ellenőrződik, ahogy a felhasználó látja (roadmap F lépés, WEB-47, WEB-52) | teszt | ⚪ |
+| WEB-149 | A végponttól végpontig tartó teszteknek el kell bukniuk, ha az oldal a saját szerverén kívül más hosztnak küld kérést | A WEB-45 böngészőben ellenőrizve, nem csak átnézéssel | teszt | ⚪ |
+
+**Nyitott az F lépésben, még nem követelmény (2026-12-06):** a kezdő eredménykártya beállítási útmutatójának
+(hogyan kell egy modellt beállítani az LM Studióban) még nincs forrása a core-ban; amíg a core nem adja, a kártya csak
+az ajánlást mutatja (kérés a core-nak és a parancssornak). Az indítás előtti becsült futásidő nyitott marad (C5). A
+végponttól végpontig tartó tesztek eszköze (architektúra, 11.8 pont: Playwright) új, rögzített verziójú függőség,
+amelyet a tulajdonos telepít.
+
 **Függőségek és tesztek**
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
