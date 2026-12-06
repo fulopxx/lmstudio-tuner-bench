@@ -135,7 +135,9 @@ a checkouttól függne.
 
 **Egyetlen változtatás a válaszon.** Az a szöveg, amely az ideiglenes mappával kezdődik (egyes parancsok, például a
 `bench agent tasks`, abszolút útvonalat írnak ki), ahhoz viszonyítva, `/` jellel íródik. Különben a fixture a rögzítő
-gép és az ideiglenes mappa útvonalát tartalmazná.
+gép és az ideiglenes mappa útvonalát tartalmazná. A szkript az ideiglenes mappa feloldott útvonalát használja: a
+Windows rövid, 8.3-as névvel is megadhatja (a CI-ben `C:\Users\RUNNER~1\...`), a core viszont a hosszút írja ki, és
+az előtag nem egyezne.
 
 ![A fixture-ök rögzítése a valódi parancssorból](img/testing_recording.hu.svg)
 

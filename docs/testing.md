@@ -134,7 +134,9 @@ such as the task set hash of `bench agent tasks`, so the answer would otherwise 
 
 **One change to an answer.** A text that starts with the temporary folder (some commands, such as `bench agent
 tasks`, print absolute paths) is written relative to it with `/`. Otherwise the fixture would hold the path of the
-machine and of the temporary folder that recorded it.
+machine and of the temporary folder that recorded it. The script uses the resolved path of the temporary folder:
+Windows may give it by a short 8.3 name (in CI `C:\Users\RUNNER~1\...`), while the core prints the long one, and the
+prefix would not be found.
 
 ![Recording the fixtures from the real command line](img/testing_recording.svg)
 
