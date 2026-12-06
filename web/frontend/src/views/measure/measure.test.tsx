@@ -142,6 +142,7 @@ describe("Measure, agent in a sequence", () => {
     const rows = within(latest).getAllByRole("row").slice(1).map((r) => r.textContent ?? "");
     expect(rows[0]).toContain("chain-2#1");
     expect(rows[1]).toContain("finished"); // the harness status, not a pass
+    expect(within(latest).getByText("only the latest 2; every attempt in the Evaluate view")).toBeTruthy();
     expect(screen.getByRole("link", { name: "20261204_105900" }).getAttribute("href")).toBe("/runs/20261204_105900");
     expect(screen.getByRole("link", { name: /other part: sweep 20261204_105901/ }).getAttribute("href")).toBe("/runs/20261204_105901");
     expect(screen.queryByText(/requested by/)).toBeNull();

@@ -92,7 +92,16 @@ async function show(lang: "en" | "hu" = "en") {
 const startButton = () => screen.getByRole("button", { name: /^Start/ }) as HTMLButtonElement;
 const posted = (calls: Call[], path: string) => calls.filter((c) => c.method === "POST" && c.path === path);
 const pick = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
-const check = (container: HTMLElement, label: string) => fireEvent.click(within(container).getByLabelText(new RegExp(label)));
+/** The checkbox of a model or task by its key (a model's label also holds its facts after the key). */
+const box = (container: HTMLElement, label: string): HTMLInputElement => {
+  const found = within(container).getAllByRole("checkbox").find((cb) => {
+    const l = cb.closest("label");
+    return !!l && (l.querySelector(".mono") ?? l).textContent === label;
+  });
+  if (!found) throw new Error(`no checkbox ${label}`);
+  return found as HTMLInputElement;
+};
+const check = (container: HTMLElement, label: string) => fireEvent.click(box(container, label));
 const group = (legend: string) => screen.getByRole("group", { name: legend });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -131,9 +140,15 @@ describe("Plan step", () => {
     await waitFor(() => expect(within(select).getByRole("option", { name: "m1 (20 tasks)" })).toBeTruthy());
     check(group("Models"), "qwen3-1.7b");
     fireEvent.change(select, { target: { value: "tasks/m1.json" } });
-    check(await screen.findByRole("group", { name: "Only these tasks" }), "chain-2");
+    const only = await screen.findByRole("group", { name: "Only these tasks" });
+    await waitFor(() => expect(box(only, "chain-2").checked).toBe(true)); // a chosen set: every task ticked
     await waitFor(() => expect(posted(calls, "/agent-plans").at(-1)?.body).toEqual(
-      { models: ["qwen3-1.7b"], tasks: "tasks/m1.json", only: ["chain-2"] }));
+      { models: ["qwen3-1.7b"], tasks: "tasks/m1.json" })); // all of them: no --only
+    check(only, "chain-2");
+    await waitFor(() => expect(posted(calls, "/agent-plans").at(-1)?.body).toEqual(
+      { models: ["qwen3-1.7b"], tasks: "tasks/m1.json", only: ["direct-file"] }));
+    check(only, "direct-file");
+    expect(await screen.findByText("Start disabled: no task of the set is ticked.")).toBeTruthy();
   });
 
   it("WEB-124, D1: a sweep without chosen models uses the models of its grid; a grid without a list needs models", async () => {
@@ -143,7 +158,8 @@ describe("Plan step", () => {
     await waitFor(() => expect(posted(calls, "/plans")).toHaveLength(1));
     expect(posted(calls, "/plans")[0].body).toEqual({});
     fireEvent.change(screen.getByLabelText("Grid"), { target: { value: BEGINNER } });
-    expect(await screen.findAllByText(/the grid has no model list/)).toHaveLength(2); // the reason, in the plan and at the start
+    expect(await screen.findAllByText(/the grid has no model list/)).toHaveLength(1); // next to Start
+    expect(screen.getByText(/^What will run appears here once the options are complete/)).toBeTruthy();
     expect(startButton().disabled).toBe(true);
     check(group("Models"), "qwen3-1.7b");
     await waitFor(() => expect(posted(calls, "/plans").at(-1)?.body).toEqual({ grid: BEGINNER, models: ["qwen3-1.7b"] }));
@@ -219,7 +235,7 @@ describe("Plan step", () => {
     await waitFor(() => expect(startButton().disabled).toBe(false));
     fireEvent.click(startButton());
     expect((await screen.findByRole("alert")).textContent).toContain(START_REFUSED.stdout.error.message);
-    expect((within(group("Models")).getByLabelText(/qwen3-8b/) as HTMLInputElement).checked).toBe(true);
+    expect(box(group("Models"), "qwen3-8b").checked).toBe(true);
   });
 
   it("WEB-42: the options with the defaults and descriptions of `bench commands`; a typed value is sent", async () => {
@@ -235,8 +251,25 @@ describe("Plan step", () => {
     expect(startButton().disabled).toBe(true);
     pick("Agent run");
     expect((screen.getByLabelText(/^Repeats/) as HTMLInputElement).placeholder).toBe("5"); // its own default
-    expect((screen.getByLabelText(/^Temperature/) as HTMLInputElement).placeholder)
-      .toBe("the temperature of the sampling profile");
+    expect((screen.getByLabelText(/^Temperature/) as HTMLInputElement).placeholder).toBe(""); // a rule: below only
+    expect(screen.getByText(/default: the temperature of the sampling profile/)).toBeTruthy();
+  });
+
+  it("model choice: the chosen models as tags that remove them, their rows marked, the size of each model", async () => {
+    const calls = mockServer(plans);
+    await show();
+    const models = group("Models");
+    expect(within(models).getByText("None chosen: the 4 models of the grid.")).toBeTruthy();
+    expect(within(models).getByText(/the search only narrows the list/)).toBeTruthy();
+    expect(within(models).getByText("1.7B · Q4_K_M · 1.3 GB")).toBeTruthy(); // size_bytes 1282439264
+    fireEvent.change(within(models).getByRole("searchbox"), { target: { value: "qwen3-8b" } });
+    expect(within(models).getByText("None chosen: the 4 models of the grid.")).toBeTruthy(); // a search chooses nothing
+    check(models, "qwen3-8b");
+    expect(box(models, "qwen3-8b").closest("label")?.className).toContain("on");
+    expect(within(models).getByText("1 chosen")).toBeTruthy();
+    fireEvent.click(within(models).getByRole("button", { name: "Remove qwen3-8b" }));
+    expect(box(models, "qwen3-8b").checked).toBe(false);
+    await waitFor(() => expect(posted(calls, "/plans").at(-1)?.body).toEqual({}));
   });
 
   it("WEB-12: no option of a scripted run is offered", async () => {

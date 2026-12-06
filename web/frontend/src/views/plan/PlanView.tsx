@@ -59,10 +59,19 @@ export function PlanView({ pollMs = POLL_MS, previewMs = PREVIEW_MS }: { pollMs?
     null, setName);
 
   const fields = useMemo(() => fieldsOf(commands.data, kind), [commands.data, kind]);
-  const { body, invalid } = useMemo(() => bodyOf(kind, choice, fields), [kind, choice, fields]);
+  // B5 of the owner's manual test: a chosen set starts with every task ticked; --only goes out only for a part of it
+  const setTasks = choice.tasks && taskSet.data ? taskSet.data.tasks.map((x) => x.id) : null;
+  const loadedSet = taskSet.data?.name ?? "";
+  useEffect(() => {
+    if (loadedSet) setChoice((c) => ({ ...c, only: taskSet.data?.tasks.map((x) => x.id) ?? [] }));
+  }, [loadedSet]); // only when another set has loaded
+  const noTasks = kind !== "sweep" && setTasks !== null && choice.only.length === 0;
+  const sent = useMemo(() => (setTasks && choice.only.length === setTasks.length ? { ...choice, only: [] } : choice),
+    [choice, setTasks]);
+  const { body, invalid } = useMemo(() => bodyOf(kind, sent, fields), [kind, sent, fields]);
   const key = JSON.stringify([kind, body]);
   const missing = missingModels(kind, choice, grids.data?.grids ?? null);
-  const blocked = missing !== null || invalid.length > 0 || listing || !ready;
+  const blocked = missing !== null || invalid.length > 0 || noTasks || listing || !ready;
 
   // WEB-125: the plan of the current options, asked again after each change (decision D3)
   useEffect(() => {
@@ -84,7 +93,8 @@ export function PlanView({ pollMs = POLL_MS, previewMs = PREVIEW_MS }: { pollMs?
     active ? "plan.reason.active"
       : missing === "sweepModels" ? "plan.reason.gridModels"
         : missing === "agentModels" ? "plan.reason.agentModels"
-          : invalid.length ? "plan.reason.invalid"
+          : noTasks ? "plan.reason.noTasks"
+            : invalid.length ? "plan.reason.invalid"
             : !current ? "plan.reason.preview"
               : current.error ? "plan.reason.refused" : null;
   const canStart = !busy && reason === null;
@@ -238,7 +248,7 @@ export function PlanView({ pollMs = POLL_MS, previewMs = PREVIEW_MS }: { pollMs?
           {/* WEB-125, WEB-126: the plan of the dry-run */}
           <section className="panel">
             <div className="panel-head"><h2>{t("plan.preview")}</h2><span className="sub">{t("plan.previewNote")}</span></div>
-            {blocked ? <p className="note">{t(reason ?? "plan.reason.invalid")}</p>
+            {blocked ? <p className="note">{t("plan.previewBlocked")}</p>
               : !current ? <p className="note" role="status">{t("plan.previewing")}</p>
                 : current.error ? <ApiErrorNote error={current.error} />
                   : current.doc && <PlanPreview kind={kind} doc={current.doc} />}

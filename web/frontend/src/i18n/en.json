@@ -426,8 +426,8 @@
   "plan.opt.context": "Context length",
   "plan.opt.temperature": "Temperature",
   "plan.opt.run-timeout": "Time limit per model (s)",
-  "plan.preview": "Plan",
-  "plan.previewNote": "the --dry-run of the same command; nothing is started",
+  "plan.preview": "Preview",
+  "plan.previewNote": "what Start will run · --dry-run, nothing runs yet",
   "plan.previewing": "Asking the command line for the plan…",
   "plan.sweepSummary": "{jobs} jobs: {models} models of {grid}.",
   "plan.agentSummary": "{attempts} attempts: {models} models, {tasks} tasks of {set}, {repeats} each.",
@@ -483,5 +483,10 @@
   "models.refreshing": "Refreshing…",
   "models.refreshed": "Refreshed from LM Studio: {n} models.",
   "models.appeared": "New: {keys}.",
-  "models.disappeared": "Gone: {keys}."
+  "models.disappeared": "Gone: {keys}.",
+  "measure.latestAttemptsSub": "only the latest {n}; every attempt in the Evaluate view",
+  "plan.previewBlocked": "What will run appears here once the options are complete; what is missing is written next to Start.",
+  "plan.models.searchNote": "the search only narrows the list; tick a model to choose it",
+  "plan.models.remove": "Remove {key}",
+  "plan.reason.noTasks": "Start disabled: no task of the set is ticked."
 }

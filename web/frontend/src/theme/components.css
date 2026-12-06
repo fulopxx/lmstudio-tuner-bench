@@ -178,10 +178,10 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
   background: var(--accent-soft); color: var(--accent-text); font-size: var(--font-size-xs); font-weight: var(--weight-strong); }
 
 /* Long tables scroll inside their panel */
-.scroll { max-height: 420px; overflow: auto; }
+.scroll { max-height: max(420px, 60vh); overflow: auto; } /* grows with the window: more rows on a large screen */
 .scroll .table th { position: sticky; top: 0; }
 /* WEB-58: the run list shows 15 rows and its head, the rest scrolls (RUN_LIST_ROWS in RunList.tsx) */
-.scroll.rows { max-height: calc(16 * var(--table-row-height) + 2px); }
+.scroll.rows { max-height: max(calc(16 * var(--table-row-height) + 2px), 60vh); } /* WEB-58: at least 15 rows */
 .table tr[aria-current="true"] td { font-weight: var(--weight-strong); }
 
 /* Log: the last lines of progress.log in a scrolling box */
@@ -310,7 +310,7 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 .plan-models, .plan-only { border: 0; margin: 0; padding: 0; min-width: 0; }
 .plan-models legend, .plan-only legend { font-weight: 600; font-size: var(--font-size-sm); padding: 0; }
 .plan-checks { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
-.plan-checks.scroll { max-height: 240px; }
+.plan-checks.scroll { max-height: max(240px, 35vh); }
 .plan-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(16em, 1fr)); gap: var(--space-3); }
 .plan-field .input { width: 10em; }
 .input.bad { border-color: var(--fail); }
@@ -331,3 +331,11 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 .unfinished { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .unfinished > li { padding-bottom: var(--space-3); border-bottom: var(--border-width) solid var(--border); }
 .unfinished .lead { display: flex; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); }
+
+/* Model choice (owner's manual test, 2026-12-06): chosen models as tags, their rows marked, the list in a thin box */
+.tag.chosen { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent); }
+.chosen-models { margin-top: var(--space-1); min-height: 26px; }
+.model-box { border: var(--border-width) solid var(--border-control); border-radius: var(--radius-md); background: var(--surface);
+  padding: var(--space-1) var(--space-2); }
+.model-box .check { padding: 2px var(--space-1); border-radius: var(--radius-sm, 4px); }
+.model-box .check.on { background: var(--accent-soft); }

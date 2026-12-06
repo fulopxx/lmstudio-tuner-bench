@@ -49,7 +49,8 @@ export function AgentMeasure({ status, log }: { status: StatusDoc; log: ReactNod
         {log}
       </div>
       <section className="panel">
-        <div className="panel-head"><List size={16} aria-hidden="true" /><h2>{t("measure.latestAttempts")}</h2></div>
+        <div className="panel-head"><List size={16} aria-hidden="true" /><h2>{t("measure.latestAttempts")}</h2>
+          {latest.length > 0 && <span className="sub">{t("measure.latestAttemptsSub", { n: latest.length })}</span>}</div>
         {latest.length === 0 ? <p className="muted">{t(status.alive ? "measure.noResults" : "measure.noFinishedAttempts")}</p> : (
           <table className="table">
             <thead>

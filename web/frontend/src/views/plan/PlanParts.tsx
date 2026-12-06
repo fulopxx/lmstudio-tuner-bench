@@ -1,14 +1,22 @@
 // The parts of the Plan step: the model checklist, the option fields of `bench commands --json` and the plan of the
 // dry-run. The option names come from the texts of the interface; the descriptions and defaults are the core's own,
 // in English in both languages (decision D5 of step F2).
-import { TriangleAlert } from "lucide-react";
+import { Check, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
 import type { AgentPlan, Kind, ModelRow, PlanDoc, SequencePlanDoc, SweepPlan } from "../../api/types";
 import { duration, NONE } from "../../format";
 import { TEXTS, useI18n, type TextKey } from "../../i18n/i18n";
-import { defaultText, isNumber, type Field } from "./plan";
+import { defaultText, isNumber, valueDefault, type Field } from "./plan";
 
-/** WEB-124: the models of `bench models list` as a checklist, with a search by name. */
+/** The facts of a model a choice depends on: parameters, quantization and size on disk (GB, as the Models view). */
+export function modelFacts(m: ModelRow): string {
+  const size = typeof m.size_bytes === "number" ? `${(m.size_bytes / 1e9).toFixed(1)} GB` : null;
+  return [m.params, m.quantization, size].filter(Boolean).join(" · ");
+}
+
+/** WEB-124: the models of `bench models list` as a checklist with a search by name. The chosen models are shown as
+ *  tags above the list, each with a control that removes it, and their rows stay ticked and marked in the list
+ *  (owner, 2026-12-06: the search only narrows the list, it chooses nothing). */
 export function ModelPick({ label, models, chosen, onChange, empty, note }: {
   label: string; models: ModelRow[] | null; chosen: string[]; onChange: (models: string[]) => void;
   /** what no chosen model means */
@@ -21,25 +29,40 @@ export function ModelPick({ label, models, chosen, onChange, empty, note }: {
   return (
     <fieldset className="plan-models">
       <legend>{label}</legend>
+      <div className="btn-row chosen-models" role="status">
+        {chosen.length ? (
+          <>
+            <span className="note">{t("plan.chosen", { n: chosen.length })}</span>
+            {chosen.map((key) => (
+              <span key={key} className="tag chosen">
+                <Check size={12} aria-hidden="true" /><span className="mono">{key}</span>
+                <button type="button" className="tag-x" aria-label={t("plan.models.remove", { key })}
+                  onClick={() => toggle(key, false)}>
+                  <X size={12} aria-hidden="true" />
+                </button>
+              </span>
+            ))}
+            <button type="button" className="btn small" onClick={() => onChange([])}>{t("plan.clear")}</button>
+          </>
+        ) : <span className="note">{empty}</span>}
+      </div>
+      {note && <p className="note">{note}</p>}
       <div className="btn-row">
         <input className="input search" type="search" value={search} aria-label={t("plan.search")}
           placeholder={t("plan.search")} onChange={(e) => setSearch(e.target.value)} />
-        <span className="note" role="status">
-          {chosen.length ? t("plan.chosen", { n: chosen.length }) : empty}
-        </span>
-        {chosen.length > 0 && (
-          <button type="button" className="btn small" onClick={() => onChange([])}>{t("plan.clear")}</button>
-        )}
+        <span className="note">{t("plan.models.searchNote")}</span>
       </div>
-      {note && <p className="note">{note}</p>}
-      <div className="plan-checks scroll">
-        {shown.map((m) => (
-          <label key={m.key} className="check">
-            <input type="checkbox" checked={chosen.includes(m.key)} onChange={(e) => toggle(m.key, e.target.checked)} />
-            <span className="mono">{m.key}</span>
-            <span className="muted">{[m.params, m.quantization].filter(Boolean).join(" · ")}</span>
-          </label>
-        ))}
+      <div className="plan-checks scroll model-box">
+        {shown.map((m) => {
+          const on = chosen.includes(m.key);
+          return (
+            <label key={m.key} className={`check${on ? " on" : ""}`}>
+              <input type="checkbox" checked={on} onChange={(e) => toggle(m.key, e.target.checked)} />
+              <span className="mono">{m.key}</span>
+              <span className="muted">{modelFacts(m)}</span>
+            </label>
+          );
+        })}
       </div>
     </fieldset>
   );
@@ -68,7 +91,7 @@ export function Fields({ fields, values, invalid, onChange }: {
               <span>{nameOf(f, t)} <code>{f.option.name}</code></span>
               <input className={`input${bad ? " bad" : ""}`} type={isNumber(f.option) ? "number" : "text"}
                 step={f.option.type === "float" ? "any" : "1"} min={isNumber(f.option) ? 0 : undefined}
-                value={values[f.key] ?? ""} placeholder={def} aria-invalid={bad || undefined}
+                value={values[f.key] ?? ""} placeholder={valueDefault(f.option)} aria-invalid={bad || undefined}
                 onChange={(e) => onChange(f.key, e.target.value)} />
             </label>
             <p className="note">

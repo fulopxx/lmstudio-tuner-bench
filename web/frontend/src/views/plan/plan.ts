@@ -51,6 +51,11 @@ export function defaultText(option: CommandOption | undefined): string {
   return option.default_rule ?? "";
 }
 
+/** The placeholder of a field: only a default value, never a rule text (it would be cut off; shown below instead). */
+export function valueDefault(option: CommandOption): string {
+  return option.default !== null && option.default !== undefined ? String(option.default) : "";
+}
+
 const NUMBER_TYPES = new Set(["int", "float", "at_least_one"]);
 export function isNumber(option: CommandOption): boolean {
   return NUMBER_TYPES.has(option.type);

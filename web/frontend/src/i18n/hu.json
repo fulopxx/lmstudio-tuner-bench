@@ -426,8 +426,8 @@
   "plan.opt.context": "Kontextushossz",
   "plan.opt.temperature": "Temperature",
   "plan.opt.run-timeout": "Időkorlát modellenként (s)",
-  "plan.preview": "Terv",
-  "plan.previewNote": "ugyanannak a parancsnak a --dry-run futása; semmi nem indul el",
+  "plan.preview": "Előnézet",
+  "plan.previewNote": "ezt indítja el az Indítás gomb · --dry-run, még semmi nem fut",
   "plan.previewing": "A terv lekérése a parancssortól…",
   "plan.sweepSummary": "{jobs} job: {models} modell, rács: {grid}.",
   "plan.agentSummary": "{attempts} próbálkozás: {models} modell, {tasks} feladat ({set}), mindegyik {repeats}-szer.",
@@ -483,5 +483,10 @@
   "models.refreshing": "Frissítés…",
   "models.refreshed": "Frissítve az LM Studióból: {n} modell.",
   "models.appeared": "Új: {keys}.",
-  "models.disappeared": "Eltűnt: {keys}."
+  "models.disappeared": "Eltűnt: {keys}.",
+  "measure.latestAttemptsSub": "csak a legutóbbi {n}; az összes próbálkozás a Kiértékelésben",
+  "plan.previewBlocked": "Ami futni fog, itt jelenik meg, amint a beállítások teljesek; hogy mi hiányzik, az Indítás mellett olvasható.",
+  "plan.models.searchNote": "a keresés csak szűr; modellt pipával választasz",
+  "plan.models.remove": "{key} eltávolítása",
+  "plan.reason.noTasks": "Az indítás tiltott: a készletből egy feladat sincs bepipálva."
 }
