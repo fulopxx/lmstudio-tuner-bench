@@ -5,7 +5,7 @@ import { ChevronRight, Cpu, Gauge, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { ApiError, getDoc } from "../../api/client";
-import type { CheckDoc, StatusDoc } from "../../api/types";
+import type { CheckDoc, Environment, StatusDoc } from "../../api/types";
 import { POLL_MS, usePoll } from "../../api/usePoll";
 import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { PageHead } from "../../components/PageHead";
@@ -28,6 +28,20 @@ export function threshold(text: string, min: number, max = Number.MAX_SAFE_INTEG
 }
 
 type Thresholds = { min_free_mib?: number; max_util?: number };
+
+/** The fields of the environment panel in the order of the wireframe (WEB-118) */
+export const ENV_FIELDS: readonly { key: keyof Environment; label: TextKey; mono?: boolean }[] = [
+  { key: "gpu", label: "machine.env.gpu" },
+  { key: "vram_total_mib", label: "machine.env.vram" },
+  { key: "driver", label: "machine.env.driver", mono: true },
+  { key: "lmstudio_app", label: "machine.env.lmstudio", mono: true },
+  { key: "runtime", label: "machine.runtime", mono: true },
+  { key: "sdk", label: "machine.env.sdk", mono: true },
+  { key: "harness", label: "machine.env.harness", mono: true },
+  { key: "os", label: "machine.env.os", mono: true },
+  { key: "python", label: "machine.env.python", mono: true },
+  { key: "node", label: "machine.env.node", mono: true },
+];
 
 export function MachineView({ pollMs = POLL_MS }: { pollMs?: number }) {
   const { t, lang } = useI18n();
@@ -73,6 +87,7 @@ export function MachineView({ pollMs = POLL_MS }: { pollMs?: number }) {
     void run({ min_free_mib: vram, max_util: util });
   };
   const runtime = check?.findings.find((f) => f.check === "runtime");
+  const env = check?.environment;
 
   return (
     <>
@@ -147,11 +162,38 @@ export function MachineView({ pollMs = POLL_MS }: { pollMs?: number }) {
 
             <section className="panel">
               <div className="panel-head"><h2>{t("machine.environment")}</h2></div>
-              <dl className="facts">
-                <dt>{t("machine.runtime")}</dt>
-                <dd className="mono">{typeof runtime?.value === "string" ? runtime.value : NONE}</dd>
-              </dl>
-              <p className="note">{t("machine.environmentNote")}</p>
+              {env ? (
+                <>
+                  {/* WEB-118: every field of IF-64; a value the core cannot read is "unknown", never guessed */}
+                  <dl className="facts env">
+                    {ENV_FIELDS.map((f) => {
+                      const value = env[f.key];
+                      return (
+                        <div key={f.key} className="fact-row">
+                          <dt>{t(f.label)}</dt>
+                          <dd className={value === null ? "muted" : f.mono ? "mono" : undefined}>
+                            {value === null ? t("machine.env.unknown")
+                              : f.key === "vram_total_mib" ? `${value} ${t("unit.mib")}` : String(value)}
+                            {f.key === "lmstudio_app" && value === null && <span className="note-inline">{t("machine.env.lmstudioNote")}</span>}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                  <p className="note">{t("machine.env.source")}</p>
+                </>
+              ) : check ? (
+                <>
+                  {/* an older core without IF-64: the runtime of the findings, as before (WEB-118) */}
+                  <dl className="facts">
+                    <dt>{t("machine.runtime")}</dt>
+                    <dd className="mono">{typeof runtime?.value === "string" ? runtime.value : NONE}</dd>
+                  </dl>
+                  <p className="note">{t("machine.environmentNote")}</p>
+                </>
+              ) : (
+                <p className="note">{t("machine.env.afterCheck")}</p>
+              )}
             </section>
           </div>
         </div>

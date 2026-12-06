@@ -1,6 +1,6 @@
 // The Machine view of step E7 against a mocked server: every finding with its level in words (WEB-92), the check on
-// opening only without an active run (WEB-93), the thresholds passed to the check (WEB-94), the environment (WEB-95)
-// and the links to the Models view (WEB-99).
+// opening only without an active run (WEB-93), the thresholds passed to the check (WEB-94), the environment of IF-64
+// (WEB-118, with the older answer of WEB-95) and the links to the Models view (WEB-99).
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,11 @@ import { Providers } from "../../App";
 import { MachineView, threshold } from "./MachineView";
 
 const SV = { schema_version: 1 };
+const ENV = {
+  gpu: "NVIDIA GeForce RTX 2070", vram_total_mib: 8192, driver: "617.42", lmstudio_app: null,
+  runtime: "llama.cpp-win-x86_64-nvidia-cuda13-avx2@2.86.0", sdk: null, harness: "0.3.0", os: "Windows-10-10.0.19045-SP0",
+  python: "3.15.2", node: "26.13.0",
+};
 const IDLE = { ...SV, run: "20261203_065828", kind: "sweep", state: "done", alive: false, finished: true };
 const RUNNING = { ...SV, run: "20261204_100000", kind: "agent", state: "running", alive: true, finished: false };
 const CHECK = {
@@ -20,13 +25,13 @@ const CHECK = {
   ],
 };
 
-function mockServer(status: unknown) {
+function mockServer(status: unknown, check: unknown = CHECK) {
   const calls: string[] = [];
   vi.stubGlobal("fetch", vi.fn(async (url: string) => {
     const u = url.replace("/api/v1", "");
     calls.push(u);
     const path = u.split("?")[0];
-    const body = path === "/runs/current" ? status : path === "/machine/check" ? CHECK : { ...SV, error: { message: "no route" } };
+    const body = path === "/runs/current" ? status : path === "/machine/check" ? check : { ...SV, error: { message: "no route" } };
     return new Response(JSON.stringify(body), { status: path === "/runs/current" || path === "/machine/check" ? 200 : 404 });
   }));
   return calls;
@@ -112,11 +117,34 @@ describe("Machine view", () => {
     expect(threshold("", 1)).toBeNull();
   });
 
-  it("WEB-95: the environment panel shows the runtime and says what is missing", async () => {
+  it("WEB-118: an answer without the environment (older core) shows the runtime and says what is missing", async () => {
     mockServer(IDLE);
     show();
     expect(await screen.findByText("llama.cpp-win-x86_64-nvidia-cuda13-avx2@2.86.0")).toBeTruthy();
     expect(screen.getByText(/does not give the other environment data/)).toBeTruthy();
+  });
+
+  it("WEB-118: every field of the environment in order, a value the core cannot read as unknown", async () => {
+    mockServer(IDLE, { ...CHECK, environment: ENV });
+    show();
+    const panel = (await screen.findByRole("heading", { name: "Environment" })).closest("section") as HTMLElement;
+    await waitFor(() => expect(within(panel).getAllByRole("term")).toHaveLength(10));
+    const rows = within(panel).getAllByRole("term").map((dt) => [dt.textContent, dt.nextElementSibling?.textContent]);
+    expect(rows).toEqual([
+      ["GPU", "NVIDIA GeForce RTX 2070"], ["Total VRAM", "8192 MiB"], ["Driver", "617.42"],
+      ["LM Studio", "unknownread at a model load; a check loads no model"],
+      ["GGUF runtime", "llama.cpp-win-x86_64-nvidia-cuda13-avx2@2.86.0"], ["SDK", "unknown"], ["Harness", "0.3.0"],
+      ["Operating system", "Windows-10-10.0.19045-SP0"], ["Python", "3.15.2"], ["Node.js", "26.13.0"],
+    ]);
+    expect(within(panel).queryByText(/does not give the other environment data/)).toBeNull();
+  });
+
+  it("WEB-118: the environment in Hungarian, and before a check only a note", async () => {
+    mockServer(RUNNING, { ...CHECK, environment: ENV });
+    show("hu");
+    const panel = (await screen.findByRole("heading", { name: "Környezet" })).closest("section") as HTMLElement;
+    expect(within(panel).getByText("A gép ellenőrzése után jelenik meg.")).toBeTruthy(); // no check during a run
+    expect(within(panel).queryAllByRole("term")).toHaveLength(0);
   });
 
   it("WEB-99: the step bar and the button lead to the Models view", async () => {

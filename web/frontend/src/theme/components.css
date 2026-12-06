@@ -299,3 +299,6 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 .export-command .muted { margin: 0 0 var(--space-1); font-size: var(--font-size-xs); }
 .export-command .command { display: block; overflow-wrap: anywhere; }
 .export-command + .error-note, .export-command ~ .panel { margin-top: var(--space-4); }
+
+/* Environment panel of the Machine view (WEB-118) */
+.facts .note-inline { display: block; color: var(--text-muted); font-size: var(--font-size-xs); }

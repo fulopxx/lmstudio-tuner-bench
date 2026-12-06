@@ -16,6 +16,18 @@
     "value": 1200,
     "detail": "1200 MiB VRAM free (needs 3500)"
    }
-  ]
+  ],
+  "environment": {
+   "gpu": "NVIDIA GeForce RTX 2070",
+   "vram_total_mib": 8192,
+   "driver": "617.42",
+   "lmstudio_app": null,
+   "runtime": "llama.cpp-win-x86_64-nvidia-cuda13-avx2@2.86.0",
+   "sdk": null,
+   "harness": "0.3.0",
+   "os": "Windows-10-10.0.19045-SP0",
+   "python": "3.15.2",
+   "node": "26.13.0"
+  }
  }
 }

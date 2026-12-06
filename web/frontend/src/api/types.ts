@@ -143,7 +143,17 @@ export type LogDoc = { schema_version: number; run: string; offset: number; size
 /** `bench check` */
 export type Finding = { check: string; level: "ok" | "warn" | "fail" | string; detail: string; value?: unknown };
 /** GET /machine/check: `bench check`, with the thresholds it used (IF-20) */
-export type CheckDoc = { schema_version: number; ready: boolean; findings: Finding[]; min_free_mib?: number; max_util?: number };
+/** The environment of the machine as the result rows record it (IF-64); a value the check cannot read is null */
+export type Environment = {
+  gpu: string | null; vram_total_mib: number | null; driver: string | null; lmstudio_app: string | null;
+  runtime: string | null; sdk: string | null; harness: string | null; os: string | null; python: string | null;
+  node: string | null;
+};
+export type CheckDoc = {
+  schema_version: number; ready: boolean; findings: Finding[]; min_free_mib?: number; max_util?: number;
+  /** IF-64; missing in the answer of an older core */
+  environment?: Environment;
+};
 
 /** One model of GET /models (`bench models list`, CR-20 to CR-23); own tags of `configs/models.local.json` come as
  *  further fields */
