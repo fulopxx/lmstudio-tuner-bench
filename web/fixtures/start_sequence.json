@@ -1,0 +1,24 @@
+{
+ "argv": [
+  "sequence",
+  "--grid",
+  "configs/quick.json",
+  "--models",
+  "qwen3-1.7b",
+  "--agent-models",
+  "qwen3-1.7b",
+  "--agent-tasks",
+  "tasks/m1.json",
+  "--json"
+ ],
+ "exit": 0,
+ "sleep": 3,
+ "lock": {
+  "run": "20261206_120200",
+  "kind": "sequence"
+ },
+ "stdout": {
+  "schema_version": 1,
+  "run": "20261206_120200"
+ }
+}

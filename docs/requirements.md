@@ -749,9 +749,9 @@ for another source; `bench status` shows only the active run or the latest sweep
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| WEB-10 | When a route starts a sweep, an agent run, a sequence or a resume, the server must start the command line as a process that keeps running when the server ends | IF-04: a run survives a restart of the server | test, live | ⚪ |
-| WEB-11 | After starting such a process, the server must answer within 10 s: with status 202 and the run id when `state/active.json` names the process, otherwise with the document of the process when it has ended | The interface knows at once which run it started, or why the start was refused | test | ⚪ |
-| WEB-12 | The interface must not offer a scripted agent run (`--scripted`) | A scripted run takes no lock, so its id cannot be found that way; it is a test tool (IF-13) | review | ⚪ |
+| WEB-10 | When a route starts a sweep, an agent run, a sequence or a resume, the server must start the command line as a process that keeps running when the server ends | IF-04: a run survives a restart of the server | test, live | 🧪 (2026-12-06, F1; the started process survives the end of the process that started it; offline tests `web/tests/test_control.py` with the fake command line; not tried live: a real run started from the web follows in step F6) |
+| WEB-11 | After starting such a process, the server must answer within 10 s: with status 202 and the run id when `state/active.json` names the process, otherwise with the document of the process when it has ended | The interface knows at once which run it started, or why the start was refused | test | 🧪 (2026-12-06, F1; offline tests `web/tests/test_control.py` with the fake command line; not tried live: a real run started from the web follows in step F6) |
+| WEB-12 | The interface must not offer a scripted agent run (`--scripted`) | A scripted run takes no lock, so its id cannot be found that way; it is a test tool (IF-13) | review | 🧪 (2026-12-06, F1; no route passes `--scripted` or `--agent-scripted`, `test_control.py`; the views follow in step F2) |
 
 **Request checks**
 
@@ -873,8 +873,8 @@ Written in step F0 before any code of step F; the states and actions are in [arc
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| WEB-119 | Every `bench pause`, `bench stop` and `bench resume` the server runs must carry `--source web` | The run state shows that the request came from the web (IF-14, WEB-30) | test | ⚪ |
-| WEB-120 | The server must write the standard output and the standard error of every run it starts into a file of its own below `web/.runtime/`, named by the run id | A run started from the web has no terminal; its messages stay readable after the server answered (architecture, section 11.3) | test | ⚪ |
+| WEB-119 | Every `bench pause`, `bench stop` and `bench resume` the server runs must carry `--source web` | The run state shows that the request came from the web (IF-14, WEB-30) | test | 🧪 (2026-12-06, F1; offline tests `web/tests/test_control.py` with the fake command line; not tried live: a real run started from the web follows in step F6) |
+| WEB-120 | The server must write the standard output and the standard error of every process it starts detached into files of their own below `web/.runtime/`, and must record for each run id the files of its starts | A run started from the web has no terminal; its messages stay readable after the server answered (architecture, section 11.3). The run id is known only after the start and a run can be started more than once (`resume`), so the files are named by the start (owner, 2026-12-06, step F1) | test | 🧪 (2026-12-06, F1; offline tests `web/tests/test_control.py` with the fake command line; not tried live: a real run started from the web follows in step F6) |
 
 **Step F: Plan step (2026-12-06)**
 

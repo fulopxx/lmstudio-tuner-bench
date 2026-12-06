@@ -1,0 +1,109 @@
+{
+ "argv": [
+  "run",
+  "--dry-run",
+  "--grid",
+  "configs/quick.json",
+  "--models",
+  "qwen3-1.7b",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "grid": "configs/quick.json",
+  "jobs": [
+   {
+    "n": 1,
+    "id": "qwen3-1.7b|base",
+    "model": "qwen3-1.7b",
+    "config": "base",
+    "settings": {
+     "context_length": 4096,
+     "offload_ratio": 1,
+     "flash_attention": true,
+     "eval_batch_size": 2048,
+     "physical_batch_size": 512,
+     "parallel": 1,
+     "offload_kv_cache_to_gpu": true,
+     "threads": 8,
+     "kv_quant": null,
+     "unified_kv": true
+    }
+   },
+   {
+    "n": 2,
+    "id": "qwen3-1.7b|ctx8k-q8",
+    "model": "qwen3-1.7b",
+    "config": "ctx8k-q8",
+    "settings": {
+     "context_length": 8192,
+     "offload_ratio": 1,
+     "flash_attention": true,
+     "eval_batch_size": 2048,
+     "physical_batch_size": 512,
+     "parallel": 1,
+     "offload_kv_cache_to_gpu": true,
+     "threads": 8,
+     "kv_quant": "q8_0",
+     "unified_kv": true
+    }
+   },
+   {
+    "n": 3,
+    "id": "qwen3-1.7b|ctx16k-q8",
+    "model": "qwen3-1.7b",
+    "config": "ctx16k-q8",
+    "settings": {
+     "context_length": 16384,
+     "offload_ratio": 1,
+     "flash_attention": true,
+     "eval_batch_size": 2048,
+     "physical_batch_size": 512,
+     "parallel": 1,
+     "offload_kv_cache_to_gpu": true,
+     "threads": 8,
+     "kv_quant": "q8_0",
+     "unified_kv": true
+    }
+   },
+   {
+    "n": 4,
+    "id": "qwen3-1.7b|flash-off",
+    "model": "qwen3-1.7b",
+    "config": "flash-off",
+    "settings": {
+     "context_length": 4096,
+     "offload_ratio": 1,
+     "flash_attention": false,
+     "eval_batch_size": 2048,
+     "physical_batch_size": 512,
+     "parallel": 1,
+     "offload_kv_cache_to_gpu": true,
+     "threads": 8,
+     "kv_quant": null,
+     "unified_kv": true
+    }
+   },
+   {
+    "n": 5,
+    "id": "qwen3-1.7b|batch512",
+    "model": "qwen3-1.7b",
+    "config": "batch512",
+    "settings": {
+     "context_length": 4096,
+     "offload_ratio": 1,
+     "flash_attention": true,
+     "eval_batch_size": 512,
+     "physical_batch_size": 256,
+     "parallel": 1,
+     "offload_kv_cache_to_gpu": true,
+     "threads": 8,
+     "kv_quant": null,
+     "unified_kv": true
+    }
+   }
+  ],
+  "warning": null
+ }
+}

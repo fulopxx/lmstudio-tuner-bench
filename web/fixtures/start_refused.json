@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "run",
+  "--grid",
+  "configs/beginner.json",
+  "--models",
+  "qwen3-1.7b",
+  "--json"
+ ],
+ "exit": 2,
+ "stdout": {
+  "schema_version": 1,
+  "error": {
+   "message": "another run is active: sweep run 20261206_120000 (PID 4242); see `bench status`, or stop it first",
+   "code": 2
+  }
+ }
+}

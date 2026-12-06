@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "stop",
+  "--source",
+  "web",
+  "--json"
+ ],
+ "exit": 2,
+ "stdout": {
+  "schema_version": 1,
+  "error": {
+   "message": "no active run",
+   "code": 2
+  }
+ }
+}

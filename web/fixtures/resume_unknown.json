@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "resume",
+  "--source",
+  "web",
+  "--run",
+  "19990101_000000",
+  "--json"
+ ],
+ "exit": 2,
+ "stdout": {
+  "schema_version": 1,
+  "error": {
+   "message": "nothing to resume",
+   "code": 2
+  }
+ }
+}

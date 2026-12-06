@@ -153,6 +153,11 @@ fails on a fixture that is neither recorded nor listed, the same rule as for the
 | `agent_report_failed.json` | A failed step of `bench agent report` (exit code 3); the prepared runs report without one |
 | `agent_show_nested_error.json` | An attempt with a nested `error` field (WEB-05); no prepared attempt has one |
 | `evaluate_argument_error.json` | An argument error without a JSON document (WEB-07) |
+| `plan_sweep.json`, `plan_agent.json`, `plan_sequence.json` | The plans need LM Studio (`lms ls`) or Node.js; taken from the development machine |
+| `start_sweep.json`, `start_agent.json`, `start_sequence.json` | A run that takes the GPU lock; a real run needs the GPU |
+| `start_refused.json`, `start_silent.json` | A start refused while another run is active, and one that neither takes the lock nor ends in time; the prepared state has no active run |
+| `resume_paused.json`, `pause_ok.json`, `stop_now_ok.json`, `close_stopped.json` | Requests a living or stopped run accepts; the prepared state has none |
+| `models_refresh.json` | Reads the model list of LM Studio, which differs per machine |
 
 ### 4.5 The check in CI, and what to do when it fails
 

@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "close",
+  "20261203_065828",
+  "--json"
+ ],
+ "exit": 2,
+ "stdout": {
+  "schema_version": 1,
+  "error": {
+   "message": "run 20261203_065828 is done; only an unfinished run (stopped, aborted, gone, unknown) can be closed",
+   "code": 2
+  }
+ }
+}

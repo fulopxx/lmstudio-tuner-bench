@@ -37,6 +37,14 @@ RECORDED: dict[str, list[str]] = {
     "status_run.json": ["status", "--run", "20261203_065828"],
     "status_unknown.json": ["status", "--run", "19990101_000000"],
     "task_sets.json": ["agent", "tasks"],
+    # step F: refusals of the core (WEB-126, WEB-130, WEB-135); the successful plans need LM Studio or Node.js
+    "plan_sequence_no_agent.json": ["sequence", "--dry-run", "--grid", "configs/quick.json", "--models", "qwen3-1.7b",
+                                    "--agent-tasks", "tasks/m1.json"],
+    # (pause_ok.json and stop_now_ok.json are the accepted requests: other arguments, so the fake can tell them apart)
+    "pause_no_run.json": ["pause", "--source", "web", "--now"],
+    "stop_no_run.json": ["stop", "--source", "web"],
+    "resume_unknown.json": ["resume", "--source", "web", "--run", "19990101_000000"],
+    "close_done.json": ["close", "20261203_065828"],
 }
 
 # Hand-written: fixture file -> why it is not recorded (English, as the code)
@@ -48,6 +56,22 @@ HAND_WRITTEN: dict[str, str] = {
                                     "stderr in a form that changes with Python",
     "export_formats.json": "depends on whether XlsxWriter is installed where it runs",
     "models_slow.json": "an answer delayed by 5 s for the time limit of the interface; the real command answers at once",
+    # step F (2026-12-06)
+    "plan_sweep.json": "`bench run --dry-run` reads the model list of LM Studio (`lms ls`); taken from the development "
+                       "machine",
+    "plan_agent.json": "`bench agent run --dry-run` needs Node.js for the harness; taken from the development machine",
+    "plan_sequence.json": "both of the above; taken from the development machine",
+    "start_sweep.json": "a run that takes the GPU lock (WEB-11); a real run needs the GPU",
+    "start_agent.json": "as start_sweep.json, for an agent run",
+    "start_sequence.json": "as start_sweep.json, for a sequence",
+    "start_refused.json": "a start refused because another run holds the lock; the prepared state has no active run",
+    "start_silent.json": "a start that neither takes the lock nor ends within the waiting time; the real command does "
+                         "not behave so",
+    "resume_paused.json": "a living paused sweep asked to continue; the prepared state has no living run",
+    "pause_ok.json": "a pause accepted by a living sweep; the prepared state has no living run",
+    "stop_now_ok.json": "a stop accepted by a living sweep; the prepared state has no living run",
+    "close_stopped.json": "the close of a stopped run; the prepared state has no stopped run",
+    "models_refresh.json": "`bench models refresh` reads the model list of LM Studio, which differs per machine",
 }
 
 

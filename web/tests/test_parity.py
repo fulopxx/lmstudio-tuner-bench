@@ -69,7 +69,8 @@ class RouteTableTest(unittest.TestCase):
             flags = {f for o in options if not o["positional"] for f in o["flags"]}
             positional = [o["name"] for o in options if o["positional"]]
             used_positional = [p.name for p in r.params if p.flag is None]
-            for flag in [p.flag for p in r.params if p.flag is not None] + list(r.fixed):
+            fixed_flags = [f for f in r.fixed if f.startswith("-")]  # "web" of "--source web" is a value
+            for flag in [p.flag for p in r.params if p.flag is not None] + fixed_flags:
                 with self.subTest(route=r.path, option=flag):
                     self.assertIn(flag, flags)
             with self.subTest(route=r.path, positional=used_positional):

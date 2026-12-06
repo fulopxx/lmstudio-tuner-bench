@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "sequence",
+  "--dry-run",
+  "--grid",
+  "configs/quick.json",
+  "--models",
+  "qwen3-1.7b",
+  "--agent-tasks",
+  "tasks/m1.json",
+  "--json"
+ ],
+ "exit": 2,
+ "stdout": {
+  "schema_version": 1,
+  "error": {
+   "message": "a sequence needs an agent part too (--agent-model, --agent-models, --agent-where or --agent-scripted); for a sweep alone use `bench run`",
+   "code": 2
+  }
+ }
+}

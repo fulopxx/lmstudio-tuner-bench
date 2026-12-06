@@ -495,7 +495,7 @@ and can do no more than the command line (section 1).
 | `web/server/bench_cli.py` | The only way to the core: runs `bench <command> --json`, turns its document and exit code into an HTTP answer |
 | `web/server/routes.py` | The route table: which route runs which command with which options; the parity test reads it |
 | `web/server/exports.py` | Starts an export of `bench export` into its own folder below `report/web/` and returns its files for download (WEB-100 to WEB-104) |
-| `web/server/spawn.py` | Starts long runs as detached processes and finds the run id in `state/active.json` |
+| `web/server/spawn.py` | Starts long runs as detached processes and finds the run id in `state/active.json` (step F1, 2026-12-06) |
 | `requirements.txt` | The optional Python package of the core (XlsxWriter for the xlsx export), pinned |
 | `web/server/requirements.txt` | The Python dependencies of the server, pinned |
 | `web/frontend/src/api/` | Typed client of the routes; the polling hook |
@@ -507,7 +507,7 @@ and can do no more than the command line (section 1).
 | `web/fixtures/` | Recorded `bench … --json` documents for tests and for the fake command line |
 | `web/fixtures/prepared/` | The prepared state the fixtures are recorded on (WEB-53; [testing](testing.md), chapter 4) |
 | `web/tests/` | Server tests, the parity test and the import test; `fake_bench.py`, the fake command line; `record_fixtures.py`, which records the fixtures from the real command line |
-| `web/.runtime/` | Standard output and error of started runs (not in git) |
+| `web/.runtime/` | Standard output and error of started runs, one pair of files per start in `starts/`, and per run id the list of its starts in `runs/<run>.jsonl` (WEB-120; not in git) |
 
 ### 11.4 Routes
 
@@ -553,6 +553,8 @@ The server starts the command line as a detached process and then reads `state/a
 answers with the document of the process (a refusal, for example because another run is active). The server does not
 decide whether a `resume` continues a living paused run or starts a new process: the core decides, and the server
 returns what happened. A scripted agent run takes no lock (IF-13) and is not offered by the interface.
+
+The lock is recognised by its time, not by its process id (step F1, 2026-12-06): a lock that did not exist before the start and was taken after it. On Windows the Python of a virtual environment starts the interpreter as a child process of its own, so the id of the process the server started is not the id in the lock. A start from the command line within the same seconds is refused by the core, so it cannot be mistaken for the web start. The process gets its own process group and console, without a window, and leaves the job object of the server when the job allows it, so that ending the server does not end the run (WEB-10).
 
 ### 11.6 Control requests and polling
 

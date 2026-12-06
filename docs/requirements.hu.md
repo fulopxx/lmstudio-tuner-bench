@@ -772,9 +772,9 @@ Python-rész csak a standard könyvtárat használja.
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| WEB-10 | Ha egy útvonal sweepet, agent-futást, sorozatot vagy folytatást indít, a szervernek a parancssort olyan processként kell indítania, amely a szerver leállása után is fut tovább | IF-04: a futás túléli a szerver újraindítását | teszt, élő | ⚪ |
-| WEB-11 | Egy ilyen process indítása után a szervernek 10 mp-en belül válaszolnia kell: 202-es státusszal és a futásazonosítóval, ha a `state/active.json` a processt nevezi meg, különben a process dokumentumával, ha az már kilépett | A felület azonnal tudja, melyik futást indította, vagy miért utasították el az indítást | teszt | ⚪ |
-| WEB-12 | A felület nem kínálhat szkriptelt agent-futást (`--scripted`) | A szkriptelt futás nem foglal zárat, így az azonosítója így nem található meg; ez tesztelőeszköz (IF-13) | átnézés | ⚪ |
+| WEB-10 | Ha egy útvonal sweepet, agent-futást, sorozatot vagy folytatást indít, a szervernek a parancssort olyan processként kell indítania, amely a szerver leállása után is fut tovább | IF-04: a futás túléli a szerver újraindítását | teszt, élő | 🧪 (2026-12-06, F1; az elindított process túléli az őt indító process végét; offline tesztek `web/tests/test_control.py`, a hamis parancssorral; élőben nem próbált: egy valódi, webről indított futás az F6 lépésben jön) |
+| WEB-11 | Egy ilyen process indítása után a szervernek 10 mp-en belül válaszolnia kell: 202-es státusszal és a futásazonosítóval, ha a `state/active.json` a processt nevezi meg, különben a process dokumentumával, ha az már kilépett | A felület azonnal tudja, melyik futást indította, vagy miért utasították el az indítást | teszt | 🧪 (2026-12-06, F1; offline tesztek `web/tests/test_control.py`, a hamis parancssorral; élőben nem próbált: egy valódi, webről indított futás az F6 lépésben jön) |
+| WEB-12 | A felület nem kínálhat szkriptelt agent-futást (`--scripted`) | A szkriptelt futás nem foglal zárat, így az azonosítója így nem található meg; ez tesztelőeszköz (IF-13) | átnézés | 🧪 (2026-12-06, F1; egyik route sem ad át `--scripted` vagy `--agent-scripted` kapcsolót, `test_control.py`; a nézetek az F2 lépésben jönnek) |
 
 **A kérések ellenőrzése**
 
@@ -896,8 +896,8 @@ Az F0 lépésben készült, az F lépés minden kódja előtt; az állapotok és
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| WEB-119 | Minden `bench pause`, `bench stop` és `bench resume` parancsnak, amelyet a szerver futtat, `--source web` kapcsolóval kell mennie | A futás állapota mutatja, hogy a kérés a webről jött (IF-14, WEB-30) | teszt | ⚪ |
-| WEB-120 | A szervernek minden általa indított futás standard kimenetét és standard hibakimenetét egy saját, a futásazonosítóról elnevezett fájlba kell írnia a `web/.runtime/` alatt | A webről indított futásnak nincs terminálja; az üzenetei a szerver válasza után is olvashatók maradnak (architektúra, 11.3 pont) | teszt | ⚪ |
+| WEB-119 | Minden `bench pause`, `bench stop` és `bench resume` parancsnak, amelyet a szerver futtat, `--source web` kapcsolóval kell mennie | A futás állapota mutatja, hogy a kérés a webről jött (IF-14, WEB-30) | teszt | 🧪 (2026-12-06, F1; offline tesztek `web/tests/test_control.py`, a hamis parancssorral; élőben nem próbált: egy valódi, webről indított futás az F6 lépésben jön) |
+| WEB-120 | A szervernek minden általa leválasztva indított process standard kimenetét és standard hibakimenetét saját fájlokba kell írnia a `web/.runtime/` alatt, és futásazonosítónként rögzítenie kell az indításai fájljait | A webről indított futásnak nincs terminálja; az üzenetei a szerver válasza után is olvashatók maradnak (architektúra, 11.3 pont). A futásazonosító csak az indítás után ismert, és egy futás többször is indulhat (`resume`), ezért a fájlok az indításról kapják a nevüket (tulajdonos, 2026-12-06, F1 lépés) | teszt | 🧪 (2026-12-06, F1; offline tesztek `web/tests/test_control.py`, a hamis parancssorral; élőben nem próbált: egy valódi, webről indított futás az F6 lépésben jön) |
 
 **F lépés: Terv lépés (2026-12-06)**
 

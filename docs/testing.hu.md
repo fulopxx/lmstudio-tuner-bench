@@ -155,6 +155,11 @@ lefedettségnél (WEB-56).
 | `agent_report_failed.json` | A `bench agent report` egy sikertelen lépése (3-as kilépési kód); az előkészített futások ilyen nélkül adnak riportot |
 | `agent_show_nested_error.json` | Egy próbálkozás beágyazott `error` mezővel (WEB-05); egyik előkészített próbálkozásnak sincs ilyen |
 | `evaluate_argument_error.json` | Argumentumhiba JSON-dokumentum nélkül (WEB-07) |
+| `plan_sweep.json`, `plan_agent.json`, `plan_sequence.json` | A tervekhez LM Studio (`lms ls`) vagy Node.js kell; a fejlesztői gépről |
+| `start_sweep.json`, `start_agent.json`, `start_sequence.json` | Egy futás, amely megfogja a GPU-zárat; egy valódi futáshoz GPU kell |
+| `start_refused.json`, `start_silent.json` | Egy indítás, amelyet egy aktív futás miatt elutasítanak, és egy, amely se zárat nem fog, se nem ér véget időben; az előkészített állapotban nincs aktív futás |
+| `resume_paused.json`, `pause_ok.json`, `stop_now_ok.json`, `close_stopped.json` | Kérések, amelyeket egy élő vagy leállított futás elfogad; az előkészített állapotban nincs ilyen |
+| `models_refresh.json` | Az LM Studio modellistáját olvassa, amely gépenként más |
 
 ### 4.5 Az ellenőrzés a CI-ben, és mi a teendő, ha elbukik
 

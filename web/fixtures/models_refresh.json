@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "models",
+  "refresh",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "count": 3,
+  "first_snapshot": false,
+  "appeared": [],
+  "disappeared": []
+ }
+}

@@ -15,7 +15,8 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from starlette.concurrency import run_in_threadpool
 
 from .bench_cli import BenchCli, server_error, to_http
-from .routes import EXPORT_ID, ParamError, Route, arguments, convert
+from .routes import EXPORT_ID, ParamError, Route, arguments
+from .routes import body_values as route_body_values
 
 EXPORT_HEADER = "X-Bench-Export"  # the id of the export, for its download route
 ZIP_IN_MEMORY = 32 * 1024 * 1024  # a larger zip is spooled to a temporary file
@@ -30,27 +31,7 @@ def body_values(route: Route, body) -> dict:
     """The typed values of the JSON body of an export request; unknown or malformed fields are refused."""
     if not isinstance(body, dict):
         raise ParamError("the request body must be a JSON object")
-    known = {p.name: p for p in route.params if p.kind == "body"}
-    unknown = sorted(set(body) - set(known))
-    if unknown:
-        raise ParamError(f"unknown parameter: {', '.join(unknown)}")
-    values = {}
-    for name, p in known.items():
-        raw = body.get(name)
-        if raw is None:
-            continue
-        if p.many:
-            if not isinstance(raw, list) or not raw or not all(isinstance(x, str) for x in raw):
-                raise ParamError(f"{name}: expected a list of at least one text")
-            values[name] = [convert(p, x) for x in raw]
-        elif p.type is bool:
-            if not isinstance(raw, bool):
-                raise ParamError(f"{name}: expected true or false")
-            values[name] = raw
-        else:
-            if not isinstance(raw, str):
-                raise ParamError(f"{name}: expected a text")
-            values[name] = convert(p, raw)
+    values = route_body_values(route, body)
     if "runs" not in values:
         raise ParamError("runs: at least one run is needed")
     return values

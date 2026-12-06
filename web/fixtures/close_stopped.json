@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "close",
+  "20261206_120000",
+  "--reason",
+  "measured again later",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "run": "20261206_120000",
+  "state": "closed",
+  "already_closed": false,
+  "closed_from": "stopped"
+ }
+}

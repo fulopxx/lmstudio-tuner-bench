@@ -4,7 +4,7 @@
 
 A `bench` 0.2.0 parancsai és opciói közül melyiket használják az egyes grafikus felületek. A `python -m web.coverage` írja a `bench commands --json` kimenetéből, a `web/server/routes.py` útvonaltáblából és a `web/coverage.py` besorolásából (WEB-54–WEB-56 követelmények); kézzel ne szerkeszd. A „használja” azt jelenti, hogy a szervernek van rá útvonala; az útvonalat olvasó nézetek lépésenként készülnek el (roadmap E és F).
 
-Webes felület: 37 használt, 72 még nem használt, 5 szándékosan nem használt.
+Webes felület: 107 használt, 2 még nem használt, 5 szándékosan nem használt.
 
 ## bench
 
@@ -16,20 +16,20 @@ Webes felület: 37 használt, 72 még nem használt, 5 szándékosan nem haszná
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | F lépés |
-| `--grid` | még nem | F lépés |
-| `--models` | még nem | F lépés |
-| `--where` | még nem | F lépés |
-| `--dry-run` | még nem | F lépés |
-| `--repeats` | még nem | F lépés |
-| `--gen-tokens` | még nem | F lépés |
-| `--prompt-lines` | még nem | F lépés |
-| `--load-timeout` | még nem | F lépés |
-| `--gen-timeout` | még nem | F lépés |
-| `--min-free-mib` | még nem | F lépés |
-| `--max-util` | még nem | F lépés |
-| `--busy-retry` | még nem | F lépés |
-| `--json` | még nem | F lépés |
+| maga a parancs | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--grid` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--models` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--where` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--dry-run` | használja | `POST /api/v1/plans` |
+| `--repeats` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--gen-tokens` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--prompt-lines` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--load-timeout` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--gen-timeout` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--min-free-mib` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--max-util` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--busy-retry` | használja | `POST /api/v1/plans`, `POST /api/v1/runs` |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench status
 
@@ -45,31 +45,31 @@ Webes felület: 37 használt, 72 még nem használt, 5 szándékosan nem haszná
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | F lépés |
-| `--now` | még nem | F lépés |
-| `--source` | még nem | F lépés |
-| `--json` | még nem | F lépés |
+| maga a parancs | használja | `POST /api/v1/runs/current/pause` |
+| `--now` | használja | `POST /api/v1/runs/current/pause` |
+| `--source` | használja | `POST /api/v1/runs/current/pause` |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench stop
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | F lépés |
-| `--now` | még nem | F lépés |
-| `--source` | még nem | F lépés |
-| `--json` | még nem | F lépés |
+| maga a parancs | használja | `POST /api/v1/runs/current/stop` |
+| `--now` | használja | `POST /api/v1/runs/current/stop` |
+| `--source` | használja | `POST /api/v1/runs/current/stop` |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench resume
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | F lépés |
-| `--run` | még nem | F lépés |
-| `--from` | még nem | F lépés |
-| `--redo-failed` | még nem | F lépés |
-| `--allow-env-change` | még nem | F lépés |
-| `--source` | még nem | F lépés |
-| `--json` | még nem | F lépés |
+| maga a parancs | használja | `POST /api/v1/runs/{run}/resume` |
+| `--run` | használja | `POST /api/v1/runs/{run}/resume` |
+| `--from` | használja | `POST /api/v1/runs/{run}/resume` |
+| `--redo-failed` | használja | `POST /api/v1/runs/{run}/resume` |
+| `--allow-env-change` | használja | `POST /api/v1/runs/{run}/resume` |
+| `--source` | használja | `POST /api/v1/runs/{run}/resume` |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench evaluate
 
@@ -131,65 +131,65 @@ Webes felület: 37 használt, 72 még nem használt, 5 szándékosan nem haszná
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | F lépés |
-| `run` | még nem | F lépés |
-| `--reason` | még nem | F lépés |
-| `--json` | még nem | F lépés |
+| maga a parancs | használja | `POST /api/v1/runs/{run}/close` |
+| `run` | használja | `POST /api/v1/runs/{run}/close` |
+| `--reason` | használja | `POST /api/v1/runs/{run}/close` |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench sequence
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | F lépés |
-| `--grid` | még nem | F lépés |
-| `--models` | még nem | F lépés |
-| `--where` | még nem | F lépés |
-| `--dry-run` | még nem | F lépés |
-| `--repeats` | még nem | F lépés |
-| `--gen-tokens` | még nem | F lépés |
-| `--prompt-lines` | még nem | F lépés |
-| `--load-timeout` | még nem | F lépés |
-| `--gen-timeout` | még nem | F lépés |
-| `--min-free-mib` | még nem | F lépés |
-| `--max-util` | még nem | F lépés |
-| `--busy-retry` | még nem | F lépés |
-| `--agent-model` | még nem | F lépés |
-| `--agent-models` | még nem | F lépés |
-| `--agent-where` | még nem | F lépés |
-| `--agent-tasks` | még nem | F lépés |
-| `--agent-only` | még nem | F lépés |
-| `--agent-repeats` | még nem | F lépés |
-| `--agent-context` | még nem | F lépés |
-| `--agent-temperature` | még nem | F lépés |
-| `--agent-load-timeout` | még nem | F lépés |
-| `--agent-run-timeout` | még nem | F lépés |
-| `--agent-min-free-mib` | még nem | F lépés |
-| `--agent-max-util` | még nem | F lépés |
-| `--agent-busy-retry` | még nem | F lépés |
+| maga a parancs | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--grid` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--models` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--where` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--dry-run` | használja | `POST /api/v1/sequence-plans` |
+| `--repeats` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--gen-tokens` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--prompt-lines` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--load-timeout` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--gen-timeout` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--min-free-mib` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--max-util` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--busy-retry` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-model` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-models` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-where` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-tasks` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-only` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-repeats` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-context` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-temperature` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-load-timeout` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-run-timeout` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-min-free-mib` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-max-util` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-busy-retry` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
 | `--agent-scripted` | szándékosan nem | mint a `bench agent run --scripted` (WEB-12) |
-| `--json` | még nem | F lépés |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench agent run
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | F lépés |
-| `--model` | még nem | F lépés |
-| `--models` | még nem | F lépés |
-| `--where` | még nem | F lépés |
-| `--tasks` | még nem | F lépés |
-| `--only` | még nem | F lépés |
-| `--repeats` | még nem | F lépés |
-| `--context` | még nem | F lépés |
-| `--temperature` | még nem | F lépés |
-| `--load-timeout` | még nem | F lépés |
-| `--run-timeout` | még nem | F lépés |
-| `--min-free-mib` | még nem | F lépés |
-| `--max-util` | még nem | F lépés |
-| `--busy-retry` | még nem | F lépés |
+| maga a parancs | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--model` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--models` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--where` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--tasks` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--only` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--repeats` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--context` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--temperature` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--load-timeout` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--run-timeout` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--min-free-mib` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--max-util` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--busy-retry` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
 | `--scripted` | szándékosan nem | tesztelési eszköz; a szkriptelt futás nem foglal zárat, így az azonosítója nem található meg (WEB-12) |
-| `--dry-run` | még nem | F lépés |
-| `--json` | még nem | F lépés |
+| `--dry-run` | használja | `POST /api/v1/agent-plans` |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench agent tasks
 
@@ -225,8 +225,8 @@ Webes felület: 37 használt, 72 még nem használt, 5 szándékosan nem haszná
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | F lépés |
-| `--json` | még nem | F lépés |
+| maga a parancs | használja | `POST /api/v1/models/refresh` |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench models list
 

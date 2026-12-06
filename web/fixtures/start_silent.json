@@ -1,0 +1,13 @@
+{
+ "argv": [
+  "run",
+  "--grid",
+  "configs/quick.json",
+  "--models",
+  "qwen3-8b",
+  "--json"
+ ],
+ "exit": 0,
+ "sleep": 2,
+ "stdout": null
+}

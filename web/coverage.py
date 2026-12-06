@@ -21,22 +21,7 @@ DOCS = {"en": REPO / "docs" / "interface_coverage.md", "hu": REPO / "docs" / "in
 TOP = ()  # the path of the program itself (its options, e.g. --version)
 
 # Not used yet: command path -> (planned step, the options). "--json" is listed like any option.
-_RUN = ["--grid", "--models", "--where", "--dry-run", "--repeats", "--gen-tokens", "--prompt-lines", "--load-timeout",
-        "--gen-timeout", "--min-free-mib", "--max-util", "--busy-retry"]
 NOT_YET: dict[tuple[str, ...], tuple[str, list[str]]] = {
-    ("run",): ("F", [*_RUN, "--json"]),
-    ("pause",): ("F", ["--now", "--source", "--json"]),
-    ("stop",): ("F", ["--now", "--source", "--json"]),
-    ("resume",): ("F", ["--run", "--from", "--redo-failed", "--allow-env-change", "--source", "--json"]),
-    ("close",): ("F", ["run", "--reason", "--json"]),
-    ("sequence",): ("F", [*_RUN, "--agent-model", "--agent-models", "--agent-where", "--agent-tasks", "--agent-only",
-                          "--agent-repeats", "--agent-context", "--agent-temperature", "--agent-load-timeout",
-                          "--agent-run-timeout", "--agent-min-free-mib", "--agent-max-util", "--agent-busy-retry",
-                          "--json"]),
-    ("agent", "run"): ("F", ["--model", "--models", "--where", "--tasks", "--only", "--repeats", "--context",
-                             "--temperature", "--load-timeout", "--run-timeout", "--min-free-mib", "--max-util",
-                             "--busy-retry", "--dry-run", "--json"]),
-    ("models", "refresh"): ("F", ["--json"]),
     ("export",): ("E", ["--in-tokens", "--out-tokens"]),
 }
 
@@ -113,7 +98,7 @@ def used_by_routes() -> dict[tuple[tuple[str, ...], str | None], list[str]]:
             continue
         route = f"{r.method} {PREFIX}{r.path}"
         for key in [(r.command, None), (r.command, "--json")] + [(r.command, p.flag or p.name) for p in r.params] \
-                + [(r.command, f) for f in r.fixed]:
+                + [(r.command, f) for f in r.fixed if f.startswith("-")]:
             used.setdefault(key, [])
             if route not in used[key]:
                 used[key].append(route)

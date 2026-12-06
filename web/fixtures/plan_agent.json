@@ -1,0 +1,60 @@
+{
+ "argv": [
+  "agent",
+  "run",
+  "--dry-run",
+  "--models",
+  "qwen3-1.7b",
+  "--tasks",
+  "tasks/m1.json",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "dry_run": true,
+  "scripted": false,
+  "tasks_file": "tasks/m1.json",
+  "tasks_hash": "b0985f40be6cf821",
+  "tasks": [
+   "direct-file",
+   "direct-lookup",
+   "choice-status",
+   "choice-history",
+   "args-typed",
+   "args-identifier",
+   "args-missing",
+   "chain-2",
+   "chain-3a",
+   "chain-3b",
+   "chain-4a",
+   "chain-4b",
+   "error-service",
+   "error-missing-file",
+   "error-transient",
+   "timeout",
+   "none-knowledge",
+   "none-in-prompt",
+   "none-not-offered",
+   "pending"
+  ],
+  "repeats": 5,
+  "context": 8192,
+  "attempts_per_model": 100,
+  "attempts_total": 100,
+  "models": [
+   {
+    "model": "qwen3-1.7b",
+    "sampling": {
+     "temperature": 0.6,
+     "topP": 0.95,
+     "topK": 20,
+     "minP": 0.0,
+     "repeatPenalty": 1.0,
+     "source": "qwen3-thinking: https://huggingface.co/Qwen/Qwen3-8B (thinking mode; greedy decoding is discouraged); the same values in the cards of Qwen3-0.6B, Qwen3-1.7B and Qwen3-4B-Thinking-2507"
+    },
+    "time_limit_s": 18620
+   }
+  ]
+ }
+}

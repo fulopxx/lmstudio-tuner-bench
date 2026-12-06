@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "run",
+  "--grid",
+  "configs/quick.json",
+  "--models",
+  "qwen3-1.7b",
+  "--json"
+ ],
+ "exit": 0,
+ "sleep": 3,
+ "lock": {
+  "run": "20261206_120000",
+  "kind": "sweep"
+ },
+ "stdout": {
+  "schema_version": 1,
+  "run": "20261206_120000",
+  "exit_code": 0
+ }
+}

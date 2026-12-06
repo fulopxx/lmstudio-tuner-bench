@@ -500,7 +500,7 @@ nem tud többet a parancssornál (1. pont).
 | `web/server/bench_cli.py` | Az egyetlen út a core felé: futtatja a `bench <parancs> --json` parancsot, a dokumentumából és kilépési kódjából HTTP-választ készít |
 | `web/server/routes.py` | Az útvonaltábla: melyik útvonal melyik parancsot futtatja milyen kapcsolókkal; a parity teszt ezt olvassa |
 | `web/server/exports.py` | Elindít egy `bench export` exportot egy saját mappába a `report/web/` alatt, és letöltésre visszaadja a fájljait (WEB-100–WEB-104) |
-| `web/server/spawn.py` | Leválasztott processként indítja a hosszú futásokat, és a `state/active.json` fájlban megkeresi a futásazonosítót |
+| `web/server/spawn.py` | Leválasztott processként indítja a hosszú futásokat, és a `state/active.json` fájlban megkeresi a futásazonosítót (F1 lépés, 2026-12-06) |
 | `requirements.txt` | A core opcionális Python-csomagja (XlsxWriter az xlsx exporthoz), rögzített verzióval |
 | `web/server/requirements.txt` | A szerver Python-függőségei, rögzített verzióval |
 | `web/frontend/src/api/` | Az útvonalak típusos kliense; a lekérdező hook |
@@ -512,7 +512,7 @@ nem tud többet a parancssornál (1. pont).
 | `web/fixtures/` | Felvett `bench … --json` dokumentumok a tesztekhez és a hamis parancssorhoz |
 | `web/fixtures/prepared/` | Az előkészített állapot, amelyen a fixture-ök rögzülnek (WEB-53; [tesztelés](testing.hu.md), 4. fejezet) |
 | `web/tests/` | Szervertesztek, a parity teszt és az importteszt; `fake_bench.py`, a hamis parancssor; `record_fixtures.py`, amely a valódi parancssorból rögzíti a fixture-öket |
-| `web/.runtime/` | Az elindított futások standard outputja és hibakimenete (nincs gitben) |
+| `web/.runtime/` | Az elindított futások standard outputja és hibakimenete, indításonként egy fájlpár a `starts/` mappában, és futásazonosítónként az indítások listája a `runs/<futás>.jsonl` fájlban (WEB-120; nincs gitben) |
 
 ### 11.4 Útvonalak
 
@@ -559,6 +559,13 @@ A szerver leválasztott processként indítja a parancssort, majd 0,25 mp-enkén
 a process előbb kilép, a process dokumentumával válaszol (elutasítás, például mert másik futás aktív). A szerver nem
 dönti el, hogy egy `resume` egy élő, szüneteltetett futást folytat-e vagy új processt indít: ezt a core dönti el, a
 szerver azt adja vissza, ami történt. A szkriptelt agent-futás nem foglal zárat (IF-13), a felület nem kínálja.
+
+A zárat az ideje alapján ismeri fel, nem a processazonosító alapján (F1 lépés, 2026-12-06): olyan zár, amely az
+indítás előtt nem létezett, és az indítás után jött létre. Windowson egy virtuális környezet Pythonja saját
+gyerekprocessként indítja az interpretert, így annak a processnek az azonosítója, amelyet a szerver indított, nem
+egyezik a zárban lévővel. Ha ugyanezekben a másodpercekben a parancssorról is indul egy futás, azt a core elutasítja,
+így nem téveszthető össze a webes indítással. A process saját processcsoportot és konzolt kap, ablak nélkül, és
+kilép a szerver job objektumából, ha a job ezt engedi, így a szerver leállítása nem állítja le a futást (WEB-10).
 
 ### 11.6 Vezérlő kérések és lekérdezés
 

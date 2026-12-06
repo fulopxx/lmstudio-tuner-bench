@@ -1,16 +1,19 @@
 """The FastAPI application (architecture section 11): routes built from the route table, the request checks of
 WEB-20 to WEB-22, the direct log read of WEB-08 and the built interface of WEB-46."""
 import hashlib
+import json
 import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .bench_cli import REPO, SCHEMA_VERSION, BenchCli, server_error, to_http
 from .exports import download_handler, export_handler
-from .routes import PREFIX, ROUTES, RUN_ID, ParamError, Route, arguments, convert
+from .routes import PREFIX, ROUTES, RUN_ID, ParamError, Route, arguments, body_values, convert
+from .spawn import RUNTIME, Spawner
 
 PORT = 8770
 DEV_ORIGINS = ("http://127.0.0.1:5173", "http://localhost:5173")  # the Vite development server (--dev)
@@ -51,7 +54,7 @@ def default_state_dir() -> Path:
 
 
 def create_app(cli: BenchCli | None = None, state_dir: Path | None = None, port: int = PORT, dev: bool = False,
-               dist: Path | None = None, export_dir: Path | None = None) -> FastAPI:
+               dist: Path | None = None, export_dir: Path | None = None, runtime: Path | None = None) -> FastAPI:
     cli = cli or BenchCli()
     state_dir = state_dir or default_state_dir()
     dist = dist if dist is not None else REPO / "web" / "frontend" / "dist"
@@ -80,6 +83,7 @@ def create_app(cli: BenchCli | None = None, state_dir: Path | None = None, port:
     async def http_error(request: Request, exc: StarletteHTTPException):
         return JSONResponse(server_error(str(exc.detail)), status_code=exc.status_code)
 
+    spawner = Spawner(cli, state_dir, runtime=runtime or RUNTIME)
     for route in ROUTES:
         if route.name == "log":
             handler = _log_handler(state_dir)
@@ -87,6 +91,8 @@ def create_app(cli: BenchCli | None = None, state_dir: Path | None = None, port:
             handler = export_handler(route, cli, export_dir)
         elif route.name == "download":
             handler = download_handler(export_dir)
+        elif route.method == "POST":
+            handler = _post_handler(route, cli, spawner if route.name == "spawn" else None)
         else:
             handler = _cli_handler(route, cli)
         app.add_api_route(PREFIX + route.path, handler, methods=[route.method], name=route.path)
@@ -123,6 +129,32 @@ def _cli_handler(route: Route, cli: BenchCli):
         status, body = to_http(cli.run(args, route.timeout_s), args, route.timeout_s)
         return JSONResponse(body, status_code=status)
     handler.__name__ = "route_" + "_".join(route.command or ("read",))
+    return handler
+
+
+def _post_handler(route: Route, cli: BenchCli, spawner: Spawner | None):
+    async def handler(request: Request) -> Response:
+        """A POST route of step F: the values of the path and of the JSON body; a long run starts detached (WEB-10,
+        WEB-11), every other command runs and is waited for."""
+        try:
+            if set(request.query_params):
+                raise ParamError("unknown parameter: " + ", ".join(sorted(request.query_params)))
+            try:
+                body = json.loads(await request.body() or b"null")
+            except ValueError:
+                raise ParamError("the request body must be JSON") from None
+            values = {p.name: convert(p, request.path_params[p.name]) for p in route.params if p.kind == "path"}
+            values.update(body_values(route, body))
+            args = arguments(route, values)
+        except ParamError as e:
+            return JSONResponse(server_error(str(e)), status_code=422)
+        if spawner is not None:
+            status, doc = await run_in_threadpool(spawner.start, args)
+        else:
+            result = await run_in_threadpool(cli.run, args, route.timeout_s)
+            status, doc = to_http(result, args, route.timeout_s)
+        return JSONResponse(doc, status_code=status)
+    handler.__name__ = "route_" + "_".join(route.command or ("post",)) + ("_spawn" if spawner else "")
     return handler
 
 

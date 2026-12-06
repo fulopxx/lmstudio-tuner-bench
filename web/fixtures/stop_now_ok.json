@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "stop",
+  "--source",
+  "web",
+  "--now",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "run": "20261206_120000",
+  "kind": "sweep",
+  "cmd": "stop",
+  "now": true,
+  "source": "web"
+ }
+}
