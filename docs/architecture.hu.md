@@ -172,7 +172,7 @@ indul. A `configs/*.local.json` fájlok a felhasználó saját, nem követett r�
 | Fájl | Tartalom |
 |---|---|
 | `state/active.json` | `schema_version` (az alábbi JSON-fájlokban is; 10. pont). A GPU-t foglaló futás: `run`, `kind` (`sweep` / `agent` / `sequence`), `pid`, `pid_created`, `started`; induláskor kizárólagosan jön létre, a végén törlődik; az a zár, amelynek folyamata már nem él, szabadnak számít |
-| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`, `task`, `repeat`, valamint a modell `attempts_done` és `attempts_total` értéke), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; a sorozat által indított futásnál `parent` is (a sorozat azonosítója); agent-futásnál `scripted`, a futás `attempts_done` és `attempts_total` értéke, valamint `last_attempts` is (az utolsó 5 befejezett próbálkozás: `model`, `task`, `repeat`, a harness `status` értéke, `rounds`, `seconds`; sikeres vagy sikertelen nincs benne, a próbálkozásokat a modelljük után bírálja el; IF-28–IF-30) |
+| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `paused_by` (IF-74), `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`, `task`, `repeat`, valamint a modell `attempts_done` és `attempts_total` értéke), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; a sorozat által indított futásnál `parent` is (a sorozat azonosítója); agent-futásnál `scripted`, a futás `attempts_done` és `attempts_total` értéke, valamint `last_attempts` is (az utolsó 5 befejezett próbálkozás: `model`, `task`, `repeat`, a harness `status` értéke, `rounds`, `seconds`; sikeres vagy sikertelen nincs benne, a próbálkozásokat a modelljük után bírálja el; IF-28–IF-30) |
 | `state/runs/<run>/control.json` | Az utolsó kérés: `cmd` (`run` / `pause` / `stop`), `now`, `source` (`cli` / `web` a felhasználótól, `runner` magától a futástól: indulás, automatikus szünet és folytatás), `ts`; ha a futtató nyugtázza a felhasználó `resume` kérését, a forrás megmarad |
 | `state/runs/<run>/progress.log` | A futás minden előrehaladás-sora úgy, ahogy a parancssor mutatja, `HH:MM:SS` időbélyeggel (a dátum a futás azonosítójában van), a harness soraival együtt; csak a futás saját processze fűz hozzá |
 | `state/latest.txt` | A legutóbbi sweep azonosítója (az indulás ideje, `YYYYMMDD_HHMMSS`) |
@@ -269,6 +269,29 @@ figyelmeztet, ha a loadok előtti VRAM-foglalás 500 MiB-nál többet ingadozott
 - A **process gone** nem tárolt állapot: a `bench runs` és a `bench status` abból következteti ki, hogy az állapot aktív, de a process már nem él. Befejezett (`done`) vagy élő futás nem zárható le; a lezárás csak a futás `status.json` fájlját írja (`closed_at`, `closed_from`, `reason`). Az állapotfájl nélküli (a D2a lépés előtti) futás `done`, ha a terve minden jobjának van eredménye (sweep), vagy ha vannak eredménysorai, és egyik próbálkozása sem állt le, maradt ki vagy épült újra a trace-ekből (agent); különben `unknown`.
 
 A gráfot a `tools/make_diagrams.py` generálja.
+
+### Ki szüneteltette a futást: `paused_by` (IF-74)
+
+![paused_by állapotok](img/paused_by.hu.svg)
+
+- **Cél:** a sweep (és a sweep fázisában levő szekvencia) státusza mezőként, nem szabad szövegként mondja meg, ki
+  szüneteltette.
+- **Miért:** mindkét szünet `paused` állapotú és `paused` fázisú. A webes felület eltérő műveleteket kínál (11.9
+  szakasz): kérésre szüneteltetve Resume és Stop; azért szüneteltetve, mert a gép nem kész, Keep paused és Stop. Eddig
+  csak a `reason` szabad szövege ("paused by user" szemben a "(checking again every N s)" üzenettel) különböztette
+  meg őket, a felület pedig nem találgathat szövegből (WEB-135).
+- **Mi változik:** a `bench status --json` és a `bench status --run <id> --json` adja a `paused_by` mezőt. A
+  `Runner.wait_paused` (`bench/core/sweep.py`) a szüneteltetéskor beírja a futás `status.json` fájljába, a folytatáskor
+  visszaállítja. A sweep fázisában levő szekvencia az aktuális sweep értékét mutatja, a felső szinten és a `sequence`
+  alatt is.
+- **Mi nem változik:** az állapotnevek, a vezérlőfájl és kéréseinek köre, az automatikus újraellenőrzés és az
+  agent-futás, amely nem szüneteltethető (a mező `null`).
+
+| Érték | Jelentés | Ki állítja | Mi törli |
+|---|---|---|---|
+| `"machine"` | A runner maga szüneteltette magát: a gép nem kész (az automatikus újraellenőrzéssel vagy anélkül) | `wait_paused(..., auto=True)` | folytatás (automatikus vagy `bench resume`) |
+| `"request"` | Szüneteltetési kérés: `bench pause`, akkor is, ha automatikus szünet közben érkezik (az újraellenőrzés kikapcsol, a futás szünetel marad) | `wait_paused(...)` `auto` nélkül, vagy `pause` automatikus szünet közben | `bench resume` |
+| `null` | Nincs szüneteltetve (minden más állapot, így a fájlban maradt régi érték sosem látszik) | | |
 
 ### Sorozat: sweep, majd agent-futás
 

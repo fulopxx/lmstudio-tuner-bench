@@ -17,6 +17,7 @@
   "reason": "",
   "warning": null,
   "heartbeat_late_s": null,
+  "paused_by": null,
   "pid": 53816,
   "requested": null,
   "last_request": {

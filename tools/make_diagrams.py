@@ -857,6 +857,44 @@ def testing_recording(lang):
     return "\n".join(out) + "\n"
 
 
+PAUSED_BY_TEXT = {
+    "en": {"title": "Who paused a run: the field paused_by (IF-74)",
+           "running": ("running", "paused_by = null"),
+           "machine": ("paused: machine not ready", 'paused_by = "machine"'),
+           "request": ("paused: by request", 'paused_by = "request"'),
+           "a": "machine not ready: the runner pauses itself", "b": "machine ready again: automatic resume",
+           "c": "bench pause", "d": "bench resume", "e": "bench pause: keep paused, checks off",
+           "note": "Stopped, done or aborted runs, and agent runs, also give paused_by = null."},
+    "hu": {"title": "Ki szüneteltette a futást: a paused_by mező (IF-74)",
+           "running": ("running", "paused_by = null"),
+           "machine": ("paused: a gép nem kész", 'paused_by = "machine"'),
+           "request": ("paused: kérésre", 'paused_by = "request"'),
+           "a": "a gép nem kész: a runner maga szünetel", "b": "a gép újra kész: automatikus folytatás",
+           "c": "bench pause", "d": "bench resume", "e": "bench pause: tartott szünet, ellenőrzés ki",
+           "note": "A stopped, done vagy aborted futás és az agent-futás is paused_by = null értéket ad."},
+}
+
+
+def paused_by_states(lang):
+    t = PAUSED_BY_TEXT[lang]
+    out = _svg_head(800, 360, t["title"])
+    out += _box(30, 140, 190, 70, *t["running"], mono=False, fill="#f1f8ff", stroke="#1c7ed6")
+    out += _box(520, 45, 250, 70, *t["machine"], mono=False, fill="#fff3bf", stroke="#f08c00")
+    out += _box(520, 235, 250, 70, *t["request"], mono=False, fill="#ffe3e3", stroke="#e03131")
+    out.append(_arrow(220, 150, 518, 75))
+    out.append(_arrow(518, 100, 222, 170))
+    out.append(_arrow(220, 200, 518, 255))
+    out.append(_arrow(518, 285, 222, 215))
+    out.append(_arrow(645, 115, 645, 233))
+    for x, y, key, anchor in ((240, 72, "a", "start"), (225, 192, "b", "start"), (370, 218, "c", "middle"),
+                              (370, 272, "d", "middle"), (635, 180, "e", "end")):
+        out.append(f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="11" fill="#495057">'
+                   f'{escape(t[key])}</text>')
+    out.append(f'<text x="20" y="342" font-size="11" fill="#495057">{escape(t["note"])}</text>')
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for lang, suffix in (("en", ""), ("hu", ".hu")):
@@ -864,7 +902,8 @@ def main():
                             ("sequence_states", sequence_states), ("web_components", web_components),
                             ("web_start", web_start), ("web_control", web_control),
                             ("data_flow", data_flow), ("testing_layers", testing_layers),
-                            ("testing_chains", testing_chains), ("testing_recording", testing_recording)):
+                            ("testing_chains", testing_chains), ("testing_recording", testing_recording),
+                            ("paused_by", paused_by_states)):
             p = OUT / f"{name}{suffix}.svg"
             p.write_text(build(lang), encoding="utf-8")
             print("written", p)

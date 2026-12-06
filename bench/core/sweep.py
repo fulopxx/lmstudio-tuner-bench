@@ -330,7 +330,8 @@ class Runner:
         def note(text):
             return f"{text} (checking again every {retry} s)" if retry else text
 
-        self.status.update(state="paused", phase="paused", reason=note(reason))
+        self.status.update(state="paused", phase="paused", paused_by="machine" if auto else "request",
+                           reason=note(reason))  # IF-74
         log(f"PAUSED: {note(reason)}\n         `bench resume` to continue, `bench stop` to exit.")
         while True:
             c = control(self.run_id)
@@ -338,7 +339,7 @@ class Runner:
                 return "stop"
             if c["cmd"] == "pause" and c.get("ts") != seen:  # explicit `bench pause`: stay paused
                 retry, seen = 0, c.get("ts")
-                self.status.update(reason="paused by user")
+                self.status.update(reason="paused by user", paused_by="request")
                 log("automatic checks off; waiting for `bench resume`")
             if c["cmd"] == "run" or (retry and time.time() >= next_check):
                 try:
@@ -350,7 +351,7 @@ class Runner:
                         continue  # a new command arrived during the checks
                     by = c.get("source") if c["cmd"] == "run" else "runner"
                     send(self.run_id, "run", source=by)  # acknowledged: the request's source stays visible
-                    self.status.update(state="running", reason="")
+                    self.status.update(state="running", reason="", paused_by=None)
                     log(f"RESUMED ({by})" if c["cmd"] == "run" else "RESUMED automatically")
                     return "run"
                 except (Blocked, StepError) as e:
@@ -499,8 +500,9 @@ def sequence_status(seq_id, show_jobs):
         out = status_of(child, None, show_jobs)
     else:  # the run of this phase is not created yet
         out = {"run": None, "kind": None, "state": seq["state"], "alive": seq["alive"], "gone": False,
-               "current": None, "reason": seq["reason"], "warning": None, "heartbeat_late_s": None,
-               "pid": None, "requested": None, "last_request": last_request(seq_id)}
+               "current": None, "paused_by": None, "reason": seq["reason"], "warning": None,
+               "heartbeat_late_s": None, "pid": None, "requested": None, "last_request": last_request(seq_id)}
+    seq["paused_by"] = out.get("paused_by") if seq["state"] == "paused" else None  # IF-74
     out.update(sequence=seq, finished=not seq["alive"])
     return out
 
@@ -528,6 +530,7 @@ def status_of(run_id, lock, show_jobs, kind=None):
     out = {"run": run_id, "kind": (st or lock or {}).get("kind", kind or "sweep"), "state": state or "?",
            "alive": alive, "gone": (st or {}).get("state") in ACTIVE and not alive, "current": None,
            "reason": (st or {}).get("reason"), "warning": (st or {}).get("warning"), "heartbeat_late_s": None,
+           "paused_by": (st or {}).get("paused_by") if state == "paused" else None,  # IF-74
            "pid": (st or {}).get("pid"), "requested": None, "last_request": last_request(run_id),
            "finished": not alive}
     late = now - st.get("heartbeat", 0) if alive else 0
