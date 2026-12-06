@@ -12,6 +12,7 @@ import PLAN_AGENT from "../../../../fixtures/plan_agent.json";
 import PLAN_SEQUENCE from "../../../../fixtures/plan_sequence.json";
 import PLAN_SEQUENCE_NO_AGENT from "../../../../fixtures/plan_sequence_no_agent.json";
 import PLAN_SWEEP from "../../../../fixtures/plan_sweep.json";
+import RUNS from "../../../../fixtures/runs.json";
 import START_REFUSED from "../../../../fixtures/start_refused.json";
 import STATUS from "../../../../fixtures/status.json";
 import TASK_SETS from "../../../../fixtures/task_sets.json";
@@ -53,7 +54,7 @@ function mockServer(posts: Posts = {}, current: unknown = STATUS.stdout) {
   const calls: Call[] = [];
   const gets: Record<string, unknown> = {
     "/commands": COMMANDS, "/grids": GRIDS_DOC, "/task-sets": TASK_SETS.stdout, "/task-sets/m1": M1,
-    "/models": MODELS.stdout, "/runs/current": current,
+    "/models": MODELS.stdout, "/runs/current": current, "/runs": RUNS.stdout,
   };
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const path = url.replace("/api/v1", "").split("?")[0];
@@ -74,8 +75,9 @@ const plans: Posts = {
     : { status: 409, body: PLAN_SEQUENCE_NO_AGENT.stdout },
 };
 
-function show(lang: "en" | "hu" = "en") {
-  return render(
+/** The Plan step once `bench runs` answered (no unfinished run in the fixture: the form comes at once, WEB-128). */
+async function show(lang: "en" | "hu" = "en") {
+  render(
     <Providers lang={lang}>
       <MemoryRouter initialEntries={["/plan"]}>
         <Routes>
@@ -85,6 +87,7 @@ function show(lang: "en" | "hu" = "en") {
       </MemoryRouter>
     </Providers>,
   );
+  await screen.findByRole("button", { name: lang === "hu" ? "Sorozat" : "Sequence" });
 }
 const startButton = () => screen.getByRole("button", { name: /^Start/ }) as HTMLButtonElement;
 const posted = (calls: Call[], path: string) => calls.filter((c) => c.method === "POST" && c.path === path);
@@ -97,7 +100,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("Plan step", () => {
   it("WEB-121: offers the three kinds; the agent run has no grid, the sequence has both parts", async () => {
     mockServer(plans);
-    show();
+    await show();
     expect(await screen.findByRole("button", { name: "Sweep" })).toBeTruthy();
     expect(screen.getByLabelText("Grid")).toBeTruthy();
     pick("Agent run");
@@ -111,7 +114,7 @@ describe("Plan step", () => {
 
   it("WEB-122: the grids of `bench grids`; one with a problem is shown with it and cannot be chosen", async () => {
     mockServer(plans);
-    show();
+    await show();
     const select = await screen.findByLabelText("Grid");
     await waitFor(() => expect(within(select).getAllByRole("option")).toHaveLength(5));
     const broken = within(select).getByRole("option", { name: "broken: not valid JSON: line 3" }) as HTMLOptionElement;
@@ -122,7 +125,7 @@ describe("Plan step", () => {
 
   it("WEB-123: the task sets of `bench agent tasks`; a chosen set offers its tasks for --only", async () => {
     const calls = mockServer(plans);
-    show();
+    await show();
     pick("Agent run");
     const select = await screen.findByLabelText("Task set");
     await waitFor(() => expect(within(select).getByRole("option", { name: "m1 (20 tasks)" })).toBeTruthy());
@@ -135,7 +138,7 @@ describe("Plan step", () => {
 
   it("WEB-124, D1: a sweep without chosen models uses the models of its grid; a grid without a list needs models", async () => {
     const calls = mockServer(plans);
-    show();
+    await show();
     expect(await screen.findByText("None chosen: the 4 models of the grid.")).toBeTruthy();
     await waitFor(() => expect(posted(calls, "/plans")).toHaveLength(1));
     expect(posted(calls, "/plans")[0].body).toEqual({});
@@ -149,7 +152,7 @@ describe("Plan step", () => {
 
   it("WEB-124: an agent run needs models; a model filter counts as a choice", async () => {
     const calls = mockServer(plans);
-    show();
+    await show();
     pick("Agent run");
     expect((await screen.findAllByText(/the agent run needs models/)).length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText(/^Model filter/), { target: { value: "tool_use" } });
@@ -158,7 +161,7 @@ describe("Plan step", () => {
 
   it("WEB-125: shows the number of jobs, of attempts, and both for a sequence", async () => {
     mockServer(plans);
-    show();
+    await show();
     expect(await screen.findByText("5 jobs: 1 models of configs/quick.json.")).toBeTruthy();
     expect(startButton().disabled).toBe(false);
     pick("Agent run");
@@ -171,7 +174,7 @@ describe("Plan step", () => {
 
   it("D1: the agent part of a sequence follows the models of the sweep part until it is changed", async () => {
     const calls = mockServer(plans);
-    show();
+    await show();
     pick("Sequence");
     check(await screen.findByRole("group", { name: "Models" }), "qwen3-8b");
     await waitFor(() => expect(posted(calls, "/sequence-plans").at(-1)?.body).toEqual(
@@ -184,7 +187,7 @@ describe("Plan step", () => {
 
   it("WEB-126: a refused dry-run shows the core's message as it is and disables the start", async () => {
     mockServer({ ...plans, "/plans": () => ({ status: 409, body: PLAN_SEQUENCE_NO_AGENT.stdout }) });
-    show();
+    await show();
     expect((await screen.findByRole("alert")).textContent).toContain(PLAN_SEQUENCE_NO_AGENT.stdout.error.message);
     expect(screen.getByText("Start disabled: the command line refused these options.")).toBeTruthy();
     expect(startButton().disabled).toBe(true);
@@ -192,7 +195,7 @@ describe("Plan step", () => {
 
   it("WEB-127: while a run is active the start is disabled and the run is named", async () => {
     mockServer(plans, ACTIVE);
-    show();
+    await show();
     expect(await screen.findByText(/A run is active: sweep 20261206_120000\./)).toBeTruthy();
     await screen.findByText(/^5 jobs/);
     expect(startButton().disabled).toBe(true);
@@ -201,7 +204,7 @@ describe("Plan step", () => {
   it("WEB-129: a start answered with a run id opens the Measure view of that run", async () => {
     const calls = mockServer({ ...plans,
       "/runs": () => ({ status: 202, body: { ...SV, run: "20261206_120000", kind: "sweep", start: "s1" } }) });
-    show();
+    await show();
     await screen.findByText(/^5 jobs/);
     fireEvent.click(startButton());
     expect(await screen.findByText("measure view")).toBeTruthy();
@@ -210,7 +213,7 @@ describe("Plan step", () => {
 
   it("WEB-130: a refused start shows the core's message and keeps the options", async () => {
     mockServer({ ...plans, "/runs": () => ({ status: 409, body: START_REFUSED.stdout }) });
-    show();
+    await show();
     check(await screen.findByRole("group", { name: "Models" }), "qwen3-8b");
     await screen.findByText(/^5 jobs/);
     await waitFor(() => expect(startButton().disabled).toBe(false));
@@ -221,7 +224,7 @@ describe("Plan step", () => {
 
   it("WEB-42: the options with the defaults and descriptions of `bench commands`; a typed value is sent", async () => {
     const calls = mockServer(plans);
-    show();
+    await show();
     const repeats = await screen.findByLabelText(/^Repeats/) as HTMLInputElement;
     expect(repeats.placeholder).toBe("2");
     expect(screen.getByText(/measurements per job · default: 2/)).toBeTruthy();
@@ -238,7 +241,7 @@ describe("Plan step", () => {
 
   it("WEB-12: no option of a scripted run is offered", async () => {
     mockServer(plans);
-    show();
+    await show();
     await screen.findByLabelText("Grid");
     for (const kind of ["Agent run", "Sequence"]) {
       pick(kind);
@@ -249,7 +252,7 @@ describe("Plan step", () => {
 
   it("shows the Plan step in Hungarian", async () => {
     mockServer(plans);
-    show("hu");
+    await show("hu");
     expect(await screen.findByRole("button", { name: "Sorozat" })).toBeTruthy();
     expect(await screen.findByText("Nincs kiválasztva: a rács 4 modellje.")).toBeTruthy();
   });

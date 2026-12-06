@@ -318,3 +318,16 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 .panel h3 { font-size: var(--font-size-sm); margin: var(--space-4) 0 var(--space-2); }
 .panel h3:first-of-type { margin-top: 0; }
 .plan-field .input::placeholder { color: var(--text-disabled); }
+
+/* Controls of a run (step F3) */
+.panel-head .btn.push { margin-left: auto; }
+.btn.danger { color: var(--fail); border-color: var(--fail-border); }
+.btn.primary.danger { background: var(--fail); border-color: var(--fail); color: var(--on-accent); }
+.btn.danger:disabled { color: var(--text-disabled); border-color: var(--border); background: transparent; }
+.control-row { margin-top: 0; }
+.control-from { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.control-from .input { width: 6em; }
+.input.wide { width: 100%; min-width: 20em; }
+.unfinished { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.unfinished > li { padding-bottom: var(--space-3); border-bottom: var(--border-width) solid var(--border); }
+.unfinished .lead { display: flex; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); }

@@ -1,11 +1,12 @@
 // The Models view (`/models`, web concept H2, step E7): the model registry as `bench models list` gives it (WEB-96).
 // The capability filters go to the core as `--where` and `--new` and stay in the address (WEB-97); the search by part
-// of the key only narrows the rows shown (WEB-98). Read only: selection and viewpoints come with the Plan step (F).
-import { Boxes, Check, ChevronLeft, Minus } from "lucide-react";
-import { useMemo } from "react";
+// of the key only narrows the rows shown (WEB-98). "Refresh" runs `bench models refresh` and lists the registry again
+// (WEB-138, step F3); the models are chosen in the Plan step.
+import { Boxes, Check, ChevronLeft, Minus, RefreshCw } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { getDoc } from "../../api/client";
-import type { CommandNode, CommandsDoc, ModelRow, ModelsDoc } from "../../api/types";
+import { ApiError, getDoc, postDoc } from "../../api/client";
+import type { CommandNode, CommandsDoc, ModelRow, ModelsDoc, RefreshDoc } from "../../api/types";
 import { usePoll } from "../../api/usePoll";
 import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { PageHead } from "../../components/PageHead";
@@ -69,6 +70,23 @@ export function ModelsView() {
   const filtered = !!where || days !== undefined;
   // a refusal of the core (no model matches, no registry yet) is its answer, not a failure of the view
   const refusal = list.error?.status === 409 ? list.error.message : null;
+  // WEB-138: `bench models refresh`, then the list again
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshed, setRefreshed] = useState<RefreshDoc | null>(null);
+  const [refreshError, setRefreshError] = useState<ApiError | null>(null);
+  const refresh = async () => {
+    setRefreshing(true);
+    setRefreshed(null);
+    setRefreshError(null);
+    try {
+      setRefreshed((await postDoc<RefreshDoc>("/models/refresh", {})).doc);
+    } catch (e) {
+      setRefreshError(e instanceof ApiError ? e : new ApiError(String(e), "/models/refresh", null, "network"));
+    } finally {
+      setRefreshing(false);
+      list.reload();
+    }
+  };
   const date = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(lang === "hu" ? "hu-HU" : "en-GB") : NONE);
 
   return (
@@ -95,7 +113,20 @@ export function ModelsView() {
         </div>
 
         <section className="panel">
-          <div className="panel-head"><Boxes size={16} aria-hidden="true" /><h2>{t("models.registry")}</h2></div>
+          <div className="panel-head">
+            <Boxes size={16} aria-hidden="true" /><h2>{t("models.registry")}</h2>
+            <button type="button" className="btn small push" disabled={refreshing} onClick={() => void refresh()}>
+              <RefreshCw size={14} aria-hidden="true" /> {t(refreshing ? "models.refreshing" : "models.refresh")}
+            </button>
+          </div>
+          {refreshed && (
+            <p className="note" role="status">
+              {t("models.refreshed", { n: refreshed.count })}
+              {refreshed.appeared.length > 0 && <> {t("models.appeared", { keys: refreshed.appeared.join(", ") })}</>}
+              {refreshed.disappeared.length > 0 && <> {t("models.disappeared", { keys: refreshed.disappeared.join(", ") })}</>}
+            </p>
+          )}
+          {refreshError && <ApiErrorNote error={refreshError} />}
           {refusal && (
             <p className="flag info" role="status">
               <span>{refusal}</span>

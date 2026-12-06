@@ -1,7 +1,7 @@
 // The Measure view of a run (`/runs/:run/measure`), read only: the state of the run is asked every 3 s while the view
 // is open (WEB-40), the job list of a sweep again only when a job has finished. `/runs/:run` chooses between this view
-// and the Evaluate view (WEB-65, RunRoute.tsx); the buttons come with step F. A run that the address would open in
-// the Evaluate view gets a note with a link to it here (WEB-80).
+// and the Evaluate view (WEB-65, RunRoute.tsx). The controls of the run's state are here (step F3, WEB-131). A run
+// that the address would open in the Evaluate view gets a note with a link to it here (WEB-80).
 import { CheckCircle2, ChevronRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { getDoc } from "../../api/client";
@@ -17,6 +17,8 @@ import { LogPanel } from "./LogPanel";
 import { SequenceStripe, StateStripe } from "./StateStripe";
 import { SweepMeasure } from "./SweepMeasure";
 import { runSteps, targetOf } from "../run/RunRoute";
+import { targetOfStatus } from "../control/actions";
+import { RunControls } from "../control/RunControls";
 
 export function MeasureView({ pollMs = POLL_MS }: { pollMs?: number }) {
   const { t } = useI18n();
@@ -28,6 +30,7 @@ export function MeasureView({ pollMs = POLL_MS }: { pollMs?: number }) {
   const kind = st?.kind;
   const finished = !!st?.run && targetOf(st, st.run).endsWith("/evaluate");
   const title = kind ? t("measure.title", { kind }) : t("run.title", { run });
+  const target = st ? targetOfStatus(st) : null;
 
   return (
     <>
@@ -39,6 +42,7 @@ export function MeasureView({ pollMs = POLL_MS }: { pollMs?: number }) {
           <>
             {st.sequence && <SequenceStripe sequence={st.sequence} part={st.run} />}
             {st.run && <StateStripe status={st} />}
+            {target && <RunControls target={target} onDone={status.reload} />}
             {finished && (
               <p className="flag info">
                 <CheckCircle2 size={16} aria-hidden="true" />{t("measure.finished")}

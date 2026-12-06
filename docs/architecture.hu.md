@@ -647,7 +647,9 @@ A tesztek megnevezik az általuk lefedett követelmény-azonosítókat (roadmap 
 állapotban az alábbi műveleteket kínálja, mást nem; minden művelet a megnevezett parancsot futtatja a 11.4 pont
 route-jain át. A szünet, a leállítás és a folytatás `--source web`-bel megy (WEB-119); az a folytatás, amely új
 processt indít, leválasztva indítja (11.5 pont). A „Részeredmények” és a „Kiértékelés” a Kiértékelés nézetet nyitja
-meg, és semmit nem változtat. A döntés a core-é marad: egy általa elutasított kérésnél az üzenete látszik (WEB-135).
+meg, és semmit nem változtat. A döntés a core-é marad: egy általa elutasított kérésnél az üzenete látszik (WEB-135). A webes felület ezeket a táblázatokat egy
+helyről veszi (`web/frontend/src/views/control/actions.ts`, soronként tesztelve); ezt használja a futás Mérés nézete és a
+Terv lépés befejezetlen futásainak listája (F3 lépés).
 
 **Sweep, és egy sorozat a sweep fázisában.** Az élő futásnak szóló kérés az aktív futáshoz megy (a `bench pause` és a
 `bench stop` parancsnak nincs `--run` kapcsolója); a lemezről folytatás sorozatnál a sorozatot nevezi meg.

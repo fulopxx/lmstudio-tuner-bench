@@ -227,3 +227,7 @@ export type PlanDoc = SweepPlanDoc | AgentPlanDoc | SequencePlanDoc;
 /** The answer of a detached start (WEB-11): the run that took the lock; `run` is also in the document of a process
  *  that ended before the server saw its lock */
 export type StartDoc = { schema_version: number; run?: string | null; kind?: Kind | null; start?: string };
+
+/** `bench models refresh`: the registry after the refresh and what changed */
+export type RefreshDoc = { schema_version: number; count: number; first_snapshot: boolean; appeared: string[];
+  disappeared: string[] };

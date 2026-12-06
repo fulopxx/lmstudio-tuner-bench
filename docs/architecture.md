@@ -633,7 +633,9 @@ Written on 2026-12-06 in step F0, before the control views (WEB-47, WEB-131, WEB
 for each state the actions below and nothing else; each action runs the command named, through the routes of section
 11.4. Pause, stop and resume carry `--source web` (WEB-119); a resume that starts a new process starts it detached
 (section 11.5). "Partial results" and "Evaluate" open the Evaluate view and change nothing. The core stays the judge:
-a request it refuses shows its message (WEB-135).
+a request it refuses shows its message (WEB-135). The web interface takes these tables from one place
+(`web/frontend/src/views/control/actions.ts`, tested row by row); the Measure view of a run and the unfinished runs
+of the Plan step use it (step F3).
 
 **Sweep, and a sequence in its sweep phase.** Requests to a living run go to the active run (`bench pause` and `bench
 stop` have no `--run`); a resume from disk names the sequence for a sequence.

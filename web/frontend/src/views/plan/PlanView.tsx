@@ -1,13 +1,14 @@
 // The Plan step (`/plan`, step F2; requirements WEB-121 to WEB-127, WEB-129, WEB-130, WEB-42, WEB-12): the kind, the
 // grid, the models, the task set and the options of the command line, the plan of its `--dry-run` and the start. The
 // options, their defaults and descriptions come from `bench commands --json`; an empty field is the core's default.
-// The core judges the options: its refusal of the dry-run or of the start is shown as it is.
+// The core judges the options: its refusal of the dry-run or of the start is shown as it is. Unfinished runs are listed
+// first, with their actions, until the user goes on without them (WEB-128, step F3).
 import { Play, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ApiError, getDoc, postDoc } from "../../api/client";
 import type {
-  CommandsDoc, GridsDoc, Kind, ModelsDoc, PlanDoc, StartDoc, StatusDoc, TaskSetDoc, TaskSetsDoc,
+  CommandsDoc, GridsDoc, Kind, ModelsDoc, PlanDoc, RunsDoc, StartDoc, StatusDoc, TaskSetDoc, TaskSetsDoc,
 } from "../../api/types";
 import { POLL_MS, usePoll } from "../../api/usePoll";
 import { ApiErrorNote } from "../../components/ApiErrorNote";
@@ -17,6 +18,7 @@ import { StepBar } from "../../components/StepBar";
 import { useI18n, type TextKey } from "../../i18n/i18n";
 import { isActive } from "../overview/ActiveRun";
 import { Fields, ModelPick, PlanPreview } from "./PlanParts";
+import { unfinished, Unfinished } from "./Unfinished";
 import {
   bodyOf, defaultText, EMPTY_CHOICE, fieldsOf, gridOf, missingModels, optionOf, PLAN_ROUTE, START_ROUTE, type Choice,
 } from "./plan";
@@ -46,6 +48,11 @@ export function PlanView({ pollMs = POLL_MS, previewMs = PREVIEW_MS }: { pollMs?
   const taskSets = usePoll(() => getDoc<TaskSetsDoc>("/task-sets"), null);
   const models = usePoll(() => getDoc<ModelsDoc>("/models"), null);
   const status = usePoll(() => getDoc<StatusDoc>("/runs/current"), pollMs); // WEB-127
+  const runs = usePoll(() => getDoc<RunsDoc>("/runs"), null); // WEB-128
+  const [skipped, setSkipped] = useState(false);
+  const open = unfinished(runs.data?.runs ?? []);
+  const listing = !skipped && open.length > 0;
+  const ready = !!runs.data || !!runs.error;
   const setName = taskSets.data?.task_sets.find((s) => s.file === choice.tasks)?.name ?? "";
   const taskSet = usePoll<TaskSetDoc | null>(
     () => (setName ? getDoc<TaskSetDoc>(`/task-sets/${encodeURIComponent(setName)}`) : Promise.resolve(null)),
@@ -55,7 +62,7 @@ export function PlanView({ pollMs = POLL_MS, previewMs = PREVIEW_MS }: { pollMs?
   const { body, invalid } = useMemo(() => bodyOf(kind, choice, fields), [kind, choice, fields]);
   const key = JSON.stringify([kind, body]);
   const missing = missingModels(kind, choice, grids.data?.grids ?? null);
-  const blocked = missing !== null || invalid.length > 0;
+  const blocked = missing !== null || invalid.length > 0 || listing || !ready;
 
   // WEB-125: the plan of the current options, asked again after each change (decision D3)
   useEffect(() => {
@@ -210,39 +217,43 @@ export function PlanView({ pollMs = POLL_MS, previewMs = PREVIEW_MS }: { pollMs?
           </div>
         )}
 
-        {/* WEB-121: the three kinds of a start */}
-        <div className="btn-row">
-          <strong>{t("plan.kind")}</strong>
-          <Segmented label={t("plan.kind")} value={kind}
-            options={KINDS.map((k) => ({ value: k, label: t(`plan.kind.${k}` as TextKey) }))}
-            onChange={(k) => { setKind(k); setStartError(null); }} />
-        </div>
-        <p className="note">{t(`plan.kind.${kind}.desc` as TextKey)}</p>
-        <p className="note">{t("plan.optionsNote")}</p>
+        {runs.error && <ApiErrorNote error={runs.error} />}
+        {listing && <Unfinished runs={open} onChanged={runs.reload} onSkip={() => setSkipped(true)} />}
+        {ready && !listing && (<>
+          {/* WEB-121: the three kinds of a start */}
+          <div className="btn-row">
+            <strong>{t("plan.kind")}</strong>
+            <Segmented label={t("plan.kind")} value={kind}
+              options={KINDS.map((k) => ({ value: k, label: t(`plan.kind.${k}` as TextKey) }))}
+              onChange={(k) => { setKind(k); setStartError(null); }} />
+          </div>
+          <p className="note">{t(`plan.kind.${kind}.desc` as TextKey)}</p>
+          <p className="note">{t("plan.optionsNote")}</p>
 
-        <div className={kind === "sequence" ? "cols c-1-1" : "cols"}>
-          {sweepPanel}
-          {agentPanel}
-        </div>
+          <div className={kind === "sequence" ? "cols c-1-1" : "cols"}>
+            {sweepPanel}
+            {agentPanel}
+          </div>
 
-        {/* WEB-125, WEB-126: the plan of the dry-run */}
-        <section className="panel">
-          <div className="panel-head"><h2>{t("plan.preview")}</h2><span className="sub">{t("plan.previewNote")}</span></div>
-          {blocked ? <p className="note">{t(reason ?? "plan.reason.invalid")}</p>
-            : !current ? <p className="note" role="status">{t("plan.previewing")}</p>
-              : current.error ? <ApiErrorNote error={current.error} />
-                : current.doc && <PlanPreview kind={kind} doc={current.doc} />}
-        </section>
+          {/* WEB-125, WEB-126: the plan of the dry-run */}
+          <section className="panel">
+            <div className="panel-head"><h2>{t("plan.preview")}</h2><span className="sub">{t("plan.previewNote")}</span></div>
+            {blocked ? <p className="note">{t(reason ?? "plan.reason.invalid")}</p>
+              : !current ? <p className="note" role="status">{t("plan.previewing")}</p>
+                : current.error ? <ApiErrorNote error={current.error} />
+                  : current.doc && <PlanPreview kind={kind} doc={current.doc} />}
+          </section>
 
-        {/* WEB-127, WEB-129, WEB-130: the start */}
-        <div className="btn-row end">
-          {reason && <span className="note" role="status">{t(reason)}</span>}
-          <Link className="btn" to="/">{t("plan.back")}</Link>
-          <button type="button" className="btn primary" disabled={!canStart} onClick={() => void start()}>
-            <Play size={14} aria-hidden="true" /> {t(busy ? "plan.starting" : "plan.start")}
-          </button>
-        </div>
-        {startError && <ApiErrorNote error={startError} />}
+          {/* WEB-127, WEB-129, WEB-130: the start */}
+          <div className="btn-row end">
+            {reason && <span className="note" role="status">{t(reason)}</span>}
+            <Link className="btn" to="/">{t("plan.back")}</Link>
+            <button type="button" className="btn primary" disabled={!canStart} onClick={() => void start()}>
+              <Play size={14} aria-hidden="true" /> {t(busy ? "plan.starting" : "plan.start")}
+            </button>
+          </div>
+          {startError && <ApiErrorNote error={startError} />}
+        </>)}
       </main>
     </>
   );
