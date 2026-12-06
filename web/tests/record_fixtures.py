@@ -1,0 +1,141 @@
+"""Records the documents of the fake command line (WEB-52) from the real one (WEB-53).
+
+    python -m web.tests.record_fixtures           # writes the recorded fixtures of web/fixtures/
+    python -m web.tests.record_fixtures --check   # exit code 1 if one of them differs from the real answer
+
+The core finds its folders (state/, results/, configs/, tasks/, harness/) next to its own code and has no option for
+another place. So the script copies the code of the repository as git tracks it into a temporary folder, puts the
+prepared state of web/fixtures/prepared/ next to it, and runs `python -m bench.cli <command> --json` there: the real
+command line on a small, fixed state that is the same on every machine and in CI. Nothing is imported from the core
+(WEB-02).
+
+A fixture that cannot come from the prepared state (it needs the GPU of the machine, an installed package or an answer
+the real command line never gives) is listed in HAND_WRITTEN with its reason; test_fixtures.py fails on a fixture that
+is neither recorded nor listed there. Standard library only."""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+FIXTURES = REPO / "web" / "fixtures"
+PREPARED = FIXTURES / "prepared"
+# the parts of the repository the command line reads (tracked files only: no local tags, no node_modules)
+CODE = ("bench", "configs", "tasks", "harness")
+
+# Recorded: fixture file -> the arguments of `bench` (without --json, which every call gets)
+RECORDED: dict[str, list[str]] = {
+    "grids.json": ["grids"],
+    "models.json": ["models", "list"],
+    "models_where.json": ["models", "list", "--where", "tool_use,!vision"],
+    "rules.json": ["rules"],
+    "runs.json": ["runs"],
+    "status.json": ["status"],
+    "status_jobs.json": ["status", "--jobs"],
+    "status_run.json": ["status", "--run", "20261203_065828"],
+    "status_unknown.json": ["status", "--run", "19990101_000000"],
+    "task_sets.json": ["agent", "tasks"],
+}
+
+# Hand-written: fixture file -> why it is not recorded (English, as the code)
+HAND_WRITTEN: dict[str, str] = {
+    "agent_report_failed.json": "a failed step of `bench agent report` (exit code 3); the prepared runs report without one",
+    "agent_show_nested_error.json": "an attempt with a nested `error` field (WEB-05); no prepared attempt has one",
+    "check_not_ready.json": "`bench check` reads the GPU and LM Studio of the machine, so its answer differs per machine",
+    "evaluate_argument_error.json": "an argument error without a JSON document (WEB-07), which the real parser gives on "
+                                    "stderr in a form that changes with Python",
+    "export_formats.json": "depends on whether XlsxWriter is installed where it runs",
+    "models_slow.json": "an answer delayed by 5 s for the time limit of the interface; the real command answers at once",
+}
+
+
+def tracked_files(folders=CODE) -> list[str]:
+    out = subprocess.run(["git", "ls-files", "-z", "--", *folders], cwd=REPO, capture_output=True, check=True).stdout
+    return [p for p in out.decode("utf-8").split("\0") if p]
+
+
+def prepare(root: Path) -> None:
+    """The temporary repository: the tracked code and the prepared state."""
+    for rel in tracked_files():
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO / rel, target)
+    shutil.copytree(PREPARED, root, dirs_exist_ok=True)
+
+
+def run(root: Path, args: list[str]) -> dict:
+    """One call of the real command line in the temporary repository, as a fixture."""
+    env = {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "SYSTEMROOT": _systemroot(), "PATH": ""}
+    p = subprocess.run([sys.executable, "-E", "-s", "-m", "bench.cli", *args, "--json"], cwd=root, env=env,
+                       capture_output=True, text=True, encoding="utf-8", timeout=120)
+    text = p.stdout.strip().lstrip("﻿")
+    doc = relative(json.loads(text), root) if text else None
+    fixture = {"argv": [*args, "--json"], "exit": p.returncode, "stdout": doc}
+    if doc is None:
+        fixture["stderr"] = p.stderr
+    return fixture
+
+
+def relative(value, root: Path):
+    """Every text that starts with the temporary folder, as a path relative to it with "/" (some commands, such as
+    `bench agent tasks`, give absolute paths): the only change made to an answer, so that a fixture does not depend
+    on the machine or the temporary folder that recorded it."""
+    if isinstance(value, dict):
+        return {k: relative(v, root) for k, v in value.items()}
+    if isinstance(value, list):
+        return [relative(v, root) for v in value]
+    if isinstance(value, str):
+        for prefix in (str(root), root.as_posix()):
+            if value == prefix:
+                return "."
+            if value.startswith(prefix + "\\") or value.startswith(prefix + "/"):
+                return value[len(prefix) + 1:].replace("\\", "/")
+    return value
+
+
+def _systemroot() -> str:
+    import os
+    return os.environ.get("SYSTEMROOT", "")
+
+
+def record_all() -> dict[str, dict]:
+    with tempfile.TemporaryDirectory(prefix="bench-fixtures-") as tmp:
+        root = Path(tmp)
+        prepare(root)
+        return {name: run(root, args) for name, args in RECORDED.items()}
+
+
+def dump(fixture: dict) -> str:
+    return json.dumps(fixture, indent=1, ensure_ascii=False) + "\n"
+
+
+def differences() -> list[str]:
+    """The recorded fixtures whose file differs from the real answer."""
+    out = []
+    for name, fixture in record_all().items():
+        path = FIXTURES / name
+        stored = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+        if stored != fixture:
+            out.append(name)
+    return out
+
+
+def main(argv: list[str]) -> int:
+    if argv == ["--check"]:
+        diff = differences()
+        for name in diff:
+            print(f"differs from the real command line: web/fixtures/{name} (run python -m web.tests.record_fixtures)")
+        return 1 if diff else 0
+    if argv:
+        print(__doc__)
+        return 2
+    for name, fixture in record_all().items():
+        (FIXTURES / name).write_text(dump(fixture), encoding="utf-8")
+        print(f"written: web/fixtures/{name} (exit {fixture['exit']})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,95 @@
+{
+ "schema_version": 1,
+ "grid": "configs\\validate.json",
+ "jobs": [
+  {
+   "n": 1,
+   "id": "qwen3-1.7b|gpu-fp16-kv",
+   "model": "qwen3-1.7b",
+   "config": "gpu-fp16-kv",
+   "settings": {
+    "context_length": 32768,
+    "offload_ratio": 1,
+    "flash_attention": true,
+    "eval_batch_size": 2048,
+    "physical_batch_size": 512,
+    "parallel": 1,
+    "offload_kv_cache_to_gpu": true,
+    "threads": 8,
+    "kv_quant": null,
+    "unified_kv": true
+   }
+  },
+  {
+   "n": 2,
+   "id": "qwen3-1.7b|gpu-q8-kv",
+   "model": "qwen3-1.7b",
+   "config": "gpu-q8-kv",
+   "settings": {
+    "context_length": 32768,
+    "offload_ratio": 1,
+    "flash_attention": true,
+    "eval_batch_size": 2048,
+    "physical_batch_size": 512,
+    "parallel": 1,
+    "offload_kv_cache_to_gpu": true,
+    "threads": 8,
+    "kv_quant": "q8_0",
+    "unified_kv": true
+   }
+  },
+  {
+   "n": 3,
+   "id": "qwen3-1.7b|cpu-t2",
+   "model": "qwen3-1.7b",
+   "config": "cpu-t2",
+   "settings": {
+    "context_length": 4096,
+    "offload_ratio": 0,
+    "flash_attention": true,
+    "eval_batch_size": 2048,
+    "physical_batch_size": 512,
+    "parallel": 1,
+    "offload_kv_cache_to_gpu": true,
+    "threads": 2,
+    "kv_quant": null,
+    "unified_kv": true
+   }
+  },
+  {
+   "n": 4,
+   "id": "qwen3-1.7b|cpu-t8",
+   "model": "qwen3-1.7b",
+   "config": "cpu-t8",
+   "settings": {
+    "context_length": 4096,
+    "offload_ratio": 0,
+    "flash_attention": true,
+    "eval_batch_size": 2048,
+    "physical_batch_size": 512,
+    "parallel": 1,
+    "offload_kv_cache_to_gpu": true,
+    "threads": 8,
+    "kv_quant": null,
+    "unified_kv": true
+   }
+  }
+ ],
+ "options": {
+  "repeats": 2,
+  "gen_tokens": 200,
+  "prompt_lines": 60,
+  "load_timeout": 240,
+  "gen_timeout": 180,
+  "min_free_mib": 3500,
+  "max_util": 30,
+  "busy_retry_s": 90,
+  "allow_env_change": false
+ },
+ "env": {
+  "runtime": "llama.cpp-win-x86_64-nvidia-cuda13-avx2@2.84.0",
+  "driver": "617.42",
+  "loader": "@lmstudio/sdk 2.1.0"
+ },
+ "parent": "20261203_065827"
+}

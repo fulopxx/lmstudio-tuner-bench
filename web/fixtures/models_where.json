@@ -12,6 +12,35 @@
   "refreshed": null,
   "where": "tool_use,!vision",
   "new_days": null,
-  "models": []
+  "models": [
+   {
+    "key": "qwen3-1.7b",
+    "type": "llm",
+    "vision": false,
+    "tool_use": true,
+    "architecture": "qwen3",
+    "params": "1.7B",
+    "quantization": "Q4_K_M",
+    "max_context": 40960,
+    "size_bytes": 1282439264,
+    "first_seen": "2026-11-27T19:44:43",
+    "baseline": false,
+    "new": false
+   },
+   {
+    "key": "qwen3-8b",
+    "type": "llm",
+    "vision": false,
+    "tool_use": true,
+    "architecture": "qwen3",
+    "params": "8B",
+    "quantization": "Q4_K_M",
+    "max_context": 40960,
+    "size_bytes": 5027783488,
+    "first_seen": "2026-11-27T20:33:34",
+    "baseline": true,
+    "new": false
+   }
+  ]
  }
 }

@@ -16,10 +16,41 @@
     "type": "llm",
     "vision": false,
     "tool_use": true,
+    "architecture": "qwen3",
     "params": "1.7B",
     "quantization": "Q4_K_M",
     "max_context": 40960,
-    "first_seen": "2026-11-27T19:00:00",
+    "size_bytes": 1282439264,
+    "first_seen": "2026-11-27T19:44:43",
+    "baseline": false,
+    "new": false
+   },
+   {
+    "key": "qwen3-8b",
+    "type": "llm",
+    "vision": false,
+    "tool_use": true,
+    "architecture": "qwen3",
+    "params": "8B",
+    "quantization": "Q4_K_M",
+    "max_context": 40960,
+    "size_bytes": 5027783488,
+    "first_seen": "2026-11-27T20:33:34",
+    "baseline": true,
+    "new": false
+   },
+   {
+    "key": "qwen3-vl-8b-instruct",
+    "type": "llm",
+    "vision": true,
+    "tool_use": true,
+    "architecture": "qwen3vl",
+    "params": "8B",
+    "quantization": "Q4_K_M",
+    "max_context": 262144,
+    "size_bytes": 6186814624,
+    "first_seen": "2026-11-27T20:33:34",
+    "baseline": true,
     "new": false
    }
   ]

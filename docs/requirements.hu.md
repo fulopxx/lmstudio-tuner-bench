@@ -61,6 +61,8 @@ modell is részt vesz), 🧪 megvalósítva, de egy része csak offline teszttel
 - Végpontok közötti: Playwright, hamis futtatóval és rögzített mintaeredményekkel, GPU nélkül. Mérés közben nem fut.
 - GPU-s élő tesztek külön, kézzel indítva (`tests\live_control_test.py`).
 
+Hogyan és miért így teszteljük a projektet: [tesztelés](testing.hu.md).
+
 ## 3. Agent harness és hibaelemzés: kezdeti követelmények
 
 Az első követelmények, a harness elkészülte előtt írva; az alábbi FA-01–FA-47 részletezi őket. ✅ kész, 🟡 részben,
@@ -894,7 +896,7 @@ A tulajdonossal egyeztetve 2026-12-06-án, a webes koncepció Export-drótvázai
 | WEB-50 | Minden webes függőséget pontosan egy verzióra kell rögzíteni a `web/server/requirements.txt` fájlban, vagy a `web/frontend/package.json` fájlban a lock fájljával | A függőségeket a tulajdonos telepíti, rögzített verzióval | átnézés | ✅ (2026-12-03; `web/server/requirements.txt` (17 csomag, a `pip freeze` egyezik), `web/frontend/package-lock.json`) |
 | WEB-51 | Az ECharts csak akkor léphet új főverzióra, ha a rögzített `echarts-for-react` a peer dependency tartományában támogatja azt a verziót | Az `echarts-for-react` késéssel követi az ECharts főverzióit ([architektúra](architecture.hu.md), 11.1 pont, 5. döntés) | átnézés | ✅ (2026-12-03; `echarts` 6.1.0 az `echarts-for-react` 3.1.0-val (peer tartomány ^6-ig)) |
 | WEB-52 | A szervertesztek és a végponttól végpontig tartó tesztek egy hamis parancssor ellen fussanak, amely felvett dokumentumokból válaszol, GPU és LM Studio nélkül | A webes tesztek fejlesztés közben és a CI-ben is futtathatók (CI-07) | teszt | 🟡 (2026-12-03; szervertesztek a `web/tests/fake_bench.py`-jal; a végponttól végpontig tartó tesztek az F lépésben jönnek) |
-| WEB-53 | A WEB-52 felvett dokumentumait egy szkriptnek kell előállítania, amely a valódi parancssort előkészített állapotfájlokon futtatja | A hamis parancs válaszai nem térhetnek el észrevétlenül a valódi `--json` kimenettől | átnézés | ⚪ |
+| WEB-53 | A WEB-52 felvett dokumentumait egy szkriptnek kell előállítania, amely a valódi parancssort előkészített állapotfájlokon futtatja | A hamis parancs válaszai nem térhetnek el észrevétlenül a valódi `--json` kimenettől | teszt | ✅ (2026-12-06; a `web/tests/record_fixtures.py` tíz fixture-t rögzít a valódi parancssorból a `web/fixtures/prepared/` állapoton, hat kézzel írt az okával; a `web/tests/test_fixtures.py` elbukik egy eltérő rögzített fixture-nél, egy besorolatlan fixture-nél és egy gépútvonalnál az előkészített állapotban; [tesztelés](testing.hu.md), 4. fejezet) |
 
 **Felület-lefedettség** (minden grafikus felületre: most a webes felületre, később a roadmap L lépésének másodlagos paneljére)
 

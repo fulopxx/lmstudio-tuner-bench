@@ -9,14 +9,36 @@
   "folder": "configs",
   "grids": [
    {
+    "name": "beginner",
+    "file": "configs/beginner.json",
+    "default": false,
+    "comment": "Beginner grid: one model at three context lengths (4096, 8192 and 16384), every other load setting at the sample defaults of quick.json. No model list: pass --models or --where. Run with --repeats 3.",
+    "models": null,
+    "configs": 3,
+    "jobs": null,
+    "note": "no model list: a run needs --models or --where",
+    "problem": null
+   },
+   {
     "name": "quick",
     "file": "configs/quick.json",
     "default": true,
-    "comment": "Quick sweep.",
-    "models": 2,
-    "configs": 2,
-    "jobs": 4,
-    "note": null,
+    "comment": "Quick speed/memory sweep, sample model list. For your own list copy this file to quick.local.json (used automatically, not tracked by git). 'only_params' limits a config to model sizes.",
+    "models": 4,
+    "configs": 9,
+    "jobs": null,
+    "note": "not in the model registry (`bench models refresh`): qwen2.5-coder-7b-instruct, qwen2.5-coder-14b-instruct",
+    "problem": null
+   },
+   {
+    "name": "validate",
+    "file": "configs/validate.json",
+    "default": false,
+    "comment": "Small grid for a tiny model: KV quantization, GPU offload and CPU threads. Used by tests/live_control_test.py; no model list, so pass --models (e.g. llama-3.2-1b-instruct).",
+    "models": null,
+    "configs": 4,
+    "jobs": null,
+    "note": "no model list: a run needs --models or --where",
     "problem": null
    }
   ]

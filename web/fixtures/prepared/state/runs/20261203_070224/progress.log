@@ -1,0 +1,10 @@
+07:02:25 loading qwen3-1.7b (context 8192)
+07:02:28 run 20261203_070224, qwen3-1.7b: 2 task(s) x 2, sampling qwen3-thinking: https://huggingface.co/Qwen/Qwen3-8B (thinking mode; greedy decoding is discouraged); the same values in the cards of Qwen3-0.6B, Qwen3-1.7B and Qwen3-4B-Thinking-2507
+07:02:29   direct-file-1: started
+07:02:30   direct-file-1: done (2 rounds, 1 tool calls, 1.4 s)
+07:02:30   direct-file-2: started
+07:02:31   direct-file-2: done (2 rounds, 1 tool calls, 1.2 s)
+07:02:31   chain-2-1: started
+07:02:35   chain-2-1: done (3 rounds, 2 tool calls, 4.1 s)
+07:02:35   chain-2-2: started
+07:02:39   chain-2-2: done (2 rounds, 2 tool calls, 3.4 s)

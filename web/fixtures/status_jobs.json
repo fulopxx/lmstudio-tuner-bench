@@ -11,16 +11,60 @@
   "kind": "sweep",
   "state": "done",
   "alive": false,
+  "gone": false,
+  "current": null,
+  "reason": "",
+  "warning": null,
+  "heartbeat_late_s": null,
+  "pid": 53816,
+  "requested": null,
+  "last_request": {
+   "cmd": "run",
+   "now": false,
+   "source": "runner",
+   "ts": 1796277580.9759884
+  },
   "finished": true,
   "total": 4,
   "finished_jobs": 4,
+  "failed": 0,
+  "ok_jobs": 4,
+  "remaining_s": 0.0,
   "jobs": [
    {
     "n": 1,
     "model": "qwen3-1.7b",
     "config": "gpu-fp16-kv",
     "status": "ok"
+   },
+   {
+    "n": 2,
+    "model": "qwen3-1.7b",
+    "config": "gpu-q8-kv",
+    "status": "ok"
+   },
+   {
+    "n": 3,
+    "model": "qwen3-1.7b",
+    "config": "cpu-t2",
+    "status": "ok"
+   },
+   {
+    "n": 4,
+    "model": "qwen3-1.7b",
+    "config": "cpu-t8",
+    "status": "ok"
    }
-  ]
+  ],
+  "sequence": {
+   "run": "20261203_065827",
+   "state": "done",
+   "alive": false,
+   "gone": false,
+   "phase": "agent",
+   "reason": "",
+   "sweep_run": "20261203_065828",
+   "agent_run": "20261203_070224"
+  }
  }
 }

@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "kind": "agent",
+ "state": "done",
+ "phase": "done",
+ "reason": "",
+ "total": 1,
+ "started": 1796277744.5217285,
+ "scripted": false,
+ "parent": "20261203_065827",
+ "run": "20261203_070224",
+ "heartbeat": 1796277761.2736833,
+ "pid": 53816,
+ "pid_created": 134407511807243142,
+ "attempts_done": 4,
+ "attempts_total": 4,
+ "last_attempts": [
+  {
+   "model": "qwen3-1.7b",
+   "task": "direct-file",
+   "repeat": 1,
+   "status": "done",
+   "rounds": 2,
+   "seconds": 1.4
+  },
+  {
+   "model": "qwen3-1.7b",
+   "task": "direct-file",
+   "repeat": 2,
+   "status": "done",
+   "rounds": 2,
+   "seconds": 1.2
+  },
+  {
+   "model": "qwen3-1.7b",
+   "task": "chain-2",
+   "repeat": 1,
+   "status": "done",
+   "rounds": 3,
+   "seconds": 4.1
+  },
+  {
+   "model": "qwen3-1.7b",
+   "task": "chain-2",
+   "repeat": 2,
+   "status": "done",
+   "rounds": 2,
+   "seconds": 3.4
+  }
+ ],
+ "current": null,
+ "job_started": 1796277744.5273356
+}

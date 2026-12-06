@@ -510,7 +510,8 @@ nem tud többet a parancssornál (1. pont).
 | `web/frontend/src/views/` | Nézetenként egy mappa: áttekintés, gép, modellek, terv, mérés, kiértékelés, próbálkozás, kezdő nézetek |
 | `web/frontend/public/` | A szerver által kiszolgált betűk és ikonok |
 | `web/fixtures/` | Felvett `bench … --json` dokumentumok a tesztekhez és a hamis parancssorhoz |
-| `web/tests/` | Szervertesztek, a parity teszt és az importteszt; `fake_bench.py`, a hamis parancssor |
+| `web/fixtures/prepared/` | Az előkészített állapot, amelyen a fixture-ök rögzülnek (WEB-53; [tesztelés](testing.hu.md), 4. fejezet) |
+| `web/tests/` | Szervertesztek, a parity teszt és az importteszt; `fake_bench.py`, a hamis parancssor; `record_fixtures.py`, amely a valódi parancssorból rögzíti a fixture-öket |
 | `web/.runtime/` | Az elindított futások standard outputja és hibakimenete (nincs gitben) |
 
 ### 11.4 Útvonalak
@@ -603,7 +604,7 @@ vész el abból, amit az oldalba beírtak. Build nélkül (fejlesztés a Vite-sz
 | Komponensek | Vitest és React Testing Library | Nézetek és komponensek felvett dokumentumokkal; minden szövegkulcs mindkét nyelven |
 | Végponttól végpontig | Playwright (F lépés) | A felület a szerverrel és a hamis parancssorral, GPU és LM Studio nélkül; mérés közben nem fut |
 
-A tesztek megnevezik az általuk lefedett követelmény-azonosítókat (roadmap 25. feladat).
+A tesztek megnevezik az általuk lefedett követelmény-azonosítókat (roadmap 25. feladat). Hogyan és miért így teszteljük a projektet: [tesztelés](testing.hu.md).
 
 ## 12. A core adattermékei és fogyasztóik
 

@@ -10,12 +10,21 @@
   "folder": "tasks",
   "task_sets": [
    {
+    "name": "examples",
+    "file": "tasks/examples.json",
+    "hash": "fdb93b928c9d3533",
+    "tasks": 4,
+    "tasks_schema_version": 2,
+    "comment": "Example tasks for `bench agent run` (format v2). `toolsets` declares the mock tools; read_file is built in. Fixture folders are below tasks/fixtures and are copied into a fresh sandbox per attempt. Checks and expected calls are judged by the core from the trace and the final answer (case-insensitive).",
+    "problem": null
+   },
+   {
     "name": "m1",
     "file": "tasks/m1.json",
     "hash": "b0985f40be6cf821",
     "tasks": 20,
     "tasks_schema_version": 2,
-    "comment": "M1 task set.",
+    "comment": "M1 task set (requirements FA-01 to FA-08, task list in section 3). Every value a correct answer needs is a unique token that appears only in a tool result or a fixture file (FA-05); in chains the next argument comes from the previous result. chain_length groups the tasks for the longest reliable chain (FA-44). Reference solutions: tests/m1_reference.json; failing replies per expected category: tests/m1_failures.json.",
     "problem": null
    }
   ]

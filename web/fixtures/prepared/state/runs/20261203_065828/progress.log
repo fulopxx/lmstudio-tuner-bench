@@ -1,0 +1,13 @@
+06:58:30 run 20261203_065828: 4 of 4 jobs to do
+06:58:30 [1/4] qwen3-1.7b / gpu-fp16-kv
+06:58:51       ok: vram +4776 MiB | prompt 4658.65 t/s | decode 147.59 t/s | 21.6 s
+06:58:51 [2/4] qwen3-1.7b / gpu-q8-kv
+06:59:10       ok: vram +3274 MiB | prompt 4603.05 t/s | decode 123.76 t/s | 18.4 s
+06:59:10 stop requested (cli); job 3 will be measured again
+06:59:10 STOPPED. report: report\sweep_20261203_065828.md
+06:59:42 run 20261203_065828: 2 of 4 jobs to do
+06:59:42 [3/4] qwen3-1.7b / cpu-t2
+07:01:22       ok: vram +184 MiB | prompt 1280.15 t/s | decode 7.63 t/s | 100.1 s
+07:01:22 [4/4] qwen3-1.7b / cpu-t8
+07:02:24       ok: vram +141 MiB | prompt 1383.85 t/s | decode 13.41 t/s | 61.3 s
+07:02:24 DONE. report: report\sweep_20261203_065828.md

@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "kind": "sequence",
+ "state": "done",
+ "phase": "agent",
+ "reason": "",
+ "started": 1796277507.8575387,
+ "sweep_run": "20261203_065828",
+ "agent_run": "20261203_070224",
+ "resumed": 1796277580.972179,
+ "run": "20261203_065827",
+ "heartbeat": 1796277761.2751646,
+ "pid": 53816,
+ "pid_created": 134407511807243142
+}

@@ -1,0 +1,22 @@
+{
+ "schema_version": 1,
+ "kind": "sweep",
+ "state": "done",
+ "phase": "done",
+ "reason": "",
+ "total": 4,
+ "started": 1796277580.97698,
+ "parent": "20261203_065827",
+ "run": "20261203_065828",
+ "heartbeat": 1796277744.4974902,
+ "pid": 53816,
+ "pid_created": 134407511807243142,
+ "warning": null,
+ "current": {
+  "n": 4,
+  "model": "qwen3-1.7b",
+  "config": "cpu-t8"
+ },
+ "job_started": 1796277682.700578,
+ "phase_since": 1796277723.718168
+}

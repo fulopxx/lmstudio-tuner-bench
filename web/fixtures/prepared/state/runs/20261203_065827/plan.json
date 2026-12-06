@@ -1,0 +1,34 @@
+{
+ "schema_version": 1,
+ "kind": "sequence",
+ "sweep": {
+  "grid": "configs\\validate.json",
+  "models": "qwen3-1.7b",
+  "where": null,
+  "options": {
+   "repeats": 2,
+   "gen_tokens": 200,
+   "prompt_lines": 60,
+   "load_timeout": 240,
+   "gen_timeout": 180,
+   "min_free_mib": 3500,
+   "max_util": 30,
+   "busy_retry_s": 90
+  }
+ },
+ "agent": {
+  "model": "qwen3-1.7b",
+  "models": null,
+  "where": null,
+  "tasks": "tasks\\m1.json",
+  "only": "direct-file,chain-2",
+  "repeats": 2,
+  "context": 8192,
+  "temperature": null,
+  "load_timeout": 240,
+  "run_timeout": null,
+  "min_free_mib": 3500,
+  "max_util": 30,
+  "scripted": null
+ }
+}

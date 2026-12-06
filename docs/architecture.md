@@ -505,7 +505,8 @@ and can do no more than the command line (section 1).
 | `web/frontend/src/views/` | One folder per view: overview, machine, models, plan, measure, evaluate, attempt, beginner views |
 | `web/frontend/public/` | Fonts and icons served by the server itself |
 | `web/fixtures/` | Recorded `bench … --json` documents for tests and for the fake command line |
-| `web/tests/` | Server tests, the parity test and the import test; `fake_bench.py`, the fake command line |
+| `web/fixtures/prepared/` | The prepared state the fixtures are recorded on (WEB-53; [testing](testing.md), chapter 4) |
+| `web/tests/` | Server tests, the parity test and the import test; `fake_bench.py`, the fake command line; `record_fixtures.py`, which records the fixtures from the real command line |
 | `web/.runtime/` | Standard output and error of started runs (not in git) |
 
 ### 11.4 Routes
@@ -597,7 +598,7 @@ Without a build (development with the Vite server) there is no header and no che
 | Components | Vitest with React Testing Library | Views and components with recorded documents; every text key in both languages |
 | End to end | Playwright (step F) | The interface with the server and the fake command line, without GPU and LM Studio; not run during a measurement |
 
-Tests name the requirement IDs they cover (roadmap task 25).
+Tests name the requirement IDs they cover (roadmap task 25). How the project is tested and why: [testing](testing.md).
 
 ## 12. Data products of the core and their consumers
 

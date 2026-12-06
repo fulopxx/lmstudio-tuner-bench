@@ -59,6 +59,8 @@ where a model is involved), 🧪 implemented, but a part is verified by offline 
 - End to end: Playwright, with a fake runner and recorded sample results, without a GPU. Not run during measurements.
 - Live GPU tests are separate and started manually (`tests\live_control_test.py`).
 
+How the project is tested and why: [testing](testing.md).
+
 ## 3. Agent harness and failure analysis: initial requirements
 
 The first requirements, written before the harness existed; FA-01 to FA-47 below detail them. ✅ done, 🟡 partly,
@@ -871,7 +873,7 @@ Agreed with the owner on 2026-12-06, after the Export wireframes of the web conc
 | WEB-50 | Every web dependency must be pinned to one exact version in `web/server/requirements.txt` or in `web/frontend/package.json` with its lock file | Dependencies are installed by the owner with pinned versions | review | ✅ (2026-12-03; `web/server/requirements.txt` (17 packages, `pip freeze` equal), `web/frontend/package-lock.json`) |
 | WEB-51 | ECharts may move to a new major version only when the pinned `echarts-for-react` declares support for that version in its peer dependency range | `echarts-for-react` follows ECharts major versions with a delay ([architecture](architecture.md), section 11.1, decision 5) | review | ✅ (2026-12-03; `echarts` 6.1.0 with `echarts-for-react` 3.1.0 (peer range up to ^6)) |
 | WEB-52 | The server tests and the end-to-end tests must run against a fake command line that answers from recorded documents, without GPU and LM Studio | The web tests can run during development and in CI (CI-07) | test | 🟡 (2026-12-03; server tests with `web/tests/fake_bench.py`; the end-to-end tests come in step F) |
-| WEB-53 | The recorded documents of WEB-52 must be produced by a script that runs the real command line on prepared state files | The answers of the fake cannot drift from the real `--json` output unnoticed | review | ⚪ |
+| WEB-53 | The recorded documents of WEB-52 must be produced by a script that runs the real command line on prepared state files | The answers of the fake cannot drift from the real `--json` output unnoticed | test | ✅ (2026-12-06; `web/tests/record_fixtures.py` records ten fixtures from the real command line on `web/fixtures/prepared/`, six are hand-written with their reasons; `web/tests/test_fixtures.py` fails on a recorded fixture that differs, on an unclassified fixture and on a machine path in the prepared state; [testing](testing.md), chapter 4) |
 
 **Interface coverage** (for every graphical interface: the web interface now, the secondary panel of roadmap step L later)
 
