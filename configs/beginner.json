@@ -1,0 +1,20 @@
+{
+  "comment": "Beginner grid: one model at three context lengths (4096, 8192 and 16384), every other load setting at the sample defaults of quick.json. No model list: pass --models or --where. Run with --repeats 3.",
+  "defaults": {
+    "context_length": 4096,
+    "offload_ratio": 1,
+    "flash_attention": true,
+    "eval_batch_size": 2048,
+    "physical_batch_size": 512,
+    "parallel": 1,
+    "offload_kv_cache_to_gpu": true,
+    "threads": 8,
+    "kv_quant": null,
+    "unified_kv": true
+  },
+  "configs": [
+    { "id": "ctx4k" },
+    { "id": "ctx8k", "context_length": 8192 },
+    { "id": "ctx16k", "context_length": 16384 }
+  ]
+}

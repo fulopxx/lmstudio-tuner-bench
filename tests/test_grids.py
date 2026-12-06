@@ -114,3 +114,25 @@ class GridsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BeginnerGridTest(unittest.TestCase):
+    """WEB-34: the beginner grid of the repository (configs/beginner.json), read from the real file."""
+
+    def setUp(self):
+        self.grid = json.loads((Path(__file__).resolve().parent.parent / "configs" / "beginner.json")
+                               .read_text(encoding="utf-8"))
+
+    def test_valid_grid_with_three_context_lengths(self):
+        self.assertIsNone(sweep.grid_problem(self.grid))
+        jobs = sweep.build_jobs(self.grid, ["m"], {"m": {"paramsString": "8B"}})
+        self.assertEqual([j["settings"]["context_length"] for j in jobs], [4096, 8192, 16384])
+
+    def test_only_the_context_length_differs(self):
+        jobs = sweep.build_jobs(self.grid, ["m"], {"m": {"paramsString": "8B"}})
+        rest = [{k: v for k, v in j["settings"].items() if k != "context_length"} for j in jobs]
+        self.assertEqual(rest[0], rest[1])
+        self.assertEqual(rest[0], rest[2])
+
+    def test_no_model_list(self):
+        self.assertNotIn("models", self.grid)
