@@ -14,7 +14,7 @@ import bench  # noqa: E402
 from bench.cli import main as cli  # noqa: E402
 from bench.core import machine, progress  # noqa: E402
 
-TOP_LEVEL = ["run", "status", "pause", "stop", "resume", "evaluate", "check", "rules", "runs", "grids", "close", "sequence", "agent",
+TOP_LEVEL = ["run", "status", "pause", "stop", "resume", "evaluate", "check", "export", "rules", "runs", "grids", "close", "sequence", "agent",
              "models", "commands"]
 
 

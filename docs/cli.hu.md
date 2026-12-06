@@ -8,7 +8,7 @@ A `bench` 0.2.0 parancsai és opciói (harness 0.3.0). A `tools/make_cli_docs.py
 
 measure and compare local LLMs in LM Studio: speed sweeps over load settings, an agent harness and the model registry
 
-Alparancsok: `bench run`, `bench status`, `bench pause`, `bench stop`, `bench resume`, `bench evaluate`, `bench check`, `bench rules`, `bench runs`, `bench grids`, `bench close`, `bench sequence`, `bench agent`, `bench models`, `bench commands`
+Alparancsok: `bench run`, `bench status`, `bench pause`, `bench stop`, `bench resume`, `bench evaluate`, `bench check`, `bench export`, `bench rules`, `bench runs`, `bench grids`, `bench close`, `bench sequence`, `bench agent`, `bench models`, `bench commands`
 
 | Opció | Érték | Alapérték | Leírás |
 |---|---|---|---|
@@ -98,6 +98,22 @@ the machine check of a run, without measuring (IF-20)
 |---|---|---|---|
 | `--min-free-mib` | `MIN_FREE_MIB` (int) | `3500` | free VRAM in MiB the machine check requires |
 | `--max-util` | `MAX_UTIL` (int) | `30` | GPU load in percent above which the machine check fails |
+| `--json` | — | — | print the result as one JSON document (IF-01) |
+
+## bench export
+
+the tables of one or more runs as xlsx, csv, md or json (EX-01)
+
+| Opció | Érték | Alapérték | Leírás |
+|---|---|---|---|
+| `runs` | `runs` (str) | — | run ids (see `bench runs`); a sequence id stands for its two runs |
+| `--format` | `FORMAT` (str) | — | the file format |
+| `--out` | `OUT` (str) | a new folder report/export_<time> | the folder to write into |
+| `--lang` | `LANG` (str) | — | language of the summary text (xlsx and md only; default en) |
+| `--with-events` | — | — | also export the events of the traces (large) |
+| `--in-tokens` | `IN_TOKENS` (int) | `2000` | prompt tokens of the request the estimated seconds refer to |
+| `--out-tokens` | `OUT_TOKENS` (int) | `500` | generated tokens of the request the estimated seconds refer to |
+| `--list-formats` | — | — | list the formats with their availability instead of exporting |
 | `--json` | — | — | print the result as one JSON document (IF-01) |
 
 ## bench rules

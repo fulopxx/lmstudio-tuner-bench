@@ -9,6 +9,7 @@
   bench stop [--now]       exit; can be resumed later, also after a reboot
   bench evaluate [--run]   rank the configurations of a finished sweep (offline)
   bench check              the machine check of a run, without measuring (exit code 1 if a run could not start)
+  bench export <run>...    the tables of runs as xlsx, csv, md or json (EX-01)
   bench rules              every failure rule with its English and Hungarian description
   bench runs               every sweep and agent run with its state
   bench close <run>        mark an unfinished run as closed; it stays readable, it is never resumed
@@ -31,7 +32,7 @@ import time
 from pathlib import Path
 
 from bench import __version__
-from bench.core import agent, check, failures, machine, progress, runs, sequence, sweep
+from bench.core import agent, check, export, failures, machine, progress, runs, sequence, sweep
 from bench.core import models as registry
 from bench.core.progress import CoreError
 from bench.core.smoke import StepError
@@ -267,6 +268,27 @@ def cmd_check(a):
     return code
 
 
+def cmd_export(a):
+    if a.list_formats:
+        result = export.formats()
+        if a.json:
+            return out_json(result)
+        for f in result["formats"]:
+            note = "" if f["available"] else f"  NOT available: {f['reason']}" + (f"; install: {f['install']}" if f["install"] else "")
+            print(f"{f['format']:<5}{note}")
+        return 0
+    if not a.runs or not a.format:
+        raise CoreError("give at least one run id and --format (or --list-formats)")
+    result = export.export(a.runs, a.format, a.out, a.lang, a.with_events, a.in_tokens, a.out_tokens)
+    if a.json:
+        return out_json(result)
+    if result["partial"]:
+        say("note: at least one run is not finished; the export marks its results as partial")
+    for f in result["files"]:
+        print(f"{f['path']}  ({f['table']}, {f['bytes']} bytes)")
+    return 0
+
+
 def cmd_rules(a):
     result = failures.rules_listing()
     if a.json:
@@ -355,6 +377,18 @@ def add_sweep_commands(sub):
     e.add_argument("--no-write", action="store_true", help="print the evaluation without writing the report file")
     c = command(sub, "check", "the machine check of a run, without measuring (IF-20)")
     add_check_options(c)
+    x = command(sub, "export", "the tables of one or more runs as xlsx, csv, md or json (EX-01)")
+    x.add_argument("runs", nargs="*", help="run ids (see `bench runs`); a sequence id stands for its two runs")
+    x.add_argument("--format", choices=export.FORMATS, help="the file format")
+    option(x, "--out", help="the folder to write into", rule="a new folder report/export_<time>")
+    x.add_argument("--lang", choices=export.LANGS, help="language of the summary text (xlsx and md only; default en)")
+    x.add_argument("--with-events", action="store_true", help="also export the events of the traces (large)")
+    x.add_argument("--in-tokens", type=int, default=2000,
+                   help="prompt tokens of the request the estimated seconds refer to")
+    x.add_argument("--out-tokens", type=int, default=500,
+                   help="generated tokens of the request the estimated seconds refer to")
+    x.add_argument("--list-formats", action="store_true",
+                   help="list the formats with their availability instead of exporting")
     command(sub, "rules", "every failure rule with its English and Hungarian description (IF-66)")
     command(sub, "runs", "every sweep, agent run and sequence with its state (IF-21, IF-42)")
     command(sub, "grids", "every grid file of configs/ with its number of jobs, or why a run would refuse it (WEB-32)")
@@ -908,7 +942,7 @@ def main(argv=None):
     a = bench_parser().parse_args(argv)
     json_mode(a)
     commands = {"run": cmd_run, "resume": cmd_resume, "status": cmd_status, "evaluate": cmd_evaluate,
-                "pause": cmd_control, "stop": cmd_control, "check": cmd_check, "rules": cmd_rules, "runs": cmd_runs, "close": cmd_close,
+                "pause": cmd_control, "stop": cmd_control, "check": cmd_check, "rules": cmd_rules, "export": cmd_export, "runs": cmd_runs, "close": cmd_close,
                 "grids": cmd_grids, "sequence": cmd_sequence, "commands": cmd_commands}
     try:
         return commands[a.cmd](a)

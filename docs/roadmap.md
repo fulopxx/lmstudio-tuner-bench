@@ -24,7 +24,7 @@ Status: ✅ **done** (verified by running), 🟡 **partial**, 🔵 **in progress
 | 8 | Tool timeout behaviour as a **model capability**: no endless retrying, stops after a limit and tells the user | 🟡 partial (M1 tasks with a tool timeout and a transient error: whether the model reports the problem or retries; endless retrying shows as `loop`; a limit set by the model itself is not measured) |
 | 9 | Skill use: picking the right skill, following its steps and prohibitions | ⚪ open |
 | 10 | Narrowly scoped frontier-model grading in the final round | ⚪ open (decision pending) |
-| 11 | Web UI and dashboard; a simple Excel evaluation sheet with Excel charts. The workbook and the other export formats: [requirements](requirements.md), section 13 (EX-01 to EX-21, agreed 2026-12-05) | ⚪ open |
+| 11 | Web UI and dashboard; a simple Excel evaluation sheet with Excel charts. The workbook and the other export formats: [requirements](requirements.md), section 13 (EX-01 to EX-21, agreed 2026-12-05); `bench export` writes csv, md and json since 2026-12-06, the xlsx workbook follows | ⚪ open |
 | 12 | Show and measure the browser's GPU usage | ⚪ open |
 | 13 | Project shareable on git | ✅ done (public on GitHub since 2026-11-27) |
 | 14 | Secondary NiceGUI control panel | ⚪ open, low priority |

@@ -24,7 +24,7 @@ bias-vizsgálat, feladatkészletek, core és eredményformátum, vezérlő inter
 | 8 | Tool-timeout viselkedés mint **modellképesség**: nem próbálkozik végtelenül, idő után leáll és jelez a felhasználónak | 🟡 részben (M1 feladatok tool-timeouttal és átmeneti hibával: jelzi-e a modell a problémát, vagy újrapróbálja; a végtelen próbálkozás `loop`-ként látszik; a modell által magának szabott korlátot nem mérjük) |
 | 9 | Skill-használat: megfelelő skill kiválasztása, lépések és tiltások betartása | ⚪ nyitott |
 | 10 | Szűk körű frontier pontozás a döntő körben | ⚪ nyitott (döntés függőben) |
-| 11 | Webes felület és dashboard; egyszerű Excel-értékelő táblázat Excel-grafikonokkal. A munkafüzet és a többi exportformátum: [követelmények](requirements.hu.md), 13. pont (EX-01–EX-21, egyeztetve 2026-12-05-én) | ⚪ nyitott |
+| 11 | Webes felület és dashboard; egyszerű Excel-értékelő táblázat Excel-grafikonokkal. A munkafüzet és a többi exportformátum: [követelmények](requirements.hu.md), 13. pont (EX-01–EX-21, egyeztetve 2026-12-05-én); a `bench export` 2026-12-06 óta csv, md és json formátumot ír, az xlsx munkafüzet következik | ⚪ nyitott |
 | 12 | Böngésző GPU-használatának jelzése és mérése | ⚪ nyitott |
 | 13 | Gitre megosztható projekt | ✅ kész (2026-11-27 óta publikus a GitHubon) |
 | 14 | Másodlagos NiceGUI irányítófelület | ⚪ nyitott, alacsony prioritás |

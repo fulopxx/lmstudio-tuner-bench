@@ -95,6 +95,7 @@ Run the sweep in one terminal (live log) and control it from another.
 | `.\bench run --grid configs\quick.json` | A given grid file (models and configurations), here the sample one |
 | `.\bench check` | The machine check of a run without measuring: LM Studio answers, no foreign model loaded, free VRAM, GPU load, runtime, harness, no active run |
 | `.\bench rules` | Every failure rule with its English and Hungarian description (`--json` for programs) |
+| `.\bench export <run> --format csv` | The tables of a run as csv, md or json files (xlsx follows); `--list-formats` shows what is available |
 | `.\bench status --watch` | Live status (refreshes every 3 s, Ctrl+C leaves the view only) |
 | `.\bench status --jobs` | Every job with number and state |
 | `.\bench status --run <id>` | The state of a given run, active or not (ids: `bench runs`) |

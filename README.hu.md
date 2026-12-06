@@ -99,6 +99,7 @@ Egyik terminálban a futtatás (élő napló), a másikban a vezérlés.
 | `.\bench run --grid configs\quick.json` | Megadott rácsfájl (modellek és konfigurációk), itt a minta |
 | `.\bench check` | Egy futás gépellenőrzése mérés nélkül: válaszol-e a LM Studio, nincs-e idegen modell betöltve, szabad VRAM, GPU-terhelés, runtime, harness, nincs-e aktív futás |
 | `.\bench rules` | Minden hibaszabály angol és magyar leírással (`--json` programoknak) |
+| `.\bench export <run> --format csv` | Egy futás táblái csv, md vagy json fájlokban (az xlsx következik); a `--list-formats` megmutatja, mi érhető el |
 | `.\bench status --watch` | Élő státusz (3 s-onként frissül, a Ctrl+C csak a nézetből lép ki) |
 | `.\bench status --jobs` | Minden job sorszámmal és állapottal |
 | `.\bench status --run <id>` | Egy megadott futás állapota, akár aktív, akár nem (azonosítók: `bench runs`) |
