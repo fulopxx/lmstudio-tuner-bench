@@ -4,21 +4,75 @@
 
 Hogyan teszteljük a projektet, és miért így: az alapelvek, a tesztrétegek, mit futtat a CI, hogyan helyettesítik a
 webes tesztek a parancssort, hogyan végezzük és rögzítjük az élő ellenőrzéseket, és hogyan kötődnek a tesztek a
-követelményekhez. Elkezdve 2026-12-06-án. A 4. fejezet kész; a többi fejezet még megírandó. A terv eszközválasztásai
-a [követelmények](requirements.hu.md) 2. pontjában, a webes tesztrétegek az [architektúra](architecture.hu.md) 11.8
-pontjában vannak.
+követelményekhez. Elkezdve 2026-12-06-án. A terv eszközválasztásai a [követelmények](requirements.hu.md) 2. pontjában, a webes
+tesztrétegek az [architektúra](architecture.hu.md) 11.8 pontjában vannak.
 
 ## 1. Cél és alapelvek
 
-Még megírandó.
+A tesztek egy kérdésre felelnek: elront-e egy változtatás valamit, ami működött? Erre bármely gépen válaszolnak, a
+GPU és a mérésre használt LM Studio telepítés nélkül is. Amire nem tudnak válaszolni, azt az élő ellenőrzések (5.
+fejezet) vizsgálják, és nem igazoltként van feljegyezve.
+
+- **Alapból offline.** Minden teszt, amit a CI futtat, GPU, LM Studio és élő mérés nélkül fut (CI-07). A modellt
+  szkriptelt válaszok, a futást rögzített eredmények helyettesítik.
+- **Rejtett függőség nélkül.** A teszt nem olvas olyan fájlt, amely nincs a repositoryban: sem helyi beállítást, sem
+  valódi futások eredményét (CI-14). Az ügynök-harnesst indító teszt a CI-ben elbukik, nem kimarad, ha a harness nem
+  indul (CI-08).
+- **Az élő ellenőrzések kézi indításúak.** A valódi modellel végzett ellenőrzést kézzel indítjuk, kis modellen, és soha
+  nem fut mérés közben, mert megváltoztatná a mérést.
+- **Minden állapot jelölt.** Egy követelményt teszt, élő ellenőrzés, átnézés vagy mérés igazol; ami csak offline
+  tesztelt, az jelölt és az „élesben nem kipróbált” sorokban szerepel, így a zöld tesztfutást sosem olvassuk úgy, hogy
+  „működik a valódi gépen”.
+- **A dokumentumokat is teszteljük.** Minden dokumentum angol és magyar változatának ugyanolyan szerkezetűnek kell
+  lennie, a parancssor felületét pedig magából a parancssorból olvassuk ki.
 
 ## 2. Tesztrétegek
 
-Még megírandó.
+### 2.1 A rétegek
+
+| Réteg | Eszköz | Hol | Mit véd | CI-feladat |
+|---|---|---|---|---|
+| Core és parancssor | `unittest` | `tests/` | A sweepek, futások, állapot, vezérlés, eredmények, hibaszabályok és az export logikája; a JSON-kimenet és sémaverziói; az önleíró parancssor | `test` |
+| Ügynök-harness, Python oldal | `unittest` szkriptelt modellválaszokkal | `tests/test_agent*.py` | Az ügynök futása, a trace-ek és a kísérletek újraépítése megölt harness után | `test` |
+| Ügynök-harness, TypeScript | `node --test`, `tsc` | `harness/` | A konfiguráció betöltése, az ügynökhurok; a típusellenőrzés | `test` |
+| Dokumentumpárok | `unittest` | `tests/test_doc_pairs.py` | Az angol és a magyar dokumentum ugyanolyan szerkezete | `test` |
+| Webszerver | `unittest` a FastAPI tesztkliensével | `web/tests/test_server.py`, `web/tests/test_exports.py` | Útvonalak, hibaleképezés, kérésellenőrzések; a parancssort hamis helyettesíti (4. fejezet) | `web` |
+| Paritás és lefedettség | `unittest` | `web/tests/test_parity.py`, `web/tests/test_coverage.py` | Minden útvonal létező parancsot és csak annak opcióit nevezi meg; a `web/` nem importálja a core-t; minden parancs és opció be van sorolva (WEB-54–WEB-56) | `web` |
+| Fixture-ök | `unittest` | `web/tests/test_fixtures.py` | A rögzített dokumentumok megegyeznek a valódi parancssor válaszaival (WEB-53) | `web` |
+| Felületkomponensek | Vitest React Testing Library-vel, `tsc` | `web/frontend/` | Nézetek és komponensek rögzített dokumentumokkal; minden szöveg mindkét nyelven | `web` |
+| Élő teszt | kézzel indított szkript | `tests/live_control_test.py` | Szüneteltetés, folytatás és leállítás valódi modellen; utána a gép tiszta | nincs |
+
+![Tesztrétegek és a CI-feladat, amely futtatja őket](img/testing_layers.hu.svg)
+
+### 2.2 Amit egy réteg nem igazol
+
+- A szerverteszt azt igazolja, hogy a szerver helyesen kezel egy dokumentumot, azt nem, hogy a core még ezt a
+  dokumentumot írja ki; ezt a rést a fixture-ellenőrzés zárja (4.5 pont).
+- Az offline tesztek a logikát igazolják szkriptelt válaszok mellett, azt nem, hogyan viselkedik az LM Studio és egy
+  valódi modell; erre valók az élő ellenőrzések.
+- A komponenstesztek tesztkörnyezetben renderelnek, nem a felhasználó böngészőjében; a külalakot kézzel nézzük meg.
+- Az élő teszt fájlját a CI tesztkeresése nem találja meg: a neve nem `test`-tel kezdődik.
 
 ## 3. CI
 
-Még megírandó.
+### 3.1 A feladatok
+
+A GitHub Actions minden pushnál és minden pull requestnél két feladatot futtat (CI-01, CI-02), a GitHub által
+üzemeltetett Windows futtatón, titkok nélkül és csak olvasási joggal a repositoryhoz (CI-06, CI-12). A futás 20 perc
+után leáll (CI-13).
+
+| Feladat | Mit futtat | Csomagok |
+|---|---|---|
+| `test` | A `tests/` összes Python tesztje (a dokumentumpárokkal együtt), a harness tesztjei és a harness típusellenőrzése | Harness: a lock fájlból, telepítő szkriptek nélkül; az opcionális export-csomag: a `requirements.txt`-ből, pontosan |
+| `web` | A `web/tests/` webszerver-tesztjei (a paritás, a lefedettség és a fixture-ellenőrzés is), a felület típusellenőrzése és tesztjei | Szerver: pontosan a `web/server/requirements.txt`-ből; felület: a lock fájlból, telepítő szkriptek nélkül |
+
+### 3.2 Rögzített verziók és amit a CI nem csinál
+
+- A futtató image, a Python, a Node.js és minden action rögzített, az actionök commit hash szerint, így egy eredmény
+  commit nélkül nem változik (CI-10).
+- A CI soha nem futtat élő tesztet, próbát, sweepet vagy valódi modellel végzett ügynökfutást (CI-07).
+- A zöld CI-futás azt mondja, hogy az offline tesztek tiszta checkouton átmennek; az 5. fejezet élő ellenőrzéseiről
+  nem mond semmit.
 
 ## 4. A webes tesztek hamis parancssora és a fixture-ök
 
@@ -35,7 +89,7 @@ nem számol: minden hívásra egy korábban felvett dokumentummal válaszol (WEB
 | Valódi használat | böngésző → webszerver → `bench <parancs> --json` → core → állapot- és eredményfájlok |
 | Szervertesztek | teszt → webszerver → `fake_bench.py` → egy fixture a `web/fixtures/` mappából |
 
-Ábra (megrajzolandó): a két lánc egymás mellett.
+![Valódi használat és szervertesztek egymás mellett](img/testing_chains.hu.svg)
 
 ### 4.2 Fixture-ök
 
@@ -83,9 +137,7 @@ a checkouttól függne.
 `bench agent tasks`, abszolút útvonalat írnak ki), ahhoz viszonyítva, `/` jellel íródik. Különben a fixture a rögzítő
 gép és az ideiglenes mappa útvonalát tartalmazná.
 
-Ábra (megrajzolandó): az előkészített állapot és a bemásolt kód egy ideiglenes mappában → valódi `bench` → a szkript
-megírja a fixture-öket, vagy a `--check` móddal összehasonlítja és eltérésnél elbukik; mellette a kézzel írt
-fixture-ök az okukkal.
+![A fixture-ök rögzítése a valódi parancssorból](img/testing_recording.hu.svg)
 
 ### 4.4 Kézzel írt fixture-ök
 
@@ -126,8 +178,46 @@ Ha az ellenőrzés egy core-változás után bukik el:
 
 ## 5. Élő ellenőrzések
 
-Még megírandó.
+### 5.1 Mikor és hogyan
+
+Élő ellenőrzés akkor kell, ha egy változtatás olyat érint, amit az offline tesztek csak utánoznak: az LM Studiót, a
+GPU-t, a valódi harnesst valódi modellel, vagy egy valódi leállítást és folytatást. Kézzel indítjuk, kis modellen, és
+nem mérés közben. A legutóbbi élő ellenőrzések `qwen3-1.7b` modellt használtak; a vezérlési teszt egy nagyon kicsit.
+
+### 5.2 Az élő vezérlési teszt
+
+A `tests/live_control_test.py` úgy vezérli a parancssort, ahogy egy felhasználó: szüneteltetés, folytatás, leállítás és
+újabb folytatás valódi modellen, néhány perc GPU-idővel. Minden átmenet után ellenőrzi, hogy a gép tiszta: nincs
+betöltött modell, és az LM Studio konfigurációs mappája bájtra azonos a teszt előtti állapottal.
+
+### 5.3 Ami nincs kipróbálva, annak feljegyzése
+
+- Minden élesben ki nem próbált utat feljegyzünk a roadmapba, a „Stabilitás és tesztelés” szakasz „Élesben nem
+  kipróbált” soraiba (sweep, ügynök-harness, sequence, webes export).
+- Egy sor megmondja, mit fednek csak offline tesztek, és ha valamit éles próbáltunk, akkor melyik napon és melyik
+  modellel.
+- Ha egy élő ellenőrzés sikeres, az út kikerül a sorból, és a követelmény Állapot oszlopa változik (6. fejezet).
 
 ## 6. Követelmények és tesztek
 
-Még megírandó.
+### 6.1 Követelményazonosítók
+
+A követelményeknek azonosítójuk van a [követelményekben](requirements.hu.md) (például `CI-07`, `WEB-53`, `EX-16`). A
+teszt a leírásában megnevezi, mely azonosítókat fedi le, így a követelménytől a tesztjeihez és vissza lehet jutni. Az
+új követelmények megmondják, hogyan igazolhatók: `test`, `live`, `review` vagy `measurement`.
+
+### 6.2 Az Állapot oszlop
+
+A követelmények Állapot oszlopa azt mutatja, mennyire megvalósított és igazolt egy követelmény, ami nem azonos a
+roadmap-feladat állapotával:
+
+- ✅ megvalósítva és igazolva, élesben, ahol modell érintett;
+- 🧪 megvalósítva, de egy részét csak offline tesztek igazolják (a megjegyzés mondja meg, melyiket);
+- 🟡 részben megvalósítva;
+- ⚪ nincs megvalósítva.
+
+### 6.3 Még nincs megépítve
+
+A roadmap 25. feladata egy szkriptet tervez, amely felépíti a nyomonkövethetőségi mátrixot (követelmény → tesztek →
+offline, élő, nem fedett), és elbukik ismeretlen azonosítónál vagy olyannál, amely a két nyelvben eltér. Amíg nincs
+meg, a tesztekben lévő azonosítókat kézzel tartjuk karban.

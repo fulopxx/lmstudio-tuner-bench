@@ -723,13 +723,148 @@ def web_control(lang):
     return _sequence_diagram(t["title"], t["actors"], t["steps"], WEB_SEQ_LEGEND[lang])
 
 
+TESTING_TEXT = {
+    "en": {
+        "layers_title": "Test layers and the CI job that runs them",
+        "layers": [("Core and CLI tests", "unittest, tests/"),
+                   ("Document pairs", "unittest, tests/test_doc_pairs.py"),
+                   ("Agent harness", "node --test and tsc, harness/"),
+                   ("Web server, parity, fixtures", "unittest, web/tests/"),
+                   ("Interface components", "Vitest and tsc, web/frontend/"),
+                   ("Live tests", "tests/live_control_test.py")],
+        "jobs": [("CI job test", "no GPU, no LM Studio"), ("CI job web", "no GPU, no LM Studio"),
+                 ("manual, with GPU", "never in CI, never during a sweep")],
+        "chains_title": "Real use and server tests side by side",
+        "real": "Real use", "tests": "Server tests",
+        "real_chain": [("browser", None), ("web server", None), ("bench", "<command> --json"), ("core", None),
+                       ("state files", "and result files")],
+        "test_chain": [("test", None), ("web server", None), ("fake_bench.py", None), ("fixture", "web/fixtures/")],
+        "rec_title": "Recording the fixtures from the real command line (WEB-53)",
+        "temp": "temporary folder", "code": ("tracked code", "bench/, configs/, tasks/, harness/"),
+        "prep": ("prepared state", "web/fixtures/prepared/"), "real_bench": ("real bench", "bench ... --json"),
+        "writes": ("web/fixtures/*.json", "writes the fixtures"),
+        "check": ("--check", "fails on a difference (CI job web)"),
+        "hand": ("HAND_WRITTEN", "hand-written fixtures, listed with their reason"),
+    },
+    "hu": {
+        "layers_title": "Tesztrétegek és a CI-feladat, amely futtatja őket",
+        "layers": [("Core- és CLI-tesztek", "unittest, tests/"),
+                   ("Dokumentumpárok", "unittest, tests/test_doc_pairs.py"),
+                   ("Ügynök-harness", "node --test és tsc, harness/"),
+                   ("Webszerver, paritás, fixture-ök", "unittest, web/tests/"),
+                   ("Felületkomponensek", "Vitest és tsc, web/frontend/"),
+                   ("Élő tesztek", "tests/live_control_test.py")],
+        "jobs": [("CI test feladat", "nincs GPU, nincs LM Studio"), ("CI web feladat", "nincs GPU, nincs LM Studio"),
+                 ("kézi, GPU-val", "soha nem CI-ban, mérés közben sem")],
+        "chains_title": "Valódi használat és szervertesztek egymás mellett",
+        "real": "Valódi használat", "tests": "Szervertesztek",
+        "real_chain": [("böngésző", None), ("webszerver", None), ("bench", "<parancs> --json"), ("core", None),
+                       ("állapotfájlok", "és eredményfájlok")],
+        "test_chain": [("teszt", None), ("webszerver", None), ("fake_bench.py", None), ("fixture", "web/fixtures/")],
+        "rec_title": "A fixture-ök rögzítése a valódi parancssorból (WEB-53)",
+        "temp": "ideiglenes mappa", "code": ("követett kód", "bench/, configs/, tasks/, harness/"),
+        "prep": ("előkészített állapot", "web/fixtures/prepared/"), "real_bench": ("valódi bench", "bench ... --json"),
+        "writes": ("web/fixtures/*.json", "megírja a fixture-öket"),
+        "check": ("--check", "eltérésnél elbukik (CI web feladat)"),
+        "hand": ("HAND_WRITTEN", "kézzel írt fixture-ök, az okukkal felsorolva"),
+    },
+}
+
+
+def _svg_head(w, h, title):
+    return [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
+        f'role="img" aria-label="{escape(title)}" font-family="Segoe UI, Arial, sans-serif">',
+        f'<rect width="{w}" height="{h}" fill="#ffffff"/>',
+        '<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" '
+        'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>',
+        f'<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">{escape(title)}</text>',
+    ]
+
+
+def _arrow(x1, y1, x2, y2, dashed=False):
+    dash = ' stroke-dasharray="5 4"' if dashed else ""
+    return (f'<path d="M{x1},{y1} L{x2},{y2}" fill="none" stroke="#495057" stroke-width="1.5"{dash} '
+            'marker-end="url(#a)"/>')
+
+
+def testing_layers(lang):
+    t = TESTING_TEXT[lang]
+    out = _svg_head(800, 410, t["layers_title"])
+    ys = [60 + 58 * i for i in range(6)]
+    for y, (name, sub) in zip(ys, t["layers"]):
+        out += _box(30, y, 400, 46, name, sub, mono=False, fill="#f1f8ff", stroke="#1c7ed6")
+    # jobs: test (layers 0-2), web (layers 3-4), manual (layer 5)
+    spans = [(ys[0], ys[2] + 46, "#d0ebff", "#1c7ed6"), (ys[3], ys[4] + 46, "#d3f9d8", "#2f9e44"),
+             (ys[5], ys[5] + 46, "#fff3bf", "#f08c00")]
+    for (top, bottom, fill, stroke), (name, sub) in zip(spans, t["jobs"]):
+        mid = (top + bottom) / 2
+        out += _box(520, top, 250, bottom - top, name, sub, mono=False, fill=fill, stroke=stroke) \
+            if bottom - top <= 50 else _box_centered(520, top, 250, bottom - top, name, sub, fill, stroke)
+    for i, y in enumerate(ys):
+        job = 0 if i < 3 else 1 if i < 5 else 2
+        top, bottom = spans[job][0], spans[job][1]
+        target = min(max(y + 23, top + 12), bottom - 12)
+        out.append(_arrow(430, y + 23, 518, target, dashed=(job == 2)))
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+def _box_centered(x, y, w, h, title, sub, fill, stroke):
+    """A tall box with its two lines in the middle."""
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>',
+           f'<text x="{x + w / 2}" y="{y + h / 2 - 2}" text-anchor="middle" font-size="14" font-weight="600" '
+           f'fill="#212529">{escape(title)}</text>',
+           f'<text x="{x + w / 2}" y="{y + h / 2 + 16}" text-anchor="middle" font-size="11" fill="#495057">'
+           f'{escape(sub)}</text>']
+    return out
+
+
+def testing_chains(lang):
+    t = TESTING_TEXT[lang]
+    out = _svg_head(800, 300, t["chains_title"])
+    cols = [25 + 152 * i for i in range(5)]
+    w = 130
+    for label, y, chain in ((t["real"], 62, t["real_chain"]), (t["tests"], 192, t["test_chain"])):
+        out.append(f'<text x="25" y="{y}" font-size="13" font-weight="600" fill="#1d4ed8">{escape(label)}</text>')
+        for i, (name, sub) in enumerate(chain):
+            out += _box(cols[i], y + 12, w, 56, name, sub, mono=name.endswith(".py") or name == "bench",
+                        fill="#f1f8ff", stroke="#1c7ed6")
+            if i:
+                out.append(_arrow(cols[i - 1] + w, y + 40, cols[i] - 2, y + 40))
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+def testing_recording(lang):
+    t = TESTING_TEXT[lang]
+    out = _svg_head(800, 470, t["rec_title"])
+    out.append('<rect x="20" y="52" width="260" height="206" rx="10" fill="#f8f9fa" stroke="#868e96" '
+               'stroke-width="1.5" stroke-dasharray="5 4"/>')
+    out.append(f'<text x="34" y="74" font-size="13" font-weight="600" fill="#495057">{escape(t["temp"])}</text>')
+    out += _box(35, 88, 230, 56, t["code"][0], t["code"][1], mono=False, fill="#ffffff", stroke="#1c7ed6")
+    out += _box(35, 168, 230, 56, t["prep"][0], t["prep"][1], mono=False, fill="#ffffff", stroke="#1c7ed6")
+    out += _box(320, 110, 170, 70, t["real_bench"][0], t["real_bench"][1], mono=False, fill="#d0ebff", stroke="#1c7ed6")
+    out += _box(530, 110, 230, 70, "record_fixtures.py", "web/tests/", fill="#d0ebff", stroke="#1c7ed6")
+    out.append(_arrow(280, 145, 318, 145))
+    out.append(_arrow(490, 145, 528, 145))
+    out += _box(300, 250, 230, 62, t["writes"][0], t["writes"][1], fill="#d3f9d8", stroke="#2f9e44")
+    out += _box(555, 250, 215, 62, t["check"][0], t["check"][1], fill="#ffe3e3", stroke="#e03131")
+    out.append(_arrow(600, 180, 440, 248))
+    out.append(_arrow(690, 180, 660, 248))
+    out += _box(20, 380, 420, 60, t["hand"][0], t["hand"][1], fill="#fff9db", stroke="#f08c00", dashed=True)
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for lang, suffix in (("en", ""), ("hu", ".hu")):
         for name, build in (("run_states", run_states), ("structure", structure), ("control", control),
                             ("sequence_states", sequence_states), ("web_components", web_components),
                             ("web_start", web_start), ("web_control", web_control),
-                            ("data_flow", data_flow)):
+                            ("data_flow", data_flow), ("testing_layers", testing_layers),
+                            ("testing_chains", testing_chains), ("testing_recording", testing_recording)):
             p = OUT / f"{name}{suffix}.svg"
             p.write_text(build(lang), encoding="utf-8")
             print("written", p)

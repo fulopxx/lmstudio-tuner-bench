@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" width="800" height="410" role="img" aria-label="Tesztrétegek és a CI-feladat, amely futtatja őket" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="410" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">Tesztrétegek és a CI-feladat, amely futtatja őket</text>
+<rect x="30" y="60" width="400" height="46" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="230.0" y="77" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Core- és CLI-tesztek</text>
+<text x="230.0" y="95" text-anchor="middle" font-size="11" fill="#495057">unittest, tests/</text>
+<rect x="30" y="118" width="400" height="46" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="230.0" y="135" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Dokumentumpárok</text>
+<text x="230.0" y="153" text-anchor="middle" font-size="11" fill="#495057">unittest, tests/test_doc_pairs.py</text>
+<rect x="30" y="176" width="400" height="46" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="230.0" y="193" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Ügynök-harness</text>
+<text x="230.0" y="211" text-anchor="middle" font-size="11" fill="#495057">node --test és tsc, harness/</text>
+<rect x="30" y="234" width="400" height="46" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="230.0" y="251" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Webszerver, paritás, fixture-ök</text>
+<text x="230.0" y="269" text-anchor="middle" font-size="11" fill="#495057">unittest, web/tests/</text>
+<rect x="30" y="292" width="400" height="46" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="230.0" y="309" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Felületkomponensek</text>
+<text x="230.0" y="327" text-anchor="middle" font-size="11" fill="#495057">Vitest és tsc, web/frontend/</text>
+<rect x="30" y="350" width="400" height="46" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="230.0" y="367" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Élő tesztek</text>
+<text x="230.0" y="385" text-anchor="middle" font-size="11" fill="#495057">tests/live_control_test.py</text>
+<rect x="520" y="60" width="250" height="162" rx="8" fill="#d0ebff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="645.0" y="139.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">CI test feladat</text>
+<text x="645.0" y="157.0" text-anchor="middle" font-size="11" fill="#495057">nincs GPU, nincs LM Studio</text>
+<rect x="520" y="234" width="250" height="104" rx="8" fill="#d3f9d8" stroke="#2f9e44" stroke-width="1.5"/>
+<text x="645.0" y="284.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">CI web feladat</text>
+<text x="645.0" y="302.0" text-anchor="middle" font-size="11" fill="#495057">nincs GPU, nincs LM Studio</text>
+<rect x="520" y="350" width="250" height="46" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
+<text x="645.0" y="367" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">kézi, GPU-val</text>
+<text x="645.0" y="385" text-anchor="middle" font-size="11" fill="#495057">soha nem CI-ban, mérés közben sem</text>
+<path d="M430,83 L518,83" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430,141 L518,141" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430,199 L518,199" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430,257 L518,257" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430,315 L518,315" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430,373 L518,373" fill="none" stroke="#495057" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+</svg>

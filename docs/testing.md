@@ -4,21 +4,75 @@
 
 How the project is tested, and why it is tested this way: the principles, the test layers, what CI runs, how the web
 tests replace the command line, how live checks are done and recorded, and how tests are tied to the requirements.
-Started on 2026-12-06. Chapter 4 is written; the other chapters are still to be written. The tool choices of the plan
-are in [requirements](requirements.md), section 2; the web test layers in [architecture](architecture.md), section
-11.8.
+Started on 2026-12-06. The tool choices of the plan are in [requirements](requirements.md), section 2; the web test
+layers in [architecture](architecture.md), section 11.8.
 
 ## 1. Goal and principles
 
-To be written.
+The tests answer one question: does a change break something that worked? They answer it on any machine, also on one
+without the GPU and the LM Studio installation the project measures with. What they cannot answer is left to live
+checks (chapter 5) and is written down as not verified.
+
+- **Offline by default.** Every test that CI runs needs no GPU, no LM Studio and no live measurement (CI-07). A model
+  is replaced by scripted answers, a run by recorded results.
+- **No hidden dependencies.** A test does not read a file that is not in the repository: no local settings, no results
+  of real runs (CI-14). A test that starts the agent harness fails in CI instead of being skipped when the harness
+  cannot start (CI-08).
+- **Live checks are manual.** A check with a real model is started by hand, on a small model, and never while a
+  measurement is running, because it would change the measurement.
+- **Every state is marked.** A requirement is verified by tests, by a live check, by review or by measurement; what
+  was only tested offline is marked and listed as not tried live, so a green test run is never read as "works on the
+  real machine".
+- **The documents are tested too.** The English and the Hungarian version of every document must have the same
+  structure, and the interface of the command line is read from the command line itself.
 
 ## 2. Test layers
 
-To be written.
+### 2.1 The layers
+
+| Layer | Tool | Where | What it protects | CI job |
+|---|---|---|---|---|
+| Core and command line | `unittest` | `tests/` | The logic of sweeps, runs, state, control, results, failure rules and the export; the JSON output and its schema versions; the self-describing command line | `test` |
+| Agent harness, Python side | `unittest` with scripted model answers | `tests/test_agent*.py` | The agent run, its traces and the rebuild of attempts after a killed harness | `test` |
+| Agent harness, TypeScript | `node --test`, `tsc` | `harness/` | Loading of the configuration, the agent loop; the type check | `test` |
+| Document pairs | `unittest` | `tests/test_doc_pairs.py` | The same structure of the English and the Hungarian document | `test` |
+| Web server | `unittest` with the FastAPI test client | `web/tests/test_server.py`, `web/tests/test_exports.py` | Routes, error mapping, request checks; the command line is replaced by a fake (chapter 4) | `web` |
+| Parity and coverage | `unittest` | `web/tests/test_parity.py`, `web/tests/test_coverage.py` | Every route names an existing command and only its options; nothing in `web/` imports the core; every command and option is classified (WEB-54 to WEB-56) | `web` |
+| Fixtures | `unittest` | `web/tests/test_fixtures.py` | The recorded documents equal the answers of the real command line (WEB-53) | `web` |
+| Interface components | Vitest with React Testing Library, `tsc` | `web/frontend/` | Views and components with recorded documents; every text in both languages | `web` |
+| Live test | a script, started by hand | `tests/live_control_test.py` | Pause, resume and stop on a real model; the machine is clean afterwards | none |
+
+![Test layers and the CI job that runs them](img/testing_layers.svg)
+
+### 2.2 What a layer does not prove
+
+- The server tests prove that the server handles a document correctly, not that the core still prints that document;
+  the fixture check closes this gap (section 4.5).
+- Offline tests prove the logic against scripted answers, not how LM Studio and a real model behave; this is the
+  purpose of the live checks.
+- Component tests render in a test environment, not in the browser of a user; the look is checked by hand.
+- The live test file is not found by the test discovery of CI: its name does not start with `test`.
 
 ## 3. CI
 
-To be written.
+### 3.1 The jobs
+
+GitHub Actions runs two jobs on every push and every pull request (CI-01, CI-02), on a Windows runner hosted by
+GitHub, with no secrets and with read access to the repository only (CI-06, CI-12). A run is stopped after 20 minutes
+(CI-13).
+
+| Job | What it runs | Packages |
+|---|---|---|
+| `test` | All Python tests of `tests/` (the document pairs included), the harness tests and the harness type check | Harness: from the lock file without install scripts; the optional export package: from `requirements.txt`, exactly |
+| `web` | The web server tests of `web/tests/` (parity, coverage and fixture check included), the type check and the tests of the interface | Server: exactly from `web/server/requirements.txt`; interface: from the lock file without install scripts |
+
+### 3.2 Fixed versions and what CI does not do
+
+- The runner image, Python, Node.js and every action are fixed, actions by commit hash, so a result does not change
+  without a commit (CI-10).
+- CI never runs a live test, a probe, a sweep or an agent run with a real model (CI-07).
+- A green CI run says that the offline tests pass on a clean checkout; it says nothing about the live checks of
+  chapter 5.
 
 ## 4. The fake command line of the web tests and its fixtures
 
@@ -35,7 +89,7 @@ document recorded before (WEB-52).
 | Real use | browser → web server → `bench <command> --json` → core → state and result files |
 | Server tests | test → web server → `fake_bench.py` → a fixture of `web/fixtures/` |
 
-Diagram (to be drawn): the two chains side by side.
+![Real use and server tests side by side](img/testing_chains.svg)
 
 ### 4.2 Fixtures
 
@@ -82,9 +136,7 @@ such as the task set hash of `bench agent tasks`, so the answer would otherwise 
 tasks`, print absolute paths) is written relative to it with `/`. Otherwise the fixture would hold the path of the
 machine and of the temporary folder that recorded it.
 
-Diagram (to be drawn): prepared state and the copied code in a temporary folder → real `bench` → the script writes
-the fixtures, or with `--check` compares them and fails on a difference; next to it the hand-written fixtures with
-their reasons.
+![Recording the fixtures from the real command line](img/testing_recording.svg)
 
 ### 4.4 Hand-written fixtures
 
@@ -124,8 +176,46 @@ When the check fails after a change of the core:
 
 ## 5. Live checks
 
-To be written.
+### 5.1 When and how
+
+A live check is needed when a change touches what the offline tests only imitate: LM Studio, the GPU, the real
+harness with a real model, or a real stop and resume. It is started by hand, on a small model, and not while a
+measurement is running. Recent live checks used `qwen3-1.7b`; the control test uses a very small model.
+
+### 5.2 The live control test
+
+`tests/live_control_test.py` drives the command line as a user would: pause, resume, stop and resume again on a real
+model, for a few minutes of GPU time. After every transition it checks that the machine is clean: no model loaded and
+the LM Studio configuration folder byte-identical to its state before the test.
+
+### 5.3 Recording what was not tried
+
+- Every path that was not tried live is written into the roadmap, in the section "Stability and testing", in the rows
+  "Not tried live" (sweep, agent harness, sequence, web export).
+- A row says what is covered by offline tests only and, when something was tried live, on which date and with which
+  model.
+- When a live check passes, the path leaves the row and the State column of the requirement changes (chapter 6).
 
 ## 6. Requirements and tests
 
-To be written.
+### 6.1 Requirement IDs
+
+Requirements have IDs in [requirements](requirements.md) (for example `CI-07`, `WEB-53`, `EX-16`). A test names the
+IDs it covers in its description, so a reader can go from a requirement to its tests and back. New requirements say how
+they are verified: `test`, `live`, `review` or `measurement`.
+
+### 6.2 The State column
+
+The State column of the requirements shows how far a requirement is implemented and verified, which is not the same as
+the status of a roadmap task:
+
+- ✅ implemented and verified, live where a model is involved;
+- 🧪 implemented, but a part is verified by offline tests only (the note says which);
+- 🟡 partly implemented;
+- ⚪ not implemented.
+
+### 6.3 Not built yet
+
+Roadmap task 25 plans a script that builds the traceability matrix (requirement → tests → offline, live, not covered)
+and fails on unknown IDs or on IDs that differ between the two languages. Until it exists, the IDs in the tests are
+kept by hand.

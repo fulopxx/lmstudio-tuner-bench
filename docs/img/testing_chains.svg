@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" role="img" aria-label="Real use and server tests side by side" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="300" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">Real use and server tests side by side</text>
+<text x="25" y="62" font-size="13" font-weight="600" fill="#1d4ed8">Real use</text>
+<rect x="25" y="74" width="130" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="90.0" y="107.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">browser</text>
+<rect x="177" y="74" width="130" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="242.0" y="107.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">web server</text>
+<path d="M155,102 L175,102" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="329" y="74" width="130" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="394.0" y="91" text-anchor="middle" font-size="14" font-weight="600" font-family="Consolas, monospace" fill="#212529">bench</text>
+<text x="394.0" y="109" text-anchor="middle" font-size="11" fill="#495057">&lt;command&gt; --json</text>
+<path d="M307,102 L327,102" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="481" y="74" width="130" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="546.0" y="107.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">core</text>
+<path d="M459,102 L479,102" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="633" y="74" width="130" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="698.0" y="91" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">state files</text>
+<text x="698.0" y="109" text-anchor="middle" font-size="11" fill="#495057">and result files</text>
+<path d="M611,102 L631,102" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="25" y="192" font-size="13" font-weight="600" fill="#1d4ed8">Server tests</text>
+<rect x="25" y="204" width="130" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="90.0" y="237.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">test</text>
+<rect x="177" y="204" width="130" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="242.0" y="237.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">web server</text>
+<path d="M155,232 L175,232" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="329" y="204" width="130" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="394.0" y="237.0" text-anchor="middle" font-size="14" font-weight="600" font-family="Consolas, monospace" fill="#212529">fake_bench.py</text>
+<path d="M307,232 L327,232" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="481" y="204" width="130" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="546.0" y="221" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">fixture</text>
+<text x="546.0" y="239" text-anchor="middle" font-size="11" fill="#495057">web/fixtures/</text>
+<path d="M459,232 L479,232" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>
