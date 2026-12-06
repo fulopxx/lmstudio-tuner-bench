@@ -57,12 +57,23 @@ def tracked_files(folders=CODE) -> list[str]:
 
 
 def prepare(root: Path) -> None:
-    """The temporary repository: the tracked code and the prepared state."""
+    """The temporary repository: the tracked code and the prepared state, every text file with the line ends git
+    stores (LF). A checkout may convert them to CRLF (core.autocrlf on Windows, as in CI), and the core hashes some
+    files byte by byte, e.g. the task set hash of `bench agent tasks`: without this the answer would depend on the
+    checkout."""
     for rel in tracked_files():
-        target = root / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(REPO / rel, target)
-    shutil.copytree(PREPARED, root, dirs_exist_ok=True)
+        _copy(REPO / rel, root / rel)
+    for path in PREPARED.rglob("*"):
+        if path.is_file():
+            _copy(path, root / path.relative_to(PREPARED))
+
+
+def _copy(source: Path, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    data = source.read_bytes()
+    if b"\0" not in data:  # a text file
+        data = data.replace(b"\r\n", b"\n")
+    target.write_bytes(data)
 
 
 def run(root: Path, args: list[str]) -> dict:

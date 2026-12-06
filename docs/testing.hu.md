@@ -74,7 +74,10 @@ trace-eket a sor útvonala szerint nyitja meg, így az állapot bármely mappáb
 **Ideiglenes repository.** A core a mappáit a saját kódja mellett keresi, és nincs kapcsolója más helyhez. Ezért a
 szkript a kódot úgy, ahogy a git követi (`bench/`, `configs/`, `tasks/`, `harness/`; helyi fájlok, például
 `*.local.json`, és `node_modules` nélkül) egy ideiglenes mappába másolja, mellé teszi az előkészített állapotot, és ott
-futtatja a `python -m bench.cli <parancs> --json` parancsot. A core-ból semmit nem importál (WEB-02).
+futtatja a `python -m bench.cli <parancs> --json` parancsot. A core-ból semmit nem importál (WEB-02). Minden
+szövegfájl azokkal a sorvégekkel másolódik, ahogy a git tárolja (LF): egy Windows-checkout CRLF-et tartalmazhat, a
+core pedig néhány fájlt bájtonként hash-el, például a `bench agent tasks` feladatkészlet-hash-ét, így a válasz különben
+a checkouttól függne.
 
 **Egyetlen változtatás a válaszon.** Az a szöveg, amely az ideiglenes mappával kezdődik (egyes parancsok, például a
 `bench agent tasks`, abszolút útvonalat írnak ki), ahhoz viszonyítva, `/` jellel íródik. Különben a fixture a rögzítő

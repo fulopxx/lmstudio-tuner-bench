@@ -74,7 +74,9 @@ machine. The core opens the traces by the path of the row, so the state works in
 **A temporary repository.** The core finds its folders next to its own code and has no option for another place. The
 script therefore copies the code as git tracks it (`bench/`, `configs/`, `tasks/`, `harness/`; no local files such as
 `*.local.json`, no `node_modules`) into a temporary folder, puts the prepared state next to it and runs
-`python -m bench.cli <command> --json` there. Nothing of the core is imported (WEB-02).
+`python -m bench.cli <command> --json` there. Nothing of the core is imported (WEB-02). Every text file is copied
+with the line ends git stores (LF): a Windows checkout may hold CRLF, and the core hashes some files byte by byte,
+such as the task set hash of `bench agent tasks`, so the answer would otherwise depend on the checkout.
 
 **One change to an answer.** A text that starts with the temporary folder (some commands, such as `bench agent
 tasks`, print absolute paths) is written relative to it with `/`. Otherwise the fixture would hold the path of the
