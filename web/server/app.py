@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .bench_cli import REPO, SCHEMA_VERSION, BenchCli, server_error, to_http
+from .exports import download_handler, export_handler
 from .routes import PREFIX, ROUTES, RUN_ID, ParamError, Route, arguments, convert
 
 PORT = 8770
@@ -50,10 +51,11 @@ def default_state_dir() -> Path:
 
 
 def create_app(cli: BenchCli | None = None, state_dir: Path | None = None, port: int = PORT, dev: bool = False,
-               dist: Path | None = None) -> FastAPI:
+               dist: Path | None = None, export_dir: Path | None = None) -> FastAPI:
     cli = cli or BenchCli()
     state_dir = state_dir or default_state_dir()
     dist = dist if dist is not None else REPO / "web" / "frontend" / "dist"
+    export_dir = export_dir or REPO / "report" / "web"  # WEB-102: the folders of the exports the server starts
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     origins = {f"http://{h}" for h in hosts} | (set(DEV_ORIGINS) if dev else set())
 
@@ -79,7 +81,14 @@ def create_app(cli: BenchCli | None = None, state_dir: Path | None = None, port:
         return JSONResponse(server_error(str(exc.detail)), status_code=exc.status_code)
 
     for route in ROUTES:
-        handler = _log_handler(state_dir) if route.name == "log" else _cli_handler(route, cli)
+        if route.name == "log":
+            handler = _log_handler(state_dir)
+        elif route.name == "export":
+            handler = export_handler(route, cli, export_dir)
+        elif route.name == "download":
+            handler = download_handler(export_dir)
+        else:
+            handler = _cli_handler(route, cli)
         app.add_api_route(PREFIX + route.path, handler, methods=[route.method], name=route.path)
 
     @app.api_route(PREFIX + "/{rest:path}", methods=["GET", *UNSAFE])

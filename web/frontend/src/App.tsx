@@ -10,6 +10,7 @@ import { ModeProvider, type Mode } from "./mode";
 import { cssVariablesResolver, theme } from "./theme/theme";
 import { AttemptView } from "./views/attempt/AttemptView";
 import { EvaluateView } from "./views/evaluate/EvaluateView";
+import { ExportView } from "./views/export/ExportView";
 import { MachineView } from "./views/machine/MachineView";
 import { MeasureView } from "./views/measure/MeasureView";
 import { ModelsView } from "./views/models/ModelsView";
@@ -40,6 +41,7 @@ export function AppRoutes() {
         <Route path="/runs/:run/measure" element={<MeasureView />} />
         <Route path="/runs/:run/evaluate" element={<EvaluateView />} />
         <Route path="/runs/:run/attempts/:attempt" element={<AttemptView />} />
+        <Route path="/export" element={<ExportView />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

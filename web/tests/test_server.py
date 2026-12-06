@@ -152,7 +152,7 @@ class ServerTest(unittest.TestCase):
         r = self.client.post("/api/v1/runs", headers={"origin": "http://attacker.example"})
         self.assertEqual(r.status_code, 403)
         r = self.client.post("/api/v1/runs", headers={"origin": BASE})
-        self.assertNotEqual(r.status_code, 403)  # no POST route yet in step E: 404 or 405
+        self.assertNotEqual(r.status_code, 403)  # /runs has no POST route in step E: 404 or 405
 
     def test_web_22_no_cors_headers(self):
         r = self.get("/runs", headers={"origin": "http://attacker.example"})

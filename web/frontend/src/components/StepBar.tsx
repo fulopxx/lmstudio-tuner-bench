@@ -15,6 +15,8 @@ export function StepBar({ active, done = [], percent, links = {} }: {
 }) {
   const { t } = useI18n();
   const { mode } = useMode();
+  // WEB-116: in advanced mode the Export step opens the Export view, without a run unless a view gives its own
+  const all: Partial<Record<StepId, string>> = mode === "advanced" ? { export: "/export", ...links } : links;
   const name = (step: StepId): string =>
     t(step === "export" && mode === "beginner" ? "steps.setup" : (`steps.${step}` as TextKey));
   return (
@@ -31,7 +33,7 @@ export function StepBar({ active, done = [], percent, links = {} }: {
             title={isDone ? t("steps.done", { name: label }) : isActive ? t("steps.current", { name: label }) : undefined}
           >
             <span className="n" aria-hidden="true">{isDone ? <Check size={12} strokeWidth={3} /> : i + 1}</span>
-            {links[step] && !isActive ? <Link to={links[step]}>{label}</Link> : <span>{label}</span>}
+            {all[step] && !isActive ? <Link to={all[step]}>{label}</Link> : <span>{label}</span>}
             {isActive && step === "measure" && percent !== undefined && <span className="pct">{Math.round(percent)} %</span>}
           </li>
         );

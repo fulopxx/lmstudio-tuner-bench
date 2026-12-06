@@ -348,6 +348,7 @@ szerepelnek.
 | `bench check [--min-free-mib] [--max-util]` (kilépési kód 1, ha egy futás nem indulhatna) | `GET /machine/check` |
 | `bench runs` | `GET /runs` |
 | `bench grids` | `GET /grids` |
+| `bench export <run>... [--format] [--lang] [--with-events] [--list-formats]` | `POST /exports`, `GET /exports/formats` |
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
 
 **Agent-előnézet (IF-24–IF-27).** A `bench agent run --dry-run` kiírja a futás tervét: a modelleket, a feladatfájlt
@@ -467,7 +468,7 @@ nem tud többet a parancssornál (1. pont).
 | # | Téma | Döntés | Indok |
 |---|---|---|---|
 | 1 | Hozzáférés a core-hoz | A szerver minden útvonalnál külön processként futtatja a `python -m bench.cli <parancs> --json` parancsot, és annak JSON-dokumentumát adja vissza; a `web/` semmit nem importál a `bench.core`-ból | A CLI-paritás a felépítésből következik (IF-02); a vékony réteg szabálya teszttel ellenőrizhető; egy core-hiba nem állíthatja le a szervert |
-| 2 | Közvetlen fájlolvasás | Két csak olvasó kivétel: egy futás `progress.log` fájlja egy bájt-offsettől (10. pont, 5. döntés), és a `state/active.json` annak a futásnak az azonosítójához, amelyet a szerver épp elindított | Egyikhez sincs CLI-parancs; mindkét fájlt csak olvassa |
+| 2 | Közvetlen fájlolvasás | Három csak olvasó kivétel: egy futás `progress.log` fájlja egy bájt-offsettől (10. pont, 5. döntés), a `state/active.json` annak a futásnak az azonosítójához, amelyet a szerver épp elindított, és a szerver által indított export fájljai a letöltésükhöz (WEB-103, 2026-12-06) | Egyikhez sincs CLI-parancs; a fájlokat csak olvassa |
 | 3 | Hosszú futások | A `run`, `agent run`, `sequence` és `resume` a szervertől leválasztott processként indul; a szerver 10 mp-en belül a futásazonosítóval vagy a hibával válaszol (11.5 pont) | IF-04: a futás túléli a szerver vagy a böngésző újraindítását |
 | 4 | Frontend | React, Vite és TypeScript; Mantine; Apache ECharts az `echarts-for-react` csomagon át; ikonok: `lucide-react`; útválasztás: `react-router`; a szövegek egy saját `t()` függvényen át az `en.json` és `hu.json` fájlból | Korábbi döntések (roadmap 3. pont); minden futásnak saját címe van; ennyi szöveghez nem kell fordítókönyvtár |
 | 5 | ECharts-főverziók | Az ECharts csak akkor lép új főverzióra, ha a rögzített `echarts-for-react` támogatja (a peer dependency tartománya szerint); addig a régi főverzió marad, vagy külön döntéssel saját wrapper váltja az `echarts-for-react` csomagot | Az `echarts-for-react` közösségi projekt, és késéssel követi az ECharts főverzióit; egy saját wrapper kicsi, de több munka |
@@ -476,7 +477,7 @@ nem tud többet a parancssornál (1. pont).
 | 8 | Címek | A szerver és a buildelt felület a `127.0.0.1:8770` címen; a Vite fejlesztői szerver a `127.0.0.1:5173` címen, amely a `/api` kéréseket a szervernek adja tovább | Csak helyi használat (IF-03) |
 | 9 | Kérések ellenőrzése | A szerver elutasítja azt a kérést, amelynek a Host fejléce nem a saját címe, és azt a POST-ot, amelynek idegen az Origin fejléce; CORS-fejlécet nem küld | Különben egy másik weboldal ugyanabban a böngészőben kéréseket küldhetne egy processeket indító helyi szervernek |
 | 10 | Lekérdezés | Amíg egy futás nézete nyitva van, a felület 3 mp-enként lekéri a futás állapotát, és jelzi, hogy az oldal bezárható | Amíg a roadmap 12. feladata meg nem méri a böngésző terhelését |
-| 11 | Sorrend | E lépés: az olvasó nézetek és útvonalak (GET); F lépés: a vezérlő útvonalak (POST), a Terv lépés és a kezdő mód | Az E lépésben semmi nem változtathat egy futáson; a vezérlés az ellenőrzött nézetek után jön |
+| 11 | Sorrend | E lépés: az olvasó nézetek és útvonalak (GET), valamint az export (POST, 2026-12-06): új mappát ír a `report/web/` alá, és egyetlen futást sem változtat meg; F lépés: a vezérlő útvonalak (POST), a Terv lépés és a kezdő mód | Az E lépésben semmi nem változtathat egy futáson; a vezérlés az ellenőrzött nézetek után jön; az export azért POST, hogy a 9. döntés Origin-ellenőrzése vonatkozzon rá (WEB-101) |
 
 ### 11.2 Komponensek és kommunikáció
 
@@ -497,6 +498,7 @@ nem tud többet a parancssornál (1. pont).
 | `web/server/app.py` | A FastAPI-alkalmazás: regisztrálja az útvonalakat, ellenőrzi a Host és Origin fejlécet, kiszolgálja a buildelt felületet |
 | `web/server/bench_cli.py` | Az egyetlen út a core felé: futtatja a `bench <parancs> --json` parancsot, a dokumentumából és kilépési kódjából HTTP-választ készít |
 | `web/server/routes.py` | Az útvonaltábla: melyik útvonal melyik parancsot futtatja milyen kapcsolókkal; a parity teszt ezt olvassa |
+| `web/server/exports.py` | Elindít egy `bench export` exportot egy saját mappába a `report/web/` alatt, és letöltésre visszaadja a fájljait (WEB-100–WEB-104) |
 | `web/server/spawn.py` | Leválasztott processként indítja a hosszú futásokat, és a `state/active.json` fájlban megkeresi a futásazonosítót |
 | `requirements.txt` | A core opcionális Python-csomagja (XlsxWriter az xlsx exporthoz), rögzített verzióval |
 | `web/server/requirements.txt` | A szerver Python-függőségei, rögzített verzióval |
@@ -529,6 +531,9 @@ előbb el kell készülnie.
 | `GET /task-sets`, `GET /task-sets/{name}` | `bench agent tasks [<name>]` | E | |
 | `GET /grids` | `bench grids` | E | WEB-32 |
 | `GET /commands` | `bench commands` | E | |
+| `GET /exports/formats` | `bench export --list-formats` | E | EX-18 |
+| `POST /exports` | `bench export <run>... --format [--lang] [--with-events] --out report/web/<id>` | E | EX-16 |
+| `GET /exports/{id}/download` | az export fájljainak közvetlen olvasása (egy fájl, vagy több fájl egy zipben) | E | WEB-103 |
 | `POST /plans`, `/agent-plans`, `/sequence-plans` | `bench run`, `bench agent run`, `bench sequence` a `--dry-run` kapcsolóval | F | |
 | `POST /runs`, `/agent-runs`, `/sequences` | `bench run`, `bench agent run`, `bench sequence` (leválasztva) | F | |
 | `POST /runs/{id}/resume` | `bench resume --run <id> --source web` (leválasztva) | F | WEB-30 |
@@ -537,8 +542,8 @@ előbb el kell készülnie.
 | `POST /models/refresh` | `bench models refresh` | F | |
 
 A Terv lépés az űrlapjait a `bench commands --json` kimenetéből építi (alapértékek, választható értékek, leírások), így
-a felület nem tart saját másolatot a kapcsolókról. Az export (a webes koncepció C15 jelöltje) akkor kap útvonalat, amikor
-a nézete tervezésre kerül; a formátuma 2026-12-05-én eldőlt ([követelmények](requirements.hu.md), 13. pont). Hogy az egyes grafikus felületek mely parancsokat és kapcsolókat használják, melyeket még nem,
+a felület nem tart saját másolatot a kapcsolókról. Az export útvonalai (E8 lépés, 2026-12-06) a
+[követelmények](requirements.hu.md) 13. pontját és a WEB-100–WEB-116 követelményt követik. Hogy az egyes grafikus felületek mely parancsokat és kapcsolókat használják, melyeket még nem,
 és melyeket hagyják ki szándékosan, azt egy szkript az útvonaltáblákból generálja a `docs/interface_coverage.md`
 dokumentumba (WEB-54–WEB-56).
 

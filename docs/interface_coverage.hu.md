@@ -4,7 +4,7 @@
 
 A `bench` 0.2.0 parancsai és opciói közül melyiket használják az egyes grafikus felületek. A `python -m web.coverage` írja a `bench commands --json` kimenetéből, a `web/server/routes.py` útvonaltáblából és a `web/coverage.py` besorolásából (WEB-54–WEB-56 követelmények); kézzel ne szerkeszd. A „használja” azt jelenti, hogy a szervernek van rá útvonala; az útvonalat olvasó nézetek lépésenként készülnek el (roadmap E és F).
 
-Webes felület: 29 használt, 80 még nem használt, 5 szándékosan nem használt.
+Webes felület: 36 használt, 73 még nem használt, 5 szándékosan nem használt.
 
 ## bench
 
@@ -95,16 +95,16 @@ Webes felület: 29 használt, 80 még nem használt, 5 szándékosan nem haszná
 
 | Opció | Web | Útvonal, lépés vagy indok |
 |---|---|---|
-| maga a parancs | még nem | E lépés |
-| `runs` | még nem | E lépés |
-| `--format` | még nem | E lépés |
-| `--out` | még nem | E lépés |
-| `--lang` | még nem | E lépés |
-| `--with-events` | még nem | E lépés |
+| maga a parancs | használja | `GET /api/v1/exports/formats`, `POST /api/v1/exports` |
+| `runs` | használja | `POST /api/v1/exports` |
+| `--format` | használja | `POST /api/v1/exports` |
+| `--out` | használja | `POST /api/v1/exports` |
+| `--lang` | használja | `POST /api/v1/exports` |
+| `--with-events` | használja | `POST /api/v1/exports` |
 | `--in-tokens` | még nem | E lépés |
 | `--out-tokens` | még nem | E lépés |
-| `--list-formats` | még nem | E lépés |
-| `--json` | még nem | E lépés |
+| `--list-formats` | használja | `GET /api/v1/exports/formats` |
+| `--json` | használja | a szerver mindig JSON-t kér |
 
 ## bench rules
 

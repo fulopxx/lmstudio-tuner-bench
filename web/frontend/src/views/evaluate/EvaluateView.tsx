@@ -1,9 +1,9 @@
 // The Evaluate view of a run (`/runs/:run/evaluate`). Its documents do not change while the view is open, so it reads
 // them once and again on "Refresh" (WEB-70; WEB-40 applies to the Measure view): SweepEvaluate for a sweep,
 // AgentEvaluate for an agent run.
-import { RefreshCw } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { getDoc } from "../../api/client";
 import type { StatusDoc } from "../../api/types";
 import { usePoll } from "../../api/usePoll";
@@ -39,6 +39,9 @@ export function EvaluateView() {
               <button type="button" className="btn small" onClick={() => setRefresh((n) => n + 1)}>
                 <RefreshCw size={14} aria-hidden="true" /> {t("evaluate.refresh")}
               </button>
+              <Link className="btn small" to={`/export?run=${run}`}>
+                <Download size={14} aria-hidden="true" /> {t("evaluate.export")}
+              </Link>
             </div>
             {kind === "sweep" && <SweepEvaluate run={run} refresh={refresh} />}
             {kind === "agent" && <AgentEvaluate run={run} refresh={refresh} />}

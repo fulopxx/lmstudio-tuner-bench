@@ -57,3 +57,37 @@ export async function getDoc<T extends { schema_version: number }>(route: string
   }
   return doc as T;
 }
+
+/** POST a JSON body to a route (step E8: the export) and return its document, checked like getDoc, with the answer's
+ *  headers (the export id comes in a header, the document stays the command's own). */
+export async function postDoc<T extends { schema_version: number }>(route: string, body: unknown):
+  Promise<{ doc: T; headers: Headers }> {
+  let res: Response;
+  try {
+    res = await fetch(`${API}${route}`, {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (e) {
+    reportNoAnswer();
+    throw new ApiError(e instanceof Error ? e.message : String(e), route, null, "network");
+  }
+  let doc: unknown;
+  try {
+    doc = await res.json();
+  } catch {
+    reportNoAnswer();
+    throw new ApiError(`answer of ${route} is not JSON (HTTP ${res.status})`, route, res.status, "network");
+  }
+  reportAnswer(res.headers.get(BUILD_HEADER));
+  const d = doc as { schema_version?: unknown; error?: { message?: unknown } };
+  if (d && typeof d === "object" && d.error && typeof d.error === "object") {
+    throw new ApiError(String(d.error.message ?? "error"), route, res.status, "error");
+  }
+  if (!res.ok) throw new ApiError(`HTTP ${res.status}`, route, res.status, "error");
+  if (d?.schema_version !== KNOWN_SCHEMA_VERSION) {
+    throw new ApiError(`schema_version ${String(d?.schema_version)}`, route, res.status, "version");
+  }
+  return { doc: doc as T, headers: res.headers };
+}

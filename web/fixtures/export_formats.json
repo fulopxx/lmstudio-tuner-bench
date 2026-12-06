@@ -1,0 +1,41 @@
+{
+ "argv": [
+  "export",
+  "--list-formats",
+  "--json"
+ ],
+ "exit": 0,
+ "stdout": {
+  "schema_version": 1,
+  "formats": [
+   {
+    "format": "xlsx",
+    "available": true,
+    "reason": null,
+    "install": null,
+    "language": true
+   },
+   {
+    "format": "csv",
+    "available": true,
+    "reason": null,
+    "install": null,
+    "language": false
+   },
+   {
+    "format": "md",
+    "available": true,
+    "reason": null,
+    "install": null,
+    "language": true
+   },
+   {
+    "format": "json",
+    "available": true,
+    "reason": null,
+    "install": null,
+    "language": false
+   }
+  ]
+ }
+}

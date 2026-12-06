@@ -38,8 +38,7 @@ NOT_YET: dict[tuple[str, ...], tuple[str, list[str]]] = {
                              "--busy-retry", "--dry-run", "--json"]),
     ("models", "refresh"): ("F", ["--json"]),
     ("rules",): ("E", ["--json"]),
-    ("export",): ("E", ["runs", "--format", "--out", "--lang", "--with-events", "--in-tokens", "--out-tokens",
-                         "--list-formats", "--json"]),
+    ("export",): ("E", ["--in-tokens", "--out-tokens"]),
 }
 
 # Deliberately not used: (command path, option) -> reason in English and Hungarian.

@@ -158,3 +158,26 @@ export type ModelsDoc = { schema_version: number; where: string | null; new_days
 export type CommandOption = { name: string; type: string; default: unknown; const?: unknown; description: string };
 export type CommandNode = { name: string; path: string; options: CommandOption[]; commands: CommandNode[] };
 export type CommandsDoc = CommandNode & { schema_version: number };
+
+/** `bench export --list-formats` (EX-18) */
+export type ExportFormat = {
+  format: string;
+  available: boolean;
+  reason: string | null;
+  install: string | null;
+  /** the format takes --lang (EX-21) */
+  language: boolean;
+};
+export type ExportFormatsDoc = { schema_version: number; formats: ExportFormat[] };
+
+/** The manifest of `bench export` (EX-16, EX-20) */
+export type ExportRun = { run: string; kind: Kind; state: RunState; done: number; total: number | null; partial: boolean };
+export type ExportDoc = {
+  schema_version: number;
+  export_schema_version: number;
+  format: string;
+  language: string | null;
+  partial: boolean;
+  runs: ExportRun[];
+  files: { path: string; table: string; bytes: number }[];
+};

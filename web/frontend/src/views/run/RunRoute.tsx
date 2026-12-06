@@ -21,7 +21,7 @@ export function targetOf(st: StatusDoc, run: string): string {
 
 /** The step bar links of a run: Measure and Evaluate of the same run. */
 export function runSteps(run: string): Partial<Record<StepId, string>> {
-  return { measure: `/runs/${run}/measure`, evaluate: `/runs/${run}/evaluate` };
+  return { measure: `/runs/${run}/measure`, evaluate: `/runs/${run}/evaluate`, export: `/export?run=${run}` };
 }
 
 export function RunRoute() {

@@ -16,6 +16,8 @@ ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:/@-]{0,127}$")
 RUN_ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$")
 # A capability filter of --where, e.g. "tool_use,!vision" or "architecture=qwen3".
 WHERE = re.compile(r"^[A-Za-z0-9_!][A-Za-z0-9_!=.,:/-]{0,255}$")
+# The id of an export the server started (WEB-102): the name of its folder below report/web/.
+EXPORT_ID = re.compile(r"^[0-9]{8}_[0-9]{6}_[0-9a-f]{6}$")
 
 
 @dataclass(frozen=True)
@@ -23,9 +25,10 @@ class Param:
     """One value a route passes on. `flag` is the command line option, None for a positional argument."""
     name: str
     flag: str | None
-    kind: str = "query"          # "path" or "query"
+    kind: str = "query"          # "path", "query", "body" (a field of the JSON body) or "server" (set by the server)
     type: type = str              # str, int, float or bool (bool: the flag is given when true)
     pattern: re.Pattern | None = ID
+    many: bool = False            # a list of values (body only), each checked against the pattern
 
 
 @dataclass(frozen=True)
@@ -66,6 +69,17 @@ ROUTES: tuple[Route, ...] = (
     Route("GET", "/task-sets/{name}", ("agent", "tasks"), (Param("name", None, kind="path"),)),
     Route("GET", "/grids", ("grids",)),
     Route("GET", "/commands", ("commands",)),
+    # the export (step E8; WEB-100 to WEB-104): the formats, the export into a folder of the server, its download
+    Route("GET", "/exports/formats", ("export",), fixed=("--list-formats",)),
+    Route("POST", "/exports", ("export",),
+          (Param("runs", None, kind="body", pattern=RUN_ID, many=True),
+           Param("format", "--format", kind="body"),
+           Param("lang", "--lang", kind="body"),
+           Param("with_events", "--with-events", kind="body", type=bool, pattern=None),
+           Param("out", "--out", kind="server", pattern=None)),
+          timeout_s=300.0, name="export"),
+    Route("GET", "/exports/{export}/download", None,
+          (Param("export", None, kind="path", pattern=EXPORT_ID),), name="download"),
 )
 
 
@@ -102,7 +116,9 @@ def arguments(route: Route, values: dict) -> list[str]:
         if p.name not in values or values[p.name] is None:
             continue
         v = values[p.name]
-        if p.flag is None:
+        if p.many:
+            args += [str(x) for x in v]  # positional values in their order
+        elif p.flag is None:
             args.append(str(v))
         elif p.type is bool:
             if v:

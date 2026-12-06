@@ -58,7 +58,7 @@ describe("step bar", () => {
   function bar(mode: "beginner" | "advanced") {
     return render(
       <Providers mode={mode}>
-        <StepBar active="measure" done={["machine", "models", "plan"]} percent={41.6} />
+        <MemoryRouter><StepBar active="measure" done={["machine", "models", "plan"]} percent={41.6} /></MemoryRouter>
       </Providers>,
     );
   }

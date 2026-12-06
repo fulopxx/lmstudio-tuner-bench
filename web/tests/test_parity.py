@@ -77,8 +77,9 @@ class RouteTableTest(unittest.TestCase):
                                  "positional arguments in the order of the command")
 
     def test_direct_reads_are_only_the_agreed_ones(self):
-        # architecture section 11.1, decision 2: the log of a run (WEB-08); the lock comes with the starts of step F
-        self.assertEqual([r.name for r in ROUTES if r.command is None], ["log"])
+        # architecture section 11.1, decision 2: the log of a run (WEB-08), the files of an export (WEB-103); the lock
+        # comes with the starts of step F
+        self.assertEqual([r.name for r in ROUTES if r.command is None], ["log", "download"])
 
     def test_no_route_passes_json_or_scripted(self):
         # --json is added by the adapter; a scripted agent run is not offered (WEB-12)

@@ -344,6 +344,7 @@ are listed in section 11.4.
 | `bench check [--min-free-mib] [--max-util]` (exit code 1 if a run could not start) | `GET /machine/check` |
 | `bench runs` | `GET /runs` |
 | `bench grids` | `GET /grids` |
+| `bench export <run>... [--format] [--lang] [--with-events] [--list-formats]` | `POST /exports`, `GET /exports/formats` |
 | `bench close <run> [--reason]` | `POST /runs/{id}/close` |
 
 **Agent preview (IF-24 to IF-27).** `bench agent run --dry-run` prints the plan of the run: models, task file with
@@ -462,7 +463,7 @@ and can do no more than the command line (section 1).
 | # | Topic | Decision | Reason |
 |---|---|---|---|
 | 1 | Access to the core | For every route the server runs `python -m bench.cli <command> --json` as a separate process and returns its JSON document; nothing in `web/` imports `bench.core` | CLI parity by construction (IF-02); the thin-layer rule can be checked by a test; an error in the core cannot stop the server |
-| 2 | Direct file reads | Two read-only exceptions: the `progress.log` of a run from a byte offset (section 10, decision 5), and `state/active.json` to find the id of a run the server has just started | Neither has a CLI command; both files are only read |
+| 2 | Direct file reads | Three read-only exceptions: the `progress.log` of a run from a byte offset (section 10, decision 5), `state/active.json` to find the id of a run the server has just started, and the files of an export the server started, for their download (WEB-103, 2026-12-06) | None has a CLI command; the files are only read |
 | 3 | Long runs | `run`, `agent run`, `sequence` and `resume` start as a process detached from the server; the server answers within 10 s with the run id or the error (section 11.5) | IF-04: the run survives a restart of the server or the browser |
 | 4 | Frontend | React, Vite and TypeScript; Mantine; Apache ECharts through `echarts-for-react`; icons `lucide-react`; routing `react-router`; texts through a `t()` function of our own from `en.json` and `hu.json` | Earlier decisions (roadmap section 3); every run gets its own address; the number of texts needs no translation library |
 | 5 | ECharts major versions | ECharts moves to a new major version only when the pinned `echarts-for-react` supports it (its peer dependency range); until then the old major stays, or a wrapper of our own replaces `echarts-for-react` by a separate decision | `echarts-for-react` is a community project and follows ECharts major versions with a delay; a wrapper of our own is small, but more work |
@@ -471,7 +472,7 @@ and can do no more than the command line (section 1).
 | 8 | Addresses | Server and built interface on `127.0.0.1:8770`; Vite development server on `127.0.0.1:5173`, which passes `/api` to the server | Local use only (IF-03) |
 | 9 | Request checks | A request with a Host header other than the server's own address is refused; a POST with a foreign Origin header is refused; the server sends no CORS headers | Another web page in the same browser could otherwise send requests to a local server that starts processes |
 | 10 | Polling | While a run view is open, the interface asks for the run state every 3 s and says that the page may be closed | Until roadmap task 12 measures the load of the browser |
-| 11 | Order | Step E: the reading views and routes (GET); step F: the control routes (POST), the Plan step and the beginner mode | Nothing in step E can change a run; control comes when the views are checked |
+| 11 | Order | Step E: the reading views and routes (GET), and the export (POST, 2026-12-06): it writes a new folder below `report/web/` and changes no run; step F: the control routes (POST), the Plan step and the beginner mode | Nothing in step E can change a run; control comes when the views are checked; the export is POST so that the Origin check of decision 9 applies to it (WEB-101) |
 
 ### 11.2 Components and communication
 
@@ -492,6 +493,7 @@ and can do no more than the command line (section 1).
 | `web/server/app.py` | The FastAPI application: registers the routes, checks Host and Origin, serves the built interface |
 | `web/server/bench_cli.py` | The only way to the core: runs `bench <command> --json`, turns its document and exit code into an HTTP answer |
 | `web/server/routes.py` | The route table: which route runs which command with which options; the parity test reads it |
+| `web/server/exports.py` | Starts an export of `bench export` into its own folder below `report/web/` and returns its files for download (WEB-100 to WEB-104) |
 | `web/server/spawn.py` | Starts long runs as detached processes and finds the run id in `state/active.json` |
 | `requirements.txt` | The optional Python package of the core (XlsxWriter for the xlsx export), pinned |
 | `web/server/requirements.txt` | The Python dependencies of the server, pinned |
@@ -523,6 +525,9 @@ All routes are under `/api/v1`. "Needs" names a core or command line extension t
 | `GET /task-sets`, `GET /task-sets/{name}` | `bench agent tasks [<name>]` | E | |
 | `GET /grids` | `bench grids` | E | WEB-32 |
 | `GET /commands` | `bench commands` | E | |
+| `GET /exports/formats` | `bench export --list-formats` | E | EX-18 |
+| `POST /exports` | `bench export <run>... --format [--lang] [--with-events] --out report/web/<id>` | E | EX-16 |
+| `GET /exports/{id}/download` | direct read of the files of the export (one file, or a zip of several) | E | WEB-103 |
 | `POST /plans`, `/agent-plans`, `/sequence-plans` | `bench run`, `bench agent run`, `bench sequence` with `--dry-run` | F | |
 | `POST /runs`, `/agent-runs`, `/sequences` | `bench run`, `bench agent run`, `bench sequence` (detached) | F | |
 | `POST /runs/{id}/resume` | `bench resume --run <id> --source web` (detached) | F | WEB-30 |
@@ -531,8 +536,8 @@ All routes are under `/api/v1`. "Needs" names a core or command line extension t
 | `POST /models/refresh` | `bench models refresh` | F | |
 
 The Plan step builds its forms from `bench commands --json` (defaults, choices, descriptions), so the interface keeps
-no copy of the options. Export (web concept candidate C15) gets its route when its view is planned; its format was decided on 2026-12-05
-([requirements](requirements.md), section 13). Which
+no copy of the options. The export routes (step E8, 2026-12-06) follow [requirements](requirements.md), section 13 and
+WEB-100 to WEB-116. Which
 commands and options each graphical interface uses, has not used yet or deliberately leaves out is generated from
 the route tables into `docs/interface_coverage.md` (WEB-54 to WEB-56).
 
