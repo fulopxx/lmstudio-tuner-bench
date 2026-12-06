@@ -926,7 +926,7 @@ Written in step F0 before any code of step F; the states and actions are in [arc
 | WEB-149 | The end-to-end tests must fail when the page makes a request to a host other than its server | WEB-45 checked in a browser, not only by review | test | ⚪ |
 
 **Open for step F, not yet requirements (2026-12-06):** the setup instructions of the beginner result card (how to
-set a model up in LM Studio) have no source in the core yet; the card shows the recommendation only until the core
+set a model up in LM Studio) are requested from the core as IF-67 to IF-71 (not implemented yet); the card shows the recommendation only until the core
 gives them (a request to the core and the command line). The estimated run time before the start stays open (C5). The
 end-to-end tool (architecture, section 11.8: Playwright) is a new pinned dependency installed by the owner.
 
@@ -1082,6 +1082,11 @@ labelled or excluded; there is no view over several runs; only `infra_error` att
 | IF-64 | `bench check --json` must have a field `environment` with the environment of the machine as the result rows record it (GPU, total VRAM, driver, GGUF runtime, SDK, harness, operating system, Python and Node.js versions); a value the check cannot read, such as the LM Studio version outside a model load, must be `null` | The Machine view shows the environment (WEB-95) and the About sheet needs it (EX-06); no value is guessed | test | ✅ (2026-12-06; offline tests; `bench check` tried live) |
 | IF-65 | The core must keep a Hungarian description next to the English one for every rule, and a test of the core must fail when a rule has no Hungarian text, a Hungarian text has no rule, or the `{n}` placeholder differs between them | One source of the rule texts for the export (`--lang hu`, EX-11) and every interface | test | ✅ (2026-12-06; offline tests) |
 | IF-66 | `bench rules --json` must list every rule with its id and its English and Hungarian description | The web interface reads the texts through the command line (WEB-01) instead of keeping a copy | test | ✅ (2026-12-06; offline tests) |
+| IF-67 | With `--json`, every entry of `recommendations` of `bench evaluate` must carry the field `settings` with the load settings of the recommended configuration, exactly as the result row of its job records them | The beginner result card (WEB-146) shows how to set the model up without reading grid files (WEB-01, WEB-02) | test | ⚪ |
+| IF-68 | With `--json`, every entry of `recommendations` must carry the field `setup`: a list of the load settings in a fixed order, each with `key`, `label`, `label_hu` and `value`, where `label` is the name of the row in the load panel of LM Studio and `label_hu` a short Hungarian description of the setting | The interface shows the texts it gets and keeps no list of its own (WEB-01) | test | ⚪ |
+| IF-69 | The core must keep one table with `label` and `label_hu` of every load setting a grid can set, and a test of the core must fail when a load setting has no entry | One source of the setup texts, as for the rule texts (IF-65) | test | ⚪ |
+| IF-70 | Where the name of the row in the load panel of LM Studio is not documented in `docs/lmstudio_load_parameters.md`, `label` must be `null` | No invented names of a user interface; the documented names come from LM Studio 1.2.0 and are not rechecked for 1.2.4 | review | ⚪ |
+| IF-71 | The text report of `bench evaluate` must print the lines of `setup` under every recommendation | The command line shows what the interface shows (CLI first) | test | ⚪ |
 
 Since 2026-12-06 the web interface reads the rule texts through IF-66 (WEB-117); its copy `rules.hu.json` and WEB-91
 are withdrawn.
