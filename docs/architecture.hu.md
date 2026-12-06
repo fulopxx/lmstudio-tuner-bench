@@ -42,7 +42,7 @@ frissül.
 | `bench/core/runs.py` | Minden sweep- és agent-futás az állapotával (`bench runs`) és egy befejezetlen futás lezárása (`bench close`) |
 | `bench/core/sequence.py` | Egy sweep, majd egy agent-futás egyetlen indítással (`bench sequence`): a `sequence` fajtájú futás, az állapotgépe, a kérések továbbítása a fázis futásának |
 | `bench/core/sweep.py` | Adatot visszaadó sweep-műveletek (`plan_run`, `start_run`, `resume_run`, `run_status`, `request_control`, `evaluate_run`), futtató, szünet és folytatás kezelése, táblázatos riport |
-| `bench/core/export.py` | `bench export`: a futások táblái oszlopleírással (egy adatmodell), csv, json és md formátumban; az xlsx író következik (EX-01–EX-21) |
+| `bench/core/export.py` | `bench export`: a futások táblái oszlopleírással (egy adatmodell), xlsx, csv, json és md formátumban (EX-01–EX-21) |
 | `bench/core/evaluate.py` | A sweep eredményeinek kiértékelése: becsült válaszidő, figyelmeztetések, ajánlások |
 | `bench/core/smoke.py` | A futtató által használt közös segédfüggvények (parancsfuttatás, HTTP, streamelt mérés, VRAM-mintavétel) és egy önálló smoke teszt |
 | `harness/load-model.ts` | Egy modellt tölt be az SDK-val, majd kilép; a futtató hívja |
@@ -498,6 +498,7 @@ nem tud többet a parancssornál (1. pont).
 | `web/server/bench_cli.py` | Az egyetlen út a core felé: futtatja a `bench <parancs> --json` parancsot, a dokumentumából és kilépési kódjából HTTP-választ készít |
 | `web/server/routes.py` | Az útvonaltábla: melyik útvonal melyik parancsot futtatja milyen kapcsolókkal; a parity teszt ezt olvassa |
 | `web/server/spawn.py` | Leválasztott processként indítja a hosszú futásokat, és a `state/active.json` fájlban megkeresi a futásazonosítót |
+| `requirements.txt` | A core opcionális Python-csomagja (XlsxWriter az xlsx exporthoz), rögzített verzióval |
 | `web/server/requirements.txt` | A szerver Python-függőségei, rögzített verzióval |
 | `web/frontend/src/api/` | Az útvonalak típusos kliense; a lekérdező hook |
 | `web/frontend/src/i18n/` | `en.json`, `hu.json` és a `t()` függvény |
@@ -628,7 +629,7 @@ frissíteni kell.
 | Futásannotációk: kitűzés, címke, kizárás | `bench runs --pin`, `--label`, `--exclude` | terminál, Annotációk nézet, modellismertető, export | tervezett (RA-01–RA-08) |
 | Gépellenőrzés és környezet | `bench check --json` | terminál, Gép nézet, az export Leírás lapja | megvan, az `environment` mezővel (IF-64) |
 | Modellregiszter | `bench models list --json` | terminál, Modellek nézet, modellismertető | megvan |
-| Exporttáblák oszlopleírással | `bench export` | exportfájlok, Export nézet | a csv, md és json megvan; az xlsx tervezett (EX-01–EX-21) |
+| Exporttáblák oszlopleírással | `bench export` | exportfájlok, Export nézet | megvan a négy formátumban (EX-01–EX-21) |
 | Modellismertető | `bench overview` | terminál, ismertető nézet, ajánló | tervezett (MO-01–MO-09) |
 | Ajánlás feladatprofilonként | `bench advise` | terminál, Ajánló nézet | tervezett (AD-01–AD-10) |
 | LM Studio preset fájl, MCP-szerver | nincs eldöntve | LM Studio, MCP-kliensek | később (követelmények 13. pont, 2. döntés; roadmap 28. feladat) |

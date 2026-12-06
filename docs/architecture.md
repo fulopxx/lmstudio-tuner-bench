@@ -42,7 +42,7 @@ processes change.
 | `bench/core/runs.py` | Every sweep and agent run with its state (`bench runs`) and closing an unfinished run (`bench close`) |
 | `bench/core/sequence.py` | A sweep, then an agent run, with one start (`bench sequence`): the run of kind `sequence`, its state machine, passing requests on to the run of its phase |
 | `bench/core/sweep.py` | Sweep operations that return data (`plan_run`, `start_run`, `resume_run`, `run_status`, `request_control`, `evaluate_run`), runner, pause and resume handling, table report |
-| `bench/core/export.py` | `bench export`: the tables of runs with column metadata (one data model), written as csv, json and md; the xlsx writer follows (EX-01 to EX-21) |
+| `bench/core/export.py` | `bench export`: the tables of runs with column metadata (one data model), written as xlsx, csv, json and md (EX-01 to EX-21) |
 | `bench/core/evaluate.py` | Evaluation of sweep results: estimated response time, warnings, recommendations |
 | `bench/core/smoke.py` | Shared helpers used by the runner (commands, HTTP, streamed measurement, VRAM sampling) and a stand-alone smoke test |
 | `harness/load-model.ts` | Loads one model through the SDK and exits; called by the runner |
@@ -493,6 +493,7 @@ and can do no more than the command line (section 1).
 | `web/server/bench_cli.py` | The only way to the core: runs `bench <command> --json`, turns its document and exit code into an HTTP answer |
 | `web/server/routes.py` | The route table: which route runs which command with which options; the parity test reads it |
 | `web/server/spawn.py` | Starts long runs as detached processes and finds the run id in `state/active.json` |
+| `requirements.txt` | The optional Python package of the core (XlsxWriter for the xlsx export), pinned |
 | `web/server/requirements.txt` | The Python dependencies of the server, pinned |
 | `web/frontend/src/api/` | Typed client of the routes; the polling hook |
 | `web/frontend/src/i18n/` | `en.json`, `hu.json` and the `t()` function |
@@ -622,7 +623,7 @@ source or a consumer is added.
 | Run annotations: pin, label, exclusion | `bench runs --pin`, `--label`, `--exclude` | terminal, Annotations view, overview, export | planned (RA-01 to RA-08) |
 | Machine check and environment | `bench check --json` | terminal, Machine view, About sheet of the export | exists, with the field `environment` (IF-64) |
 | Model registry | `bench models list --json` | terminal, Models view, overview | exists |
-| Export tables with column metadata | `bench export` | export files, Export view | csv, md and json exist; xlsx planned (EX-01 to EX-21) |
+| Export tables with column metadata | `bench export` | export files, Export view | exists in the four formats (EX-01 to EX-21) |
 | Model overview | `bench overview` | terminal, overview view, advisor | planned (MO-01 to MO-09) |
 | Advice per task profile | `bench advise` | terminal, Advisor view | planned (AD-01 to AD-10) |
 | LM Studio preset file, MCP server | not decided | LM Studio, MCP clients | later (requirements section 13, decision 2; roadmap task 28) |

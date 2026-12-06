@@ -62,14 +62,16 @@ PowerShellben, a projekt mappájából.
 
 ### Telepítés friss klónból
 
-A Python-rész csak a standard könyvtárat használja, ezért nincs `requirements.txt`, és nem kell virtuális környezet.
-A harness csomagjai pontos verzióval rögzítve vannak a `harness\package-lock.json` fájlban; az `npm ci` pontosan
+A Python core és a parancssor csak a standard könyvtárat használja, ezért nem kell virtuális környezet. Egyetlen
+opcionális Python-csomag van a `requirements.txt` fájlban rögzítve: az XlsxWriter, amelyet a `bench export --format
+xlsx` igényel (a többi exportformátum nélküle is működik). A harness csomagjai pontos verzióval rögzítve vannak a `harness\package-lock.json` fájlban; az `npm ci` pontosan
 ezeket telepíti.
 
 ```powershell
 git clone https://github.com/fulopxx/lmstudio-tuner-bench.git
 cd lmstudio-tuner-bench
 cd harness; npm.cmd ci --ignore-scripts; cd ..
+python -m pip install -r requirements.txt   # opcionális: csak az xlsx exporthoz
 python -m unittest discover -s tests
 ```
 

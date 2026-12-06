@@ -24,7 +24,7 @@ Status: ✅ **done** (verified by running), 🟡 **partial**, 🔵 **in progress
 | 8 | Tool timeout behaviour as a **model capability**: no endless retrying, stops after a limit and tells the user | 🟡 partial (M1 tasks with a tool timeout and a transient error: whether the model reports the problem or retries; endless retrying shows as `loop`; a limit set by the model itself is not measured) |
 | 9 | Skill use: picking the right skill, following its steps and prohibitions | ⚪ open |
 | 10 | Narrowly scoped frontier-model grading in the final round | ⚪ open (decision pending) |
-| 11 | Web UI and dashboard; a simple Excel evaluation sheet with Excel charts. The workbook and the other export formats: [requirements](requirements.md), section 13 (EX-01 to EX-21, agreed 2026-12-05); `bench export` writes csv, md and json since 2026-12-06, the xlsx workbook follows | ⚪ open |
+| 11 | Web UI and dashboard; a simple Excel evaluation sheet with Excel charts. The workbook and the other export formats: [requirements](requirements.md), section 13 (EX-01 to EX-21, agreed 2026-12-05); `bench export` writes csv, md, json and xlsx since 2026-12-06 (the workbook is not yet seen in Excel) | ⚪ open |
 | 12 | Show and measure the browser's GPU usage | ⚪ open |
 | 13 | Project shareable on git | ✅ done (public on GitHub since 2026-11-27) |
 | 14 | Secondary NiceGUI control panel | ⚪ open, low priority |
@@ -176,6 +176,7 @@ with step C.
 | LM Studio internal path repeated | The path of the internal LM Studio files (`~\.lmstudio\...`, `lms.exe`) is built separately in six TypeScript files; the Python code reads it from one module since step C3 (CR-15). A shared setting for the TypeScript probes would make other installations easier. After the public release | ⚪ open |
 | Compatibility of core and web interface | Core and web interface live in one repository and one commit, and CI runs both on every push; the JSON documents carry `schema_version` (IF-01, IF-23). A separate compatibility version of core and interface is therefore not needed now (2026-12-04). Look at it again when the API (IF-02 to IF-04) gets outside clients or the web interface is released separately | ⚪ open |
 | Shell sandbox decision | Needed before the first shell, git or code-running tool (task 16), for running generated code in the bias investigation (task 23) and for the 3D and cybersecurity task sets (task 6); today a throwaway folder per task without network. Candidate since 2026-12-05: NVIDIA OpenShell (open source, policy files for files, network and processes; alpha; on Windows needs WSL 2 and a container runtime), with only the tool execution in the sandbox and the harness and LM Studio on the host, optionally a fresh sandbox per attempt. An investigation comes first, compared with a plain container without network ([requirements](requirements.md), section 3, Open) | ⚪ open |
+| Review of the Excel workbook | The workbook of `bench export` was only looked over by the owner (2026-12-06). After the web control interface is complete, its content and structure are reviewed in full: one agreed definition of what goes into each sheet, and how it is tested and checked (EX-06 to EX-09); the checks may use the planned verification table of requirements section 13 | ⚪ open |
 
 ### Dependencies
 

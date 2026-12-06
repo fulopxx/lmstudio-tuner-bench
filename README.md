@@ -59,13 +59,16 @@ In PowerShell, from the project folder.
 
 ### Install from a fresh clone
 
-The Python part uses the standard library only, so there is no `requirements.txt` and no virtual environment to set
-up. The harness packages are pinned in `harness\package-lock.json`; `npm ci` installs exactly those versions.
+The Python core and the command line use the standard library only, so no virtual environment is needed. One
+optional Python package is pinned in `requirements.txt`: XlsxWriter, which `bench export --format xlsx` needs (the other
+export formats work without it). The harness packages are pinned in `harness\package-lock.json`; `npm ci` installs
+exactly those versions.
 
 ```powershell
 git clone https://github.com/fulopxx/lmstudio-tuner-bench.git
 cd lmstudio-tuner-bench
 cd harness; npm.cmd ci --ignore-scripts; cd ..
+python -m pip install -r requirements.txt   # optional: only for the xlsx export
 python -m unittest discover -s tests
 ```
 

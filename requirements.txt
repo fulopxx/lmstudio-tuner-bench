@@ -1,0 +1,2 @@
+# Optional: only for `bench export --format xlsx` (EX-14). Installed by the user with `python -m pip install -r requirements.txt`; exact version.
+XlsxWriter==3.3.5

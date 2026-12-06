@@ -27,7 +27,8 @@ FORMATS = ("xlsx", "csv", "md", "json")
 LANG_FORMATS = ("xlsx", "md")  # EX-21: csv and json are language-neutral
 LANGS = ("en", "hu")
 TEXT_LIMIT = 1000  # EX-10
-XLSXWRITER_INSTALL = "python -m pip install XlsxWriter==3.2.0"  # the pin is confirmed with the owner (phase B)
+XLSXWRITER_PIN = "3.3.5"  # also in requirements.txt; the owner installs it
+XLSXWRITER_INSTALL = "python -m pip install -r requirements.txt"
 ROOT = Path(__file__).resolve().parents[2]
 REPORT_DIR = ROOT / "report"
 RUNNING = ("starting", "running")
@@ -471,6 +472,191 @@ def write_md(model, folder, lang):
     return [(path, "summary")]
 
 
+XLSX_TEXT = {
+    "en": {"about": "About", "runs": "Runs", "env": "Environment", "options": "Options of the export",
+           "glossary": "Column glossary", "rules": "Failure rules", "conclusions": "Conclusions",
+           "pass_chart": "Pass rate per model (95 % interval)", "speed_chart": "Estimated seconds against peak VRAM",
+           "cat_chart": "Failed attempts per category", "cat_table": "Model by category", "table": "table",
+           "version": "Export schema version", "tool": "bench version", "taxonomy": "Taxonomy version",
+           "hash": "Task set hash", "exported": "Exported", "partial": "Partial run", "note": "Note",
+           "x": "Estimated seconds", "y": "Peak VRAM (MiB)", "rate": "Pass rate"},
+    "hu": {"about": "Leírás", "runs": "Futások", "env": "Környezet", "options": "Az export beállításai",
+           "glossary": "Oszlopszótár", "rules": "Hibaszabályok", "conclusions": "Következtetések",
+           "pass_chart": "Sikerarány modellenként (95 %-os intervallum)",
+           "speed_chart": "Becsült másodperc a csúcs VRAM függvényében",
+           "cat_chart": "Sikertelen próbálkozások kategóriánként", "cat_table": "Modell és kategória",
+           "table": "tábla", "version": "Export séma verzió", "tool": "bench verzió", "taxonomy": "Taxonómia verzió",
+           "hash": "Feladatkészlet hash", "exported": "Exportálva", "partial": "Részleges futás", "note": "Megjegyzés",
+           "x": "Becsült másodperc", "y": "Csúcs VRAM (MiB)", "rate": "Sikerarány"},
+}
+SHEET_NAMES = {"summary": "Summary", "runs": "runs", "environment": "environment"}
+
+
+def _xl_value(ws, row, col, value, fmt=None):
+    """Numbers stay numeric cells, booleans boolean cells, lists and dicts JSON text (EX-08)."""
+    if value is None:
+        ws.write_blank(row, col, None, fmt)
+    elif isinstance(value, bool):
+        ws.write_boolean(row, col, value, fmt)
+    elif isinstance(value, (int, float)):
+        ws.write_number(row, col, value, fmt)
+    elif isinstance(value, (list, dict)):
+        ws.write_string(row, col, json.dumps(value, ensure_ascii=False), fmt)
+    else:
+        ws.write_string(row, col, str(value)[:32000], fmt)
+
+
+def _xl_table(wb, ws, name, columns, rows, top=0):
+    """A raw table as an Excel table with a filter and a frozen header row; returns the last data row (0-based)."""
+    ids = [c["id"] for c in columns]
+    for r, row in enumerate(rows, top + 1):
+        for c, col in enumerate(ids):
+            _xl_value(ws, r, c, row.get(col))
+    last = top + max(len(rows), 1)
+    ws.add_table(top, 0, last, len(ids) - 1, {"name": f"t_{name}", "columns": [{"header": i} for i in ids],
+                                               "style": "Table Style Light 9", "autofilter": True})
+    ws.set_column(0, len(ids) - 1, 16)
+    return last
+
+
+def write_xlsx(model, folder, lang):
+    """The workbook (EX-06 to EX-09): About, Summary, Charts and one sheet per raw table. Layout only."""
+    import xlsxwriter
+    x = XLSX_TEXT[lang]
+    t = TEXT[lang]
+    path = folder / "export.xlsx"
+    wb = xlsxwriter.Workbook(str(path))
+    bold = wb.add_format({"bold": True})
+    warn = wb.add_format({"bold": True, "font_color": "#9c0006", "bg_color": "#ffc7ce"})
+    wrap = wb.add_format({"text_wrap": True, "valign": "top"})
+    tables = model["tables"]
+    about, summary, charts = wb.add_worksheet("About"), wb.add_worksheet("Summary"), wb.add_worksheet("Charts")
+    raw = {}
+    for name in ("sweep_jobs", "agent_attempts", "failure_categories", "events", "runs", "environment", "rules"):
+        if name in tables:
+            raw[name] = wb.add_worksheet(name)
+    # raw tables first (the sheets above only refer to them)
+    ranges = {}
+    for name, ws in raw.items():
+        table = tables[name]
+        rows = table["rows"]
+        if name == "sweep_jobs":  # one block of rows per run and model, so a chart series is one range
+            rows = sorted(rows, key=lambda r: (r["run"], r["model"] or ""))
+        ranges[name] = (_xl_table(wb, ws, name, table["columns"], rows), rows)
+        ws.freeze_panes(1, 0)
+    # Summary
+    line = partial_line(model, lang)
+    r = 0
+    if line:
+        summary.merge_range(0, 0, 0, 8, line, warn)
+        r = 2
+    summary.write(r, 0, x["conclusions"], bold)
+    for i, text in enumerate(conclusions(model, lang), r + 1):
+        summary.write(i, 0, text)
+    top = r + len(conclusions(model, lang)) + 3
+    _xl_table(wb, summary, "summary", tables["summary"]["columns"], tables["summary"]["rows"], top)
+    summary.freeze_panes(top + 1, 0)
+    # About
+    row = 0
+    for label, value in ((x["exported"], model["exported"]), (x["tool"], model["tool_version"]),
+                         (x["version"], model["export_schema_version"]), (x["taxonomy"], model["taxonomy_version"]),
+                         (x["hash"], ", ".join(model["tasks_hash"] or []) or None)):
+        about.write(row, 0, label, bold)
+        _xl_value(about, row, 1, value)
+        row += 1
+    about.write(row, 0, x["options"], bold)
+    about.write(row, 1, json.dumps(model["options"]))
+    row += 1
+    about.write(row, 0, t["excluded_none"])
+    row += 2
+    for title, rows_, cols in ((x["runs"], tables["runs"]["rows"], [c["id"] for c in tables["runs"]["columns"]]),
+                               (x["env"], tables["environment"]["rows"],
+                                [c["id"] for c in tables["environment"]["columns"]])):
+        about.write(row, 0, title, bold)
+        row += 1
+        for c, col in enumerate(cols):
+            about.write(row, c, col, bold)
+        for rr in rows_:
+            row += 1
+            for c, col in enumerate(cols):
+                _xl_value(about, row, c, rr.get(col))
+        row += 2
+    about.write(row, 0, x["glossary"], bold)
+    row += 1
+    about.write_row(row, 0, [x["table"], "column", "description"], bold)
+    key = "description" if lang == "en" else "description_hu"
+    for name, table in tables.items():
+        for c in table["columns"]:
+            row += 1
+            about.write_row(row, 0, [name, c["id"], c[key]])
+    row += 2
+    about.write(row, 0, x["rules"], bold)
+    for rule in tables["rules"]["rows"]:
+        row += 1
+        about.write_row(row, 0, [rule["id"], rule["description" if lang == "en" else "description_hu"]])
+    about.set_column(0, 0, 28)
+    about.set_column(1, 2, 40)
+    # Charts: native charts over the raw tables and a small helper table for the pass rates and the categories
+    chart_row = 0
+    if "sweep_jobs" in raw:
+        cols = [c["id"] for c in tables["sweep_jobs"]["columns"]]
+        xc, yc = cols.index("est_s"), cols.index("vram_peak_mib")
+        last, rows = ranges["sweep_jobs"]
+        ch = wb.add_chart({"type": "scatter"})
+        start = 0
+        while start < len(rows):
+            end = start
+            while end + 1 < len(rows) and (rows[end + 1]["run"], rows[end + 1]["model"]) == (rows[start]["run"], rows[start]["model"]):
+                end += 1
+            ch.add_series({"name": f"{rows[start]['model']} ({rows[start]['run']})",
+                           "categories": ["sweep_jobs", start + 1, xc, end + 1, xc],
+                           "values": ["sweep_jobs", start + 1, yc, end + 1, yc],
+                           "marker": {"type": "circle", "size": 7}})
+            start = end + 1
+        ch.set_title({"name": x["speed_chart"]})
+        ch.set_x_axis({"name": x["x"]})
+        ch.set_y_axis({"name": x["y"]})
+        charts.insert_chart(chart_row, 0, ch, {"x_scale": 1.4, "y_scale": 1.2})
+        chart_row += 25
+    agent_rows = [r_ for r_ in tables["summary"]["rows"] if r_["kind"] == "agent" and r_.get("attempts")]
+    if agent_rows:
+        charts.write(chart_row, 0, x["pass_chart"], bold)
+        charts.write_row(chart_row + 1, 0, ["label", x["rate"], "plus", "minus"], bold)
+        for i, r_ in enumerate(agent_rows, chart_row + 2):
+            charts.write_row(i, 0, [f"{r_['model']} ({r_['run']})", r_["pass_rate"], r_["wilson_high"] - r_["pass_rate"],
+                                    r_["pass_rate"] - r_["wilson_low"]])
+        a, b = chart_row + 2, chart_row + 1 + len(agent_rows)
+        ch = wb.add_chart({"type": "column"})
+        ch.add_series({"name": x["rate"], "categories": ["Charts", a, 0, b, 0], "values": ["Charts", a, 1, b, 1],
+                       "y_error_bars": {"type": "custom", "plus_values": ["Charts", a, 2, b, 2],
+                                        "minus_values": ["Charts", a, 3, b, 3]}})
+        ch.set_title({"name": x["pass_chart"]})
+        ch.set_y_axis({"min": 0, "max": 1})
+        ch.set_legend({"none": True})
+        charts.insert_chart(a - 2, 6, ch, {"x_scale": 1.2})
+        chart_row = b + 20
+    cats = tables.get("failure_categories", {"rows": []})["rows"]
+    if cats:
+        labels = sorted({(c["run"], c["model"]) for c in cats})
+        names = sorted({c["category"] for c in cats})
+        charts.write(chart_row, 0, x["cat_table"], bold)
+        charts.write_row(chart_row + 1, 0, ["label", *names], bold)
+        for i, (rid, m) in enumerate(labels, chart_row + 2):
+            charts.write(i, 0, f"{m} ({rid})")
+            for j, n in enumerate(names, 1):
+                charts.write_number(i, j, sum(c["count"] for c in cats if (c["run"], c["model"], c["category"]) == (rid, m, n)))
+        a, b = chart_row + 2, chart_row + 1 + len(labels)
+        charts.conditional_format(a, 1, b, len(names), {"type": "2_color_scale", "min_color": "#ffffff", "max_color": "#f8696b"})
+        ch = wb.add_chart({"type": "column", "subtype": "stacked"})
+        for j, n in enumerate(names, 1):
+            ch.add_series({"name": ["Charts", chart_row + 1, j], "categories": ["Charts", a, 0, b, 0],
+                           "values": ["Charts", a, j, b, j]})
+        ch.set_title({"name": x["cat_chart"]})
+        charts.insert_chart(chart_row, len(names) + 3, ch, {"x_scale": 1.2})
+    charts.set_column(0, 0, 36)
+    wb.close()
+    return [(path, "workbook")]
+
 # ---------------------------------------------------------------- availability and the command
 
 def formats():
@@ -481,8 +667,6 @@ def formats():
         item = {"format": f, "available": True, "reason": None, "install": None, "language": f in LANG_FORMATS}
         if f == "xlsx" and not have:
             item.update(available=False, reason="XlsxWriter is not installed", install=XLSXWRITER_INSTALL)
-        elif f == "xlsx":
-            item.update(available=False, reason="the xlsx writer is not implemented yet", install=None)
         out.append(item)
     return {"formats": out}
 
@@ -504,7 +688,7 @@ def export(run_ids, fmt, out=None, lang=None, with_events=False, in_tokens=2000,
     folder.mkdir(parents=True, exist_ok=True)
     lang = lang or "en"
     files = {"csv": lambda: write_csv(model, folder), "json": lambda: write_json(model, folder),
-             "md": lambda: write_md(model, folder, lang)}[fmt]()
+             "md": lambda: write_md(model, folder, lang), "xlsx": lambda: write_xlsx(model, folder, lang)}[fmt]()
     return {"export_schema_version": EXPORT_SCHEMA_VERSION, "format": fmt, "language": lang if fmt in LANG_FORMATS else None,
             "runs": model["runs"], "partial": any(r["partial"] for r in model["runs"]),
             "files": [{"path": str(p), "table": t, "bytes": p.stat().st_size} for p, t in files]}

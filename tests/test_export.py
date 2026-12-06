@@ -25,7 +25,7 @@ def sweep_row(job, ctx, decode, status="ok"):
             "finished": "2026-01-01T00:00:10"}
 
 
-class ExportTest(unittest.TestCase):
+class Fixture(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
@@ -53,6 +53,8 @@ class ExportTest(unittest.TestCase):
     def set_state(self, run, kind, state):
         runstate.write_json(runstate.status_path(run), {"run": run, "kind": kind, "state": state})
 
+
+class ExportTest(Fixture):
     def test_model_has_run_kind_model_columns_and_setting_columns(self):  # EX-02, EX-03
         model = export.build([SWEEP, AGENT])
         for name in ("sweep_jobs", "agent_attempts"):
@@ -156,3 +158,40 @@ class ExportTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+@unittest.skipUnless(export.importlib.util.find_spec("xlsxwriter"), "XlsxWriter is not installed "
+                     "(python -m pip install -r requirements.txt)")
+class XlsxTest(Fixture):
+    """EX-06 to EX-09 on the workbook, read back from its zip structure."""
+
+    def book(self, runs=(SWEEP, AGENT), **kw):
+        import re
+        import zipfile
+        manifest = export.export(list(runs), "xlsx", out=str(self.root / "x"), **kw)
+        z = zipfile.ZipFile(manifest["files"][0]["path"])
+        names = re.findall(r'<sheet name="([^"]+)"', z.read("xl/workbook.xml").decode())
+        strings = re.findall(r"<t[^>]*>([^<]*)</t>", z.read("xl/sharedStrings.xml").decode())
+        return z, names, strings, manifest
+
+    def test_sheets_tables_and_charts(self):  # EX-06, EX-08, EX-09
+        z, names, strings, _ = self.book()
+        self.assertEqual(names[:3], ["About", "Summary", "Charts"])
+        self.assertTrue({"sweep_jobs", "agent_attempts", "failure_categories", "rules"} <= set(names))
+        files = z.namelist()
+        self.assertGreaterEqual(len([f for f in files if f.startswith("xl/tables/table") and f.endswith(".xml")]), 5)
+        self.assertGreaterEqual(len([f for f in files if f.startswith("xl/charts/chart") and f.endswith(".xml")]), 2)
+        for needed in ("run", "wrong_result", SWEEP, "Column glossary", "The harness skipped the attempt."):
+            self.assertIn(needed, strings)
+
+    def test_numbers_are_numeric_cells(self):  # EX-08
+        z, names, _, _ = self.book()
+        sheet = z.read(f"xl/worksheets/sheet{names.index('sweep_jobs') + 1}.xml").decode()
+        self.assertIn("<v>5000</v>", sheet)  # a stored number, not a shared string
+
+    def test_language_and_partial_marker(self):  # EX-11, EX-20
+        self.set_state(SWEEP, "sweep", "stopped")
+        _, _, strings, manifest = self.book(lang="hu")
+        self.assertTrue(any(x.startswith("RÉSZLEGES EREDMÉNYEK") for x in strings))
+        self.assertTrue(manifest["partial"])
+        self.assertIn("Oszlopszótár", strings)
+
