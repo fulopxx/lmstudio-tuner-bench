@@ -361,7 +361,7 @@ WEB_TEXT = {
            "core": "bench/core", "core_sub": "the same core functions as for a user at the command line",
            "state": "state/runs/<id>/: status.json, control.json, progress.log   state/active.json: GPU lock",
            "state2": "results/, report/: result rows and reports",
-           "direct": "direct read: progress.log, active.json",
+           "direct": "direct read: progress.log, active.json, export files",
            "legend_planned": "dashed arrow: planned (step F: starting long runs)", "legend_read": "dotted: direct file read"},
     "hu": {"title": "Webes felület: komponensek és kommunikáció",
            "browser": "Böngésző: webes felület (React)", "browser_sub": "web/frontend: Mantine, ECharts, Lucide; en és hu",
@@ -372,7 +372,7 @@ WEB_TEXT = {
            "core": "bench/core", "core_sub": "ugyanazok a core-függvények, mint parancssori használatkor",
            "state": "state/runs/<id>/: status.json, control.json, progress.log   state/active.json: GPU-zár",
            "state2": "results/, report/: eredménysorok és riportok",
-           "direct": "közvetlen olvasás: progress.log, active.json",
+           "direct": "közvetlen olvasás: progress.log, active.json, exportfájlok",
            "legend_planned": "szaggatott nyíl: tervezett (F lépés: hosszú futás indítása)", "legend_read": "pontozott: közvetlen fájlolvasás"},
 }
 
