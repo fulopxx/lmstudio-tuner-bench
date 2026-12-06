@@ -1,5 +1,8 @@
 // Overview (advanced mode): the active run, the machine in short and the run list. The state of the active run is
-// asked every 3 s while the page is open (WEB-40); the run list is read again when that state changes.
+// asked every 3 s while the page is open (WEB-40); the run list is read again when that state changes. "New measurement"
+// opens the Plan step in both modes until step F4 gives the beginner its own start (WEB-150).
+import { Plus } from "lucide-react";
+import { Link } from "react-router";
 import { getDoc } from "../../api/client";
 import type { RunsDoc, StatusDoc } from "../../api/types";
 import { POLL_MS, usePoll } from "../../api/usePoll";
@@ -17,6 +20,9 @@ export function Overview({ pollMs = POLL_MS }: { pollMs?: number }) {
   return (
     <main className="page">
       <PageHead title={t("overview.title")} subtitle={t("overview.subtitle")} />
+      <div className="btn-row">
+        <Link className="btn primary" to="/plan"><Plus size={14} aria-hidden="true" /> {t("overview.newMeasurement")}</Link>
+      </div>
       <div className="cols c-3-2">
         <ActiveRun status={st} error={status.error} />
         <MachineShort runActive={isActive(st)} />

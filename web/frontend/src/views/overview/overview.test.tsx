@@ -50,6 +50,12 @@ describe("Overview", () => {
     await waitFor(() => expect(calls.filter((c) => c === "/runs/current").length).toBeGreaterThanOrEqual(3));
   });
 
+  it("WEB-150: offers a control that opens the Plan step", async () => {
+    mockServer({ "/runs/current": { body: IDLE }, "/runs": { body: { ...SV, runs: RUNS } } });
+    show();
+    expect((await screen.findByRole("link", { name: /New measurement/ })).getAttribute("href")).toBe("/plan");
+  });
+
   it("WEB-41: shows the active run with progress and the note that the page may be closed", async () => {
     mockServer({ "/runs/current": { body: RUNNING }, "/runs": { body: { ...SV, runs: RUNS } } });
     show();

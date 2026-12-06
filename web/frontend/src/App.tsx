@@ -16,6 +16,7 @@ import { MeasureView } from "./views/measure/MeasureView";
 import { ModelsView } from "./views/models/ModelsView";
 import { NotFound } from "./views/NotFound";
 import { Overview } from "./views/overview/Overview";
+import { PlanView } from "./views/plan/PlanView";
 import { RunRoute } from "./views/run/RunRoute";
 
 export function Providers(props: { children: ReactNode; lang?: Lang; mode?: Mode; scheme?: "light" | "dark" }) {
@@ -37,6 +38,7 @@ export function AppRoutes() {
         <Route path="/" element={<Overview />} />
         <Route path="/machine" element={<MachineView />} />
         <Route path="/models" element={<ModelsView />} />
+        <Route path="/plan" element={<PlanView />} />
         <Route path="/runs/:run" element={<RunRoute />} />
         <Route path="/runs/:run/measure" element={<MeasureView />} />
         <Route path="/runs/:run/evaluate" element={<EvaluateView />} />

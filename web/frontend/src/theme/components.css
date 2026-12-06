@@ -302,3 +302,19 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 
 /* Environment panel of the Machine view (WEB-118) */
 .facts .note-inline { display: block; color: var(--text-muted); font-size: var(--font-size-xs); }
+
+/* Plan step (step F2) */
+.plan-part { display: grid; gap: var(--space-3); align-content: start; }
+.field.stacked { display: grid; gap: var(--space-1); justify-items: start; }
+.field.stacked .select { min-width: 18em; }
+.plan-models, .plan-only { border: 0; margin: 0; padding: 0; min-width: 0; }
+.plan-models legend, .plan-only legend { font-weight: 600; font-size: var(--font-size-sm); padding: 0; }
+.plan-checks { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
+.plan-checks.scroll { max-height: 240px; }
+.plan-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(16em, 1fr)); gap: var(--space-3); }
+.plan-field .input { width: 10em; }
+.input.bad { border-color: var(--fail); }
+.note.bad { color: var(--fail); }
+.panel h3 { font-size: var(--font-size-sm); margin: var(--space-4) 0 var(--space-2); }
+.panel h3:first-of-type { margin-top: 0; }
+.plan-field .input::placeholder { color: var(--text-disabled); }

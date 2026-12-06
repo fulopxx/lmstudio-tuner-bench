@@ -545,7 +545,12 @@ előbb el kell készülnie.
 | `POST /models/refresh` | `bench models refresh` | F | |
 
 A Terv lépés az űrlapjait a `bench commands --json` kimenetéből építi (alapértékek, választható értékek, leírások), így
-a felület nem tart saját másolatot a kapcsolókról. Az export útvonalai (E8 lépés, 2026-12-06) a
+a felület nem tart saját másolatot a kapcsolókról. Az üres mező a core alapértékét jelenti, amelyet az űrlap kiír; a
+rácsot és a feladatkészletet a felület nem választja ki előre. A `--dry-run` terve az utolsó változás után 0,8 s-mal
+újra lekérődik, és az indítás csak a látható terv beállításaira engedélyezett (F2 lépés). A rács- vagy feladatfájl úgy
+kerül a parancssorhoz, ahogy a `bench grids` és a `bench agent tasks` felsorolja: relatívan vagy abszolút útvonallal
+(Windows-meghajtóval, fordított perjelekkel és szóközökkel együtt); minden más szöveges érték azonosító, amely nem
+kezdődhet „-” vagy „.” karakterrel. Az export útvonalai (E8 lépés, 2026-12-06) a
 [követelmények](requirements.hu.md) 13. pontját és a WEB-100–WEB-116 követelményt követik. Hogy az egyes grafikus felületek mely parancsokat és kapcsolókat használják, melyeket még nem,
 és melyeket hagyják ki szándékosan, azt egy szkript az útvonaltáblákból generálja a `docs/interface_coverage.md`
 dokumentumba (WEB-54–WEB-56).

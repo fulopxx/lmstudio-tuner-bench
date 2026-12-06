@@ -539,7 +539,11 @@ All routes are under `/api/v1`. "Needs" names a core or command line extension t
 | `POST /models/refresh` | `bench models refresh` | F | |
 
 The Plan step builds its forms from `bench commands --json` (defaults, choices, descriptions), so the interface keeps
-no copy of the options. The export routes (step E8, 2026-12-06) follow [requirements](requirements.md), section 13 and
+no copy of the options. An empty field stands for the core's default, which the form shows; the grid and the task set
+are not chosen in advance. The plan of the `--dry-run` is asked again 0.8 s after the last change, and the start is
+enabled only for the options of the plan shown (step F2). A grid or task set file goes to the command line as `bench
+grids` and `bench agent tasks` list it, relative or absolute (a Windows drive, backslashes and spaces included); every
+other text value is an identifier that cannot start with "-" or ".". The export routes (step E8, 2026-12-06) follow [requirements](requirements.md), section 13 and
 WEB-100 to WEB-116. Which
 commands and options each graphical interface uses, has not used yet or deliberately leaves out is generated from
 the route tables into `docs/interface_coverage.md` (WEB-54 to WEB-56).

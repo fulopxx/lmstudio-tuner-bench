@@ -55,6 +55,18 @@ class ArgumentTest(unittest.TestCase):
             with self.subTest(models=bad), self.assertRaises(ParamError):
                 body_values(r, {"models": bad})
 
+    def test_grid_and_task_files_as_the_core_lists_them(self):
+        """`bench agent tasks` gives the absolute path of a task set (with a drive, backslashes and maybe spaces),
+        `bench grids` a relative one; both reach the command line as one argument."""
+        r = route("POST", "/sequence-plans")
+        good = {"grid": "configs/quick.json", "agent_tasks": r"F:\LMstudio bench\tasks\m1.json"}
+        self.assertEqual(body_values(r, good), good)
+        self.assertEqual(body_values(route("POST", "/agent-plans"), {"tasks": "/home/u/bench/tasks/m1.json"}),
+                         {"tasks": "/home/u/bench/tasks/m1.json"})
+        for bad in ("--json", "-x", ".hidden.json", "a\nb", ""):
+            with self.subTest(grid=bad), self.assertRaises(ParamError):
+                body_values(r, {"grid": bad})
+
     def test_body_values_are_typed(self):
         r = route("POST", "/agent-plans")
         self.assertEqual(body_values(r, {"temperature": 0.6, "repeats": 5}), {"temperature": 0.6, "repeats": 5})

@@ -16,6 +16,10 @@ ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:/@-]{0,127}$")
 RUN_ID = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$")
 # A capability filter of --where, e.g. "tool_use,!vision" or "architecture=qwen3".
 WHERE = re.compile(r"^[A-Za-z0-9_!][A-Za-z0-9_!=.,:/-]{0,255}$")
+# A grid or task set file as `bench grids` and `bench agent tasks` list it: relative to the program folder
+# ("configs/quick.json") or absolute, also with a Windows drive, backslashes and spaces ("F:\bench\tasks\m1.json").
+# Not "-" or "." first, as for ID; one line; passed as one argument, never through a shell (step F2).
+FILE = re.compile(r"^(?:[A-Za-z]:[\\/]|[A-Za-z0-9_/\\])[A-Za-z0-9_.:/\\ ()@+-]{0,259}$")
 # The id of an export the server started (WEB-102): the name of its folder below report/web/.
 EXPORT_ID = re.compile(r"^[0-9]{8}_[0-9]{6}_[0-9a-f]{6}$")
 # The reason of `bench close`: one line of text, not starting with "-" (it would be read as an option).
@@ -59,7 +63,7 @@ def _body(name: str, flag: str, type_=str, pattern=ID, many=False) -> Param:
 # --scripted / --agent-scripted (WEB-12). The coverage test fails on an option of these commands that is neither here
 # nor classified (WEB-56).
 SWEEP_OPTIONS = (
-    _body("grid", "--grid"), _body("models", "--models", many=True), _body("where", "--where", pattern=WHERE),
+    _body("grid", "--grid", pattern=FILE), _body("models", "--models", many=True), _body("where", "--where", pattern=WHERE),
     _body("repeats", "--repeats", int), _body("gen_tokens", "--gen-tokens", int),
     _body("prompt_lines", "--prompt-lines", int), _body("load_timeout", "--load-timeout", int),
     _body("gen_timeout", "--gen-timeout", int), _body("min_free_mib", "--min-free-mib", int),
@@ -73,7 +77,7 @@ def _agent_options(prefix: str = "") -> tuple[Param, ...]:
     f = (lambda s: f"--{prefix}-{s}") if prefix else (lambda s: f"--{s}")
     return (
         _body(n("model"), f("model")), _body(n("models"), f("models"), many=True),
-        _body(n("where"), f("where"), pattern=WHERE), _body(n("tasks"), f("tasks")),
+        _body(n("where"), f("where"), pattern=WHERE), _body(n("tasks"), f("tasks"), pattern=FILE),
         _body(n("only"), f("only"), many=True), _body(n("repeats"), f("repeats"), int),
         _body(n("context"), f("context"), int), _body(n("temperature"), f("temperature"), float),
         _body(n("load_timeout"), f("load-timeout"), int), _body(n("run_timeout"), f("run-timeout"), int),

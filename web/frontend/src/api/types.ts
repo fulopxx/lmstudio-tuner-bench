@@ -165,7 +165,11 @@ export type ModelRow = {
 export type ModelsDoc = { schema_version: number; where: string | null; new_days: number | null; models: ModelRow[] };
 
 /** GET /commands (`bench commands`, CL-08): the command tree with every option, its default and description */
-export type CommandOption = { name: string; type: string; default: unknown; const?: unknown; description: string };
+export type CommandOption = {
+  name: string; type: string; default: unknown; const?: unknown; description: string;
+  /** the core's text for a default it computes or reads from elsewhere (e.g. "the models of the grid") */
+  default_rule?: string | null;
+};
 export type CommandNode = { name: string; path: string; options: CommandOption[]; commands: CommandNode[] };
 export type CommandsDoc = CommandNode & { schema_version: number };
 
@@ -194,3 +198,32 @@ export type ExportDoc = {
 
 /** `bench rules` (IF-66): every failure rule with its English and Hungarian description */
 export type RulesDoc = { schema_version: number; rules: { id: string; description: string; description_hu: string | null }[] };
+
+/** `bench grids` (IF-30): a grid with a problem cannot be run; `models` null means it has no model list */
+export type GridRow = {
+  name: string; file: string; default: boolean; comment: string | null; models: number | null; configs: number | null;
+  jobs: number | null; note: string | null; problem: string | null;
+};
+export type GridsDoc = { schema_version: number; folder: string; grids: GridRow[] };
+
+/** `bench agent tasks` (IF-32) and `bench agent tasks <name>` */
+export type TaskSetRow = { name: string; file: string; hash: string | null; tasks: number | null; comment: string | null;
+  problem: string | null };
+export type TaskSetsDoc = { schema_version: number; folder: string; task_sets: TaskSetRow[] };
+export type TaskSetDoc = { schema_version: number; name: string; tasks: { id: string }[] };
+
+/** The plans of `--dry-run` (IF-24, IF-39) */
+export type PlannedJob = { n: number; id: string; model: string; config: string; settings: Record<string, unknown> };
+export type SweepPlan = { grid: string; jobs: PlannedJob[]; warning?: string | null };
+export type AgentPlan = {
+  tasks_file: string; tasks: string[]; repeats: number; context: number; attempts_per_model: number;
+  attempts_total: number; models: { model: string; time_limit_s: number | null }[];
+};
+export type SweepPlanDoc = SweepPlan & { schema_version: number };
+export type AgentPlanDoc = AgentPlan & { schema_version: number };
+export type SequencePlanDoc = { schema_version: number; sweep: SweepPlan; agent: AgentPlan };
+export type PlanDoc = SweepPlanDoc | AgentPlanDoc | SequencePlanDoc;
+
+/** The answer of a detached start (WEB-11): the run that took the lock; `run` is also in the document of a process
+ *  that ended before the server saw its lock */
+export type StartDoc = { schema_version: number; run?: string | null; kind?: Kind | null; start?: string };
