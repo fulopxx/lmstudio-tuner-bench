@@ -113,7 +113,9 @@ def _systemroot() -> str:
 
 def record_all() -> dict[str, dict]:
     with tempfile.TemporaryDirectory(prefix="bench-fixtures-") as tmp:
-        root = Path(tmp)
+        # resolved: the temporary folder may be given by a short (8.3) name, e.g. C:\Users\RUNNER~1 in CI, while the
+        # core prints the long one
+        root = Path(tmp).resolve()
         prepare(root)
         return {name: run(root, args) for name, args in RECORDED.items()}
 
