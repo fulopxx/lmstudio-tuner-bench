@@ -339,3 +339,21 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
   padding: var(--space-1) var(--space-2); }
 .model-box .check { padding: 2px var(--space-1); border-radius: var(--radius-sm, 4px); }
 .model-box .check.on { background: var(--accent-soft); }
+
+/* Beginner mode (step F4): the mode question, the start page and the result cards */
+.mode-question { border: 0; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
+.mode-choice { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3);
+  border: var(--border-width) solid var(--border-control); border-radius: var(--radius-md); cursor: pointer; }
+.mode-choice.on { border-color: var(--accent); background: var(--accent-soft); }
+.mode-choice input { accent-color: var(--accent); margin-top: 3px; }
+.mode-choice > span { display: grid; gap: var(--space-1); }
+.findings li > svg { vertical-align: -2px; }
+.beginner-control { display: grid; gap: var(--space-2); justify-items: start; }
+.beginner-control .lead { margin: 0; }
+.beginner-measure .progress { margin-bottom: var(--space-3); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: var(--space-3); align-items: start; }
+.result-card.none { border-style: dashed; }
+.result-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.result-row > p { margin: 0 0 var(--space-1); }
+.warn-note > svg { color: var(--pause); vertical-align: -2px; }
+.setup .table { margin-top: var(--space-2); }

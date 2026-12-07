@@ -27,10 +27,12 @@ function confirmKey(t: Target, a: ActionId): TextKey {
   return t.sequence ? "control.confirm.stopSequence" : "control.confirm.stopAgent";
 }
 
-export function RunControls({ target, onDone, compact = false }: {
+export function RunControls({ target, onDone, compact = false, only }: {
   target: Target; onDone?: () => void;
   /** in a list: no heading, the answer next to the buttons */
   compact?: boolean;
+  /** the actions of the beginner column of section 11.9 (step F4) instead of the advanced ones */
+  only?: ActionId[];
 }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ export function RunControls({ target, onDone, compact = false }: {
   const [asking, setAsking] = useState<ActionId | null>(null);
   const [reason, setReason] = useState("");
   const [fromText, setFromText] = useState("");
-  const actions = actionsOf(target);
+  const actions = only ?? actionsOf(target);
   const fromJob = validFromJob(fromText, target.total);
 
   const send = async (a: ActionId) => {

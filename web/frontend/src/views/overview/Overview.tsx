@@ -1,6 +1,6 @@
 // Overview (advanced mode): the active run, the machine in short and the run list. The state of the active run is
 // asked every 3 s while the page is open (WEB-40); the run list is read again when that state changes. "New measurement"
-// opens the Plan step in both modes until step F4 gives the beginner its own start (WEB-150).
+// opens the Plan step (WEB-150); in beginner mode `/` is the beginner start instead (step F4, App.tsx).
 import { Plus } from "lucide-react";
 import { Link } from "react-router";
 import { getDoc } from "../../api/client";

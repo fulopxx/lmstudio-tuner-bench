@@ -1,7 +1,8 @@
 // The Measure view of a run (`/runs/:run/measure`), read only: the state of the run is asked every 3 s while the view
 // is open (WEB-40), the job list of a sweep again only when a job has finished. `/runs/:run` chooses between this view
 // and the Evaluate view (WEB-65, RunRoute.tsx). The controls of the run's state are here (step F3, WEB-131). A run
-// that the address would open in the Evaluate view gets a note with a link to it here (WEB-80).
+// that the address would open in the Evaluate view gets a note with a link to it here (WEB-80). In beginner mode the
+// view shows only the percentage, the state and the beginner actions (WEB-145, BeginnerMeasure.tsx).
 import { CheckCircle2, ChevronRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { getDoc } from "../../api/client";
@@ -19,10 +20,13 @@ import { SweepMeasure } from "./SweepMeasure";
 import { runSteps, targetOf } from "../run/RunRoute";
 import { targetOfStatus } from "../control/actions";
 import { RunControls } from "../control/RunControls";
+import { useMode } from "../../mode";
+import { BeginnerMeasure } from "../beginner/BeginnerMeasure";
 
 export function MeasureView({ pollMs = POLL_MS }: { pollMs?: number }) {
   const { t } = useI18n();
   const { run = "" } = useParams();
+  const { mode } = useMode();
   const status = usePoll(() => getDoc<StatusDoc>(`/runs/${run}/status`), pollMs, run);
   const st = status.data; // the document of the run; for a sequence, that of its current part
   const p = st ? progressOf(st) : null;
@@ -34,11 +38,14 @@ export function MeasureView({ pollMs = POLL_MS }: { pollMs?: number }) {
 
   return (
     <>
-      <StepBar active="measure" done={["machine", "models", "plan"]} percent={percent} links={runSteps(st?.run ?? run)} />
+      <StepBar active="measure" done={["machine", "models", "plan"]} percent={percent} links={mode === "beginner" ? { evaluate: `/runs/${st?.run ?? run}/result` } : runSteps(st?.run ?? run)} />
       <main className="page">
-        <PageHead title={title} subtitle={t(kind === "agent" ? "measure.subtitle.agent" : "measure.subtitle.sweep")} />
+        {mode === "beginner"
+          ? <PageHead title={t("beginner.measure.title")} subtitle={t("beginner.measure.subtitle")} />
+          : <PageHead title={title} subtitle={t(kind === "agent" ? "measure.subtitle.agent" : "measure.subtitle.sweep")} />}
         {status.error && <ApiErrorNote error={status.error} />}
-        {st && (
+        {st && mode === "beginner" && <BeginnerMeasure status={st} onDone={status.reload} />}
+        {st && mode === "advanced" && (
           <>
             {st.sequence && <SequenceStripe sequence={st.sequence} part={st.run} />}
             {st.run && <StateStripe status={st} />}

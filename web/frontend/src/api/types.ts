@@ -94,7 +94,13 @@ export type Recommendation = {
   model: string; ctx: number | null; candidates: number; alternative: string; config: string; kv: string | null;
   offload: number | null; batch: number | null; prompt: number | null; decode: number | null; est_s: number | null;
   flags: string[];
+  /** IF-67: the load settings of the recommended configuration as its result row records them */
+  settings?: Record<string, unknown>;
+  /** IF-68: the same settings in a fixed order with the name of the row in LM Studio's load panel (null where it is
+   *  not documented, IF-70) and a short Hungarian description; missing from an older core */
+  setup?: SetupRow[];
 };
+export type SetupRow = { key: string; label: string | null; label_hu: string; value: unknown };
 export type EvaluateDoc = {
   schema_version: number; run: string; in_tokens: number; out_tokens: number;
   recommendations: Recommendation[]; analysis: Record<string, EvalRow[]>;

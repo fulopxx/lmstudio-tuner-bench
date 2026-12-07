@@ -649,7 +649,9 @@ route-jain át. A szünet, a leállítás és a folytatás `--source web`-bel me
 processt indít, leválasztva indítja (11.5 pont). A „Részeredmények” és a „Kiértékelés” a Kiértékelés nézetet nyitja
 meg, és semmit nem változtat. A döntés a core-é marad: egy általa elutasított kérésnél az üzenete látszik (WEB-135). A webes felület ezeket a táblázatokat egy
 helyről veszi (`web/frontend/src/views/control/actions.ts`, soronként tesztelve); ezt használja a futás Mérés nézete és a
-Terv lépés befejezetlen futásainak listája (F3 lépés).
+Terv lépés befejezetlen futásainak listája (F3 lépés). A kezdő oszlop a `web/frontend/src/views/beginner/beginner.ts`
+fájlból jön, szintén soronként tesztelve; ezt használja a kezdő Mérés nézet és a kezdő indítóoldal befejezetlen
+futásainak listája (F4 lépés).
 
 **Sweep, és egy sorozat a sweep fázisában.** Az élő futásnak szóló kérés az aktív futáshoz megy (a `bench pause` és a
 `bench stop` parancsnak nincs `--run` kapcsolója); a lemezről folytatás sorozatnál a sorozatot nevezi meg.

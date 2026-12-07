@@ -635,7 +635,8 @@ for each state the actions below and nothing else; each action runs the command 
 (section 11.5). "Partial results" and "Evaluate" open the Evaluate view and change nothing. The core stays the judge:
 a request it refuses shows its message (WEB-135). The web interface takes these tables from one place
 (`web/frontend/src/views/control/actions.ts`, tested row by row); the Measure view of a run and the unfinished runs
-of the Plan step use it (step F3).
+of the Plan step use it (step F3). The beginner column comes from `web/frontend/src/views/beginner/beginner.ts`, also
+tested row by row; it serves the beginner Measure view and the unfinished runs of the beginner start (step F4).
 
 **Sweep, and a sequence in its sweep phase.** Requests to a living run go to the active run (`bench pause` and `bench
 stop` have no `--run`); a resume from disk names the sequence for a sequence.

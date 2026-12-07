@@ -18,7 +18,8 @@ export function StepBar({ active, done = [], percent, links = {} }: {
   // WEB-116: in advanced mode the Export step opens the Export view, without a run unless a view gives its own
   const all: Partial<Record<StepId, string>> = mode === "advanced" ? { export: "/export", ...links } : links;
   const name = (step: StepId): string =>
-    t(step === "export" && mode === "beginner" ? "steps.setup" : (`steps.${step}` as TextKey));
+    t(mode === "beginner" && step === "export" ? "steps.setup"
+      : mode === "beginner" && step === "evaluate" ? "steps.result" : (`steps.${step}` as TextKey));
   return (
     <ol className="steps" aria-label={t("steps.label")}>
       {STEPS.map((step, i) => {

@@ -932,15 +932,16 @@ Az F0 lépésben készült, az F lépés minden kódja előtt; az állapotok és
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| WEB-139 | Amíg a böngészőben nincs tárolt mód, a felületnek az első nézet előtt rá kell kérdeznie a módra, előre kiválasztott Kezdővel | Az első indítás dönti el, mennyit lát a felhasználó (webes koncepció, 2. pont; a v2.1 koncepció drótváza, 6.5 pont) | teszt | ⚪ |
-| WEB-140 | A felületnek a választott módot a böngészőben kell tárolnia, és amíg tárolva van, nem kérdezhet rá újra | A kérdés egyszer jön; később a fejléc kapcsolója változtatja a módot (K11) | teszt | ⚪ |
-| WEB-141 | Kezdő módban a gépnek, a modelleknek és az indításnak egy oldalon kell lennie | A kezdőnek az 1–3. lépés egy oldal (webes koncepció, 6. pont, K1) | teszt | ⚪ |
-| WEB-142 | Kezdő módban az indítóoldalnak a `bench check` minden nem rendben lévő megállapítását a core üzenetével kell mutatnia, és tiltania kell az indítást, amíg az ellenőrzés nem kész | A kezdő látja, mit kell rendbe tenni, mielőtt egy futás várakozna vagy elutasítanák | teszt | ⚪ |
-| WEB-143 | Kezdő módban az indítóoldalnak a `bench models list` modelljeit kell kipipálásra kínálnia, kezdetben mindet kipipálva | A kezdő csak azt dönti el, mely modelleket méri | teszt | ⚪ |
-| WEB-144 | A kezdő indításnak egy sweepet kell futtatnia a `configs/beginner.json` kezdő ráccsal és 3 ismétléssel a kipipált modelleken, és agent-futást nem | A kezdő első köre csak sebességet mér (webes koncepció K3, K14; WEB-34) | teszt | ⚪ |
-| WEB-145 | Kezdő módban a Mérés nézetnek a futás százalékát, az állapot kezdő szövegét és az [architektúra](architecture.hu.md) 11.9 pontjának kezdő műveleteit kell mutatnia, joblistát és logot nem | A kezdő nem lát jobokat és paramétereket (webes koncepció, 2. pont, K2) | teszt | ⚪ |
-| WEB-146 | Kezdő módban egy befejezett sweepnek modellenként egy kártyát kell mutatnia a `bench evaluate` ajánlásával: konfiguráció, kontextushossz és becsült másodperc | A kezdő eredménye modellenként egy válasz (webes koncepció K3) | teszt | ⚪ |
-| WEB-147 | Az eredménykártyák oldalának egy olyan vezérlőt kell kínálnia, amely haladó módra vált, és megnyitja ugyanannak a futásnak a Kiértékelés nézetét | A kezdő megnézheti a teljes kiértékelést (webes koncepció, 7. pont) | teszt | ⚪ |
+| WEB-139 | Amíg a böngészőben nincs tárolt mód, a felületnek az első nézet előtt rá kell kérdeznie a módra, előre kiválasztott Kezdővel | Az első indítás dönti el, mennyit lát a felhasználó (webes koncepció, 2. pont; a v2.1 koncepció drótváza, 6.5 pont) | teszt | ✅ (2026-12-07, F4; offline tesztek `beginner.test.tsx`; böngészőben kipróbálva a worktree szerverével a fő adatokon: a kérdés az első nézet előtt, előre kiválasztott Kezdővel) |
+| WEB-140 | A felületnek a választott módot a böngészőben kell tárolnia, és amíg tárolva van, nem kérdezhet rá újra | A kérdés egyszer jön; később a fejléc kapcsolója változtatja a módot (K11) | teszt | ✅ (2026-12-07, F4; offline tesztek `beginner.test.tsx`; böngészőben kipróbálva: a választás tárolva, második kérdés nincs) |
+| WEB-141 | Kezdő módban a gépnek, a modelleknek és az indításnak egy oldalon kell lennie | A kezdőnek az 1–3. lépés egy oldal (webes koncepció, 6. pont, K1) | teszt | ✅ (2026-12-07, F4; offline tesztek `beginner.test.tsx`; böngészőben kipróbálva a fő adatokkal) |
+| WEB-142 | Kezdő módban az indítóoldalnak a `bench check` minden nem rendben lévő megállapítását a core üzenetével kell mutatnia, és tiltania kell az indítást, amíg az ellenőrzés nem kész | A kezdő látja, mit kell rendbe tenni, mielőtt egy futás várakozna vagy elutasítanák | teszt | 🧪 (2026-12-07, F4; offline tesztek `beginner.test.tsx` a rögzített, nem kész ellenőrzéssel; böngészőben csak kész gép látszott) |
+| WEB-143 | Kezdő módban az indítóoldalnak a `bench models list` modelljeit kell kipipálásra kínálnia, kezdetben mindet kipipálva | A kezdő csak azt dönti el, mely modelleket méri | teszt | ✅ (2026-12-07, F4; offline tesztek `beginner.test.tsx`; böngészőben kipróbálva: a nyilvántartás minden modellje kipipálva) |
+| WEB-144 | A kezdő indításnak egy sweepet kell futtatnia a `configs/beginner.json` kezdő ráccsal és 3 ismétléssel a kipipált modelleken, és agent-futást nem | A kezdő első köre csak sebességet mér (webes koncepció K3, K14; WEB-34) | teszt | 🧪 (2026-12-07, F4; offline tesztek `beginner.test.tsx`; a dry-run böngészőben kipróbálva (kezdő rács, 3 ismétlés, minden modell kipipálva); élőben nem kipróbált: az indítás, F6 lépés) |
+| WEB-145 | Kezdő módban a Mérés nézetnek a futás százalékát, az állapot kezdő szövegét és az [architektúra](architecture.hu.md) 11.9 pontjának kezdő műveleteit kell mutatnia, joblistát és logot nem | A kezdő nem lát jobokat és paramétereket (webes koncepció, 2. pont, K2) | teszt | 🧪 (2026-12-07, F4; offline tesztek `beginner.test.tsx`, az architektúra 11.9 kezdő oszlopa soronként; élőben nem kipróbált: futó kezdő sweep, F6 lépés) |
+| WEB-146 | Kezdő módban egy befejezett sweepnek modellenként egy kártyát kell mutatnia a `bench evaluate` ajánlásával: konfiguráció, kontextushossz és becsült másodperc | A kezdő eredménye modellenként egy válasz (webes koncepció K3) | teszt | 🧪 (2026-12-07, F4; offline tesztek `beginner.test.tsx`; böngészőben kipróbálva a `20261206_184429` sweeppel (validate rács); élőben nem kipróbált: a kezdő rács futása, F6 lépés) |
+| WEB-147 | Az eredménykártyák oldalának egy olyan vezérlőt kell kínálnia, amely haladó módra vált, és megnyitja ugyanannak a futásnak a Kiértékelés nézetét | A kezdő megnézheti a teljes kiértékelést (webes koncepció, 7. pont) | teszt | ✅ (2026-12-07, F4; offline tesztek `beginner.test.tsx`; böngészőben kipróbálva a `20261206_184429` sweeppel) |
+| WEB-151 | Az eredménykártya minden ajánlásánál a felületnek fel kell sorolnia a `bench evaluate` `setup` sorait a core sorrendjében, mindegyiket az LM Studio betöltési paneljén szereplő sor nevével és az értékével; a magyar oldalon a `label_hu` leírással is, a név nélküli sornál pedig a kulccsal és azzal a megjegyzéssel, hogy a dokumentáció nem nevezi meg | A kezdő rácsfájlok olvasása nélkül állítja be a modellt az LM Studióban; a szövegek csak a core-tól jönnek (IF-67–IF-71, webes koncepció K1) | teszt | 🧪 (2026-12-07, F4; offline tesztek `beginner.test.tsx`; böngészőben kipróbálva a `20261206_184429` sweeppel; a nevek az LM Studio 1.2.0 nevei, 1.2.4-re nem ellenőrizve: „LM Studio setting names (1.2.4)” roadmap-tétel) |
 
 **F lépés: végponttól végpontig tartó tesztek (2026-12-06)**
 
@@ -949,13 +950,11 @@ Az F0 lépésben készült, az F lépés minden kódja előtt; az állapotok és
 | WEB-148 | Egy végponttól végpontig tartó tesztnek böngészőben kell megnyitnia a felületet a szerverrel és a hamis parancssorral az [architektúra](architecture.hu.md) 11.9 pontjának minden állapotára, és el kell buknia, ha a felkínált műveletek eltérnek a táblázattól | A táblázat úgy ellenőrződik, ahogy a felhasználó látja (roadmap F lépés, WEB-47, WEB-52) | teszt | ⚪ |
 | WEB-149 | A végponttól végpontig tartó teszteknek el kell bukniuk, ha az oldal a saját szerverén kívül más hosztnak küld kérést | A WEB-45 böngészőben ellenőrizve, nem csak átnézéssel | teszt | ⚪ |
 
-**Nyitott az F lépésben, még nem követelmény (2026-12-06):** a kezdő eredménykártya beállítási útmutatójának
-(hogyan kell egy modellt beállítani az LM Studióban) a core-tól az IF-67–IF-71 kéri (még nem megvalósított); amíg a core nem adja, a kártya csak
-az ajánlást mutatja (kérés a core-nak és a parancssornak). Az indítás előtti becsült futásidő nyitott marad (C5). A
-`bench commands --json` opcióleírásai csak angolok; a Terv lépés magyar oldalon is angolul mutatja őket (F2 lépés), a
-magyar leírás a core-nak szóló kérés lenne. A
-végponttól végpontig tartó tesztek eszköze (architektúra, 11.8 pont: Playwright) új, rögzített verziójú függőség,
-amelyet a tulajdonos telepít.
+**Nyitott az F lépésben, még nem követelmény (2026-12-06, frissítve 2026-12-07):** a kezdő eredménykártya beállítási
+útmutatóját 2026-12-06 óta a core adja (IF-67–IF-71), az F4 lépés óta a felület mutatja (WEB-151). Az indítás előtti
+becsült futásidő nyitott marad (C5). A `bench commands --json` opcióleírásai csak angolok; a Terv lépés magyar oldalon
+is angolul mutatja őket (F2 lépés), a magyar leírás a core-nak szóló kérés lenne. A végponttól végpontig tartó tesztek
+eszköze (architektúra, 11.8 pont: Playwright) új, rögzített verziójú függőség, amelyet a tulajdonos telepít.
 
 **Függőségek és tesztek**
 

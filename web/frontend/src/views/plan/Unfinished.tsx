@@ -7,6 +7,7 @@ import { StateTag } from "../../components/StateTag";
 import { useI18n } from "../../i18n/i18n";
 import { targetOfRow } from "../control/actions";
 import { RunControls } from "../control/RunControls";
+import { BeginnerControls } from "../beginner/BeginnerControls";
 
 export const UNFINISHED: readonly string[] = ["stopped", "aborted", "unknown", "gone"];
 
@@ -15,8 +16,10 @@ export function unfinished(runs: readonly RunRow[]): RunRow[] {
   return runs.filter((r) => !r.parent && UNFINISHED.includes(r.state));
 }
 
-export function Unfinished({ runs, onChanged, onSkip }: {
+export function Unfinished({ runs, onChanged, onSkip, beginner = false }: {
   runs: RunRow[]; onChanged: () => void; onSkip: () => void;
+  /** the beginner start (step F4): the beginner text and actions of section 11.9 */
+  beginner?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -33,7 +36,8 @@ export function Unfinished({ runs, onChanged, onSkip }: {
               <StateTag state={r.state} />
               <span>{r.kind} <span className="mono">{r.run}</span>{r.phase ? ` · ${t("measure.phase", { phase: r.phase })}` : ""}</span>
             </p>
-            <RunControls target={targetOfRow(r)} onDone={onChanged} compact />
+            {beginner ? <BeginnerControls target={targetOfRow(r)} onDone={onChanged} />
+              : <RunControls target={targetOfRow(r)} onDone={onChanged} compact />}
           </li>
         ))}
       </ul>

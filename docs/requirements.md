@@ -909,15 +909,16 @@ Written in step F0 before any code of step F; the states and actions are in [arc
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| WEB-139 | While the browser has no stored mode, the interface must ask for the mode before the first view, with Beginner preselected | The first start decides how much the user sees (web concept section 2; wireframe of concept v2.1, section 6.5) | test | ⚪ |
-| WEB-140 | The interface must store the chosen mode in the browser and must not ask again while it is stored | The question comes once; the header switch changes the mode later (K11) | test | ⚪ |
-| WEB-141 | In beginner mode, the machine, the models and the start must be on one page | Steps 1 to 3 are one page for the beginner (web concept section 6, K1) | test | ⚪ |
-| WEB-142 | In beginner mode, the start page must show every finding of `bench check` that is not ok with the core's message, and must disable the start while the check is not ready | The beginner sees what to fix before a run that would wait or be refused | test | ⚪ |
-| WEB-143 | In beginner mode, the start page must offer the models of `bench models list` to tick, all ticked at first | The beginner decides only which models to measure | test | ⚪ |
-| WEB-144 | The beginner start must run a sweep with the beginner grid `configs/beginner.json` and 3 repeats on the ticked models, and no agent run | The first round of the beginner measures speed only (web concept K3, K14; WEB-34) | test | ⚪ |
-| WEB-145 | In beginner mode, the Measure view must show the percentage of the run, the beginner text of its state and the beginner actions of [architecture](architecture.md), section 11.9, and no job list or log | The beginner sees no jobs or parameters (web concept section 2, K2) | test | ⚪ |
-| WEB-146 | In beginner mode, a finished sweep must show one card per model with the recommendation of `bench evaluate`: configuration, context length and estimated seconds | The result of the beginner is one answer per model (web concept K3) | test | ⚪ |
-| WEB-147 | The result card page must offer a control that switches to advanced mode and opens the Evaluate view of the same run | The beginner can see the full evaluation (web concept section 7) | test | ⚪ |
+| WEB-139 | While the browser has no stored mode, the interface must ask for the mode before the first view, with Beginner preselected | The first start decides how much the user sees (web concept section 2; wireframe of concept v2.1, section 6.5) | test | ✅ (2026-12-07, F4; offline tests `beginner.test.tsx`; tried in the browser with the worktree server on the main data: the question before the first view, Beginner preselected) |
+| WEB-140 | The interface must store the chosen mode in the browser and must not ask again while it is stored | The question comes once; the header switch changes the mode later (K11) | test | ✅ (2026-12-07, F4; offline tests `beginner.test.tsx`; tried in the browser: the choice stored, no second question) |
+| WEB-141 | In beginner mode, the machine, the models and the start must be on one page | Steps 1 to 3 are one page for the beginner (web concept section 6, K1) | test | ✅ (2026-12-07, F4; offline tests `beginner.test.tsx`; tried in the browser with the main data) |
+| WEB-142 | In beginner mode, the start page must show every finding of `bench check` that is not ok with the core's message, and must disable the start while the check is not ready | The beginner sees what to fix before a run that would wait or be refused | test | 🧪 (2026-12-07, F4; offline tests `beginner.test.tsx` with the recorded not-ready check; in the browser only a ready machine was seen) |
+| WEB-143 | In beginner mode, the start page must offer the models of `bench models list` to tick, all ticked at first | The beginner decides only which models to measure | test | ✅ (2026-12-07, F4; offline tests `beginner.test.tsx`; tried in the browser: every model of the registry ticked) |
+| WEB-144 | The beginner start must run a sweep with the beginner grid `configs/beginner.json` and 3 repeats on the ticked models, and no agent run | The first round of the beginner measures speed only (web concept K3, K14; WEB-34) | test | 🧪 (2026-12-07, F4; offline tests `beginner.test.tsx`; the dry-run tried in the browser (beginner grid, 3 repeats, every model ticked); not tried live: the start, step F6) |
+| WEB-145 | In beginner mode, the Measure view must show the percentage of the run, the beginner text of its state and the beginner actions of [architecture](architecture.md), section 11.9, and no job list or log | The beginner sees no jobs or parameters (web concept section 2, K2) | test | 🧪 (2026-12-07, F4; offline tests `beginner.test.tsx`, the beginner column of architecture 11.9 row by row; not tried live: a running beginner sweep, step F6) |
+| WEB-146 | In beginner mode, a finished sweep must show one card per model with the recommendation of `bench evaluate`: configuration, context length and estimated seconds | The result of the beginner is one answer per model (web concept K3) | test | 🧪 (2026-12-07, F4; offline tests `beginner.test.tsx`; tried in the browser with sweep `20261206_184429` (validate grid); not tried live: a run of the beginner grid, step F6) |
+| WEB-147 | The result card page must offer a control that switches to advanced mode and opens the Evaluate view of the same run | The beginner can see the full evaluation (web concept section 7) | test | ✅ (2026-12-07, F4; offline tests `beginner.test.tsx`; tried in the browser with sweep `20261206_184429`) |
+| WEB-151 | With every recommendation of a result card, the interface must list the `setup` rows of `bench evaluate` in the order of the core, each with the name of the row in the load panel of LM Studio and its value; on the Hungarian page also the `label_hu` description, and for a row without a name its key with a note that the documentation names none | The beginner sets the model up in LM Studio without reading grid files; the texts come from the core only (IF-67 to IF-71, web concept K1) | test | 🧪 (2026-12-07, F4; offline tests `beginner.test.tsx`; tried in the browser with sweep `20261206_184429`; the names are those of LM Studio 1.2.0, not rechecked for 1.2.4: roadmap item "LM Studio setting names (1.2.4)") |
 
 **Step F: end-to-end tests (2026-12-06)**
 
@@ -926,12 +927,11 @@ Written in step F0 before any code of step F; the states and actions are in [arc
 | WEB-148 | An end-to-end test must open the interface in a browser with the server and the fake command line for every state of [architecture](architecture.md), section 11.9, and must fail when the offered actions differ from the table | The table is checked as the user sees it (roadmap step F, WEB-47, WEB-52) | test | ⚪ |
 | WEB-149 | The end-to-end tests must fail when the page makes a request to a host other than its server | WEB-45 checked in a browser, not only by review | test | ⚪ |
 
-**Open for step F, not yet requirements (2026-12-06):** the setup instructions of the beginner result card (how to
-set a model up in LM Studio) are requested from the core as IF-67 to IF-71 (not implemented yet); the card shows the recommendation only until the core
-gives them (a request to the core and the command line). The estimated run time before the start stays open (C5). The
-option descriptions of `bench commands --json` are English only; the Plan step shows them in English on the Hungarian
-page as well (step F2), Hungarian ones would be a request to the core. The
-end-to-end tool (architecture, section 11.8: Playwright) is a new pinned dependency installed by the owner.
+**Open for step F, not yet requirements (2026-12-06, updated 2026-12-07):** the setup instructions of the beginner
+result card come from the core since 2026-12-06 (IF-67 to IF-71) and are shown since step F4 (WEB-151). The estimated
+run time before the start stays open (C5). The option descriptions of `bench commands --json` are English only; the
+Plan step shows them in English on the Hungarian page as well (step F2), Hungarian ones would be a request to the core.
+The end-to-end tool (architecture, section 11.8: Playwright) is a new pinned dependency installed by the owner.
 
 **Dependencies and tests**
 

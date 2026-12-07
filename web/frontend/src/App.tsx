@@ -1,14 +1,17 @@
 // The application frame: providers, header and the routes. Every run view gets its own address (architecture
-// section 11.1, decision 4); the views come in steps E3 to F4.
+// section 11.1, decision 4); the views come in steps E3 to F4; `/` and a finished sweep depend on the mode (step F4).
 import { MantineProvider } from "@mantine/core";
 import type { ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import { ConnectionNotice } from "./components/ConnectionNotice";
 import { Header } from "./components/Header";
+import { ModeQuestion } from "./components/ModeQuestion";
 import { I18nProvider, type Lang } from "./i18n/i18n";
-import { ModeProvider, type Mode } from "./mode";
+import { ModeProvider, useMode, type Mode } from "./mode";
 import { cssVariablesResolver, theme } from "./theme/theme";
 import { AttemptView } from "./views/attempt/AttemptView";
+import { ResultView } from "./views/beginner/ResultView";
+import { StartView } from "./views/beginner/StartView";
 import { EvaluateView } from "./views/evaluate/EvaluateView";
 import { ExportView } from "./views/export/ExportView";
 import { MachineView } from "./views/machine/MachineView";
@@ -29,19 +32,26 @@ export function Providers(props: { children: ReactNode; lang?: Lang; mode?: Mode
   );
 }
 
+/** `/`: the Overview in advanced mode, the beginner start in beginner mode (web concept section 7, WEB-141). */
+function Home() {
+  return useMode().mode === "beginner" ? <StartView /> : <Overview />;
+}
+
 export function AppRoutes() {
   return (
     <>
       <Header />
       <ConnectionNotice />
+      <ModeQuestion />
       <Routes>
-        <Route path="/" element={<Overview />} />
+        <Route path="/" element={<Home />} />
         <Route path="/machine" element={<MachineView />} />
         <Route path="/models" element={<ModelsView />} />
         <Route path="/plan" element={<PlanView />} />
         <Route path="/runs/:run" element={<RunRoute />} />
         <Route path="/runs/:run/measure" element={<MeasureView />} />
         <Route path="/runs/:run/evaluate" element={<EvaluateView />} />
+        <Route path="/runs/:run/result" element={<ResultView />} />
         <Route path="/runs/:run/attempts/:attempt" element={<AttemptView />} />
         <Route path="/export" element={<ExportView />} />
         <Route path="*" element={<NotFound />} />
