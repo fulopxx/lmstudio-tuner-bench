@@ -181,6 +181,28 @@ When the check fails after a change of the core:
 - Model names only of the models the project measures.
 - Changed only together with the fixtures recorded from it.
 
+### 4.7 The end-to-end tests (WEB-148, WEB-149)
+
+`web/frontend/e2e/` opens the built interface in a browser with Playwright. The real web server serves it on port
+8771, and its command line is the fake of this chapter. The fake reads a working copy of `web/fixtures/` in the temporary
+folder of the machine, never the recorded files themselves.
+
+- **What they check.** For every state of architecture section 11.9 (sweep, agent run, sequence) the Measure view
+  offers exactly the actions of the table, in advanced mode and in the beginner column. The expected labels are written
+  in the test from the table, not taken from the code that implements it. A test writes the status document of its
+  state into the working copy before it opens the page, so the tests run one after the other.
+- **No outside request.** Every test fails when its page asks a host other than its server; such a request is aborted
+  before it leaves the machine. One test makes such a request on purpose and shows that the check sees it, and the
+  main views are opened once each (WEB-45).
+- **Two browsers.** The Chromium pinned with Playwright is the reference. The installed Google Chrome shows that the
+  interface also works in the browser the user has; it updates by itself, so in CI its failure only warns.
+- **Running them.** `npm run e2e` in `web/frontend/` builds the interface and runs both browsers. It needs the pinned
+  Chromium once per Playwright version (`npx playwright install chromium`) and the Python of the web server (the
+  virtual environment of `web/README.md`, or `BENCH_E2E_PYTHON`). Not during a measurement.
+- **Shown to fail.** On 2026-12-07 one row of the advanced table and one of the beginner column were changed on
+  purpose; the tests of exactly those rows failed (the advanced row also in the sequence), and passed again after the
+  change was undone.
+
 ## 5. Live checks
 
 ### 5.1 When and how

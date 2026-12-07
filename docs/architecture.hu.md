@@ -637,7 +637,7 @@ vész el abból, amit az oldalba beírtak. Build nélkül (fejlesztés a Vite-sz
 | Szerver | `unittest` a FastAPI tesztkliensével | Útvonalak, hibaleképezés, a kérések ellenőrzése; a parancssor helyett egy hamis parancs, amely a `web/fixtures/` mappából válaszol |
 | Paritás | `unittest` | Az útvonaltábla minden útvonala olyan parancsot nevez meg, amely szerepel a `bench commands --json` kimenetében; a `web/` semmit nem importál a `bench.core`-ból |
 | Komponensek | Vitest és React Testing Library | Nézetek és komponensek felvett dokumentumokkal; minden szövegkulcs mindkét nyelven |
-| Végponttól végpontig | Playwright (F lépés) | A felület a szerverrel és a hamis parancssorral, GPU és LM Studio nélkül; mérés közben nem fut |
+| Végponttól végpontig | Playwright (F5 lépés), a rögzített Chromium és a telepített Google Chrome | A megépített felület a szerverrel és a hamis parancssorral, GPU és LM Studio nélkül: a 11.9 pont minden állapotának műveletei, nincs kérés más hosztnak; mérés közben nem fut ([tesztelés](testing.hu.md), 4.7 pont) |
 
 A tesztek megnevezik az általuk lefedett követelmény-azonosítókat (roadmap 25. feladat). Hogyan és miért így teszteljük a projektet: [tesztelés](testing.hu.md).
 

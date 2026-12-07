@@ -79,3 +79,18 @@ jobs:
       - name: Interface tests
         working-directory: web/frontend
         run: npm test
+
+      # End-to-end tests (WEB-148, WEB-149): the built interface with the server and the fake command line. The
+      # Chromium pinned with Playwright decides; the Google Chrome of the runner updates by itself, so it only warns.
+      - name: Pinned Chromium for the end-to-end tests (headless shell)
+        working-directory: web/frontend
+        run: npx playwright install --only-shell chromium
+
+      - name: End-to-end tests, pinned Chromium
+        working-directory: web/frontend
+        run: npm run e2e -- --project=chromium
+
+      - name: End-to-end tests, Google Chrome (warning only)
+        continue-on-error: true
+        working-directory: web/frontend
+        run: npx playwright test --project=chrome

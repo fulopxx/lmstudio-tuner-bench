@@ -53,6 +53,15 @@ web\.venv\Scripts\python -m unittest discover -s web/tests -t .
 cd web\frontend; npm.cmd run typecheck; npm.cmd test
 ```
 
+A végponttól végpontig tartó tesztek böngészőben nyitják meg a megépített felületet, a szerverrel a 8771-es porton és
+a hamis parancssorral (`docs/testing.hu.md`, 4.7 pont). Playwright-verziónként egyszer kell hozzájuk a Playwrighttal
+rögzített Chromium, a második böngészőhöz pedig a Google Chrome; mérés közben nem futnak:
+
+```powershell
+cd web\frontend; npx.cmd playwright install chromium
+npm.cmd run e2e
+```
+
 Az útvonaltábla vagy a `bench` parancsainak változása után írd újra a felületi lefedettséget
 (`docs/interface_coverage.hu.md`, WEB-55); egy teszt elbukik, amíg elavult, vagy amíg egy opció nincs besorolva a
 `web/coverage.py` fájlban (WEB-56):

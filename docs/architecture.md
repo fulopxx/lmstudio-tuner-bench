@@ -623,7 +623,7 @@ Without a build (development with the Vite server) there is no header and no che
 | Server | `unittest` with the FastAPI test client | Routes, error mapping, request checks; the command line replaced by a fake that answers from `web/fixtures/` |
 | Parity | `unittest` | Every route of the route table names a command that exists in `bench commands --json`; nothing in `web/` imports `bench.core` |
 | Components | Vitest with React Testing Library | Views and components with recorded documents; every text key in both languages |
-| End to end | Playwright (step F) | The interface with the server and the fake command line, without GPU and LM Studio; not run during a measurement |
+| End to end | Playwright (step F5), the pinned Chromium and the installed Google Chrome | The built interface with the server and the fake command line, without GPU and LM Studio: the actions of every state of section 11.9, no request to another host; not run during a measurement ([testing](testing.md), section 4.7) |
 
 Tests name the requirement IDs they cover (roadmap task 25). How the project is tested and why: [testing](testing.md).
 

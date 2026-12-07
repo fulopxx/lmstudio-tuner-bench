@@ -52,6 +52,15 @@ web\.venv\Scripts\python -m unittest discover -s web/tests -t .
 cd web\frontend; npm.cmd run typecheck; npm.cmd test
 ```
 
+The end-to-end tests open the built interface in a browser, with the server on port 8771 and the fake command
+line (`docs/testing.md`, section 4.7). They need the Chromium pinned with Playwright once per Playwright version, and
+Google Chrome for the second browser; not during a measurement:
+
+```powershell
+cd web\frontend; npx.cmd playwright install chromium
+npm.cmd run e2e
+```
+
 After a change of the route table or of the commands of `bench`, write the interface coverage again
 (`docs/interface_coverage.md`, WEB-55); a test fails while it is out of date or an option is not classified in
 `web/coverage.py` (WEB-56):

@@ -183,6 +183,28 @@ Ha az ellenőrzés egy core-változás után bukik el:
 - Modellnév csak a projekt által mért modellekből.
 - Csak a belőle rögzített fixture-ökkel együtt változik.
 
+### 4.7 A végponttól végpontig tartó tesztek (WEB-148, WEB-149)
+
+A `web/frontend/e2e/` Playwrighttal böngészőben nyitja meg a megépített felületet. A valódi webszerver szolgálja ki a
+8771-es porton, a parancssora pedig e fejezet hamis parancssora. A hamis parancssor a `web/fixtures/` egy munkapéldányát
+olvassa a gép ideiglenes mappájában, a rögzített fájlokat soha.
+
+- **Mit ellenőriznek.** Az architektúra 11.9 pontjának minden állapotára (sweep, agent-futás, sorozat) a Mérés nézet
+  pontosan a táblázat műveleteit kínálja, haladó módban és a kezdő oszlopban is. A várt feliratokat a teszt a
+  táblázatból veszi, nem az azt megvalósító kódból. A teszt az oldal megnyitása előtt beírja állapotának
+  státuszdokumentumát a munkapéldányba, ezért a tesztek egymás után futnak.
+- **Nincs külső kérés.** Minden teszt elbukik, ha az oldala a saját szerverén kívül más hosztot kérdez; az ilyen kérés
+  megszakad, mielőtt elhagyná a gépet. Egy teszt szándékosan küld ilyen kérést, és megmutatja, hogy az ellenőrzés
+  észreveszi; a fő nézetek egyszer-egyszer megnyílnak (WEB-45).
+- **Két böngésző.** A Playwrighttal rögzített Chromium a viszonyítási alap. A telepített Google Chrome azt mutatja, hogy
+  a felület a felhasználó böngészőjében is működik; magától frissül, ezért a CI-ben a hibája csak figyelmeztet.
+- **Futtatás.** A `web/frontend/` mappában az `npm run e2e` megépíti a felületet, és mindkét böngészőn lefuttatja a
+  teszteket. Playwright-verziónként egyszer kell hozzá a rögzített Chromium (`npx playwright install chromium`), és a
+  webszerver Pythonja (a `web/README.md` virtuális környezete vagy a `BENCH_E2E_PYTHON`). Mérés közben nem fut.
+- **Kimutatott hiba.** 2026-12-07-én szándékosan módosult a haladó táblázat egy sora és a kezdő oszlop egy sora; pontosan
+  ezeknek a soroknak a tesztjei buktak el (a haladó sor a sorozatnál is), a változtatás visszavonása után pedig ismét
+  sikeresek lettek.
+
 ## 5. Élő ellenőrzések
 
 ### 5.1 Mikor és hogyan
