@@ -731,6 +731,7 @@ TESTING_TEXT = {
                    ("Agent harness", "node --test and tsc, harness/"),
                    ("Web server, parity, fixtures", "unittest, web/tests/"),
                    ("Interface components", "Vitest and tsc, web/frontend/"),
+                   ("End to end", "Playwright, web/frontend/e2e/"),
                    ("Live tests", "tests/live_control_test.py")],
         "jobs": [("CI job test", "no GPU, no LM Studio"), ("CI job web", "no GPU, no LM Studio"),
                  ("manual, with GPU", "never in CI, never during a sweep")],
@@ -753,6 +754,7 @@ TESTING_TEXT = {
                    ("Ügynök-harness", "node --test és tsc, harness/"),
                    ("Webszerver, paritás, fixture-ök", "unittest, web/tests/"),
                    ("Felületkomponensek", "Vitest és tsc, web/frontend/"),
+                   ("Végponttól végpontig", "Playwright, web/frontend/e2e/"),
                    ("Élő tesztek", "tests/live_control_test.py")],
         "jobs": [("CI test feladat", "nincs GPU, nincs LM Studio"), ("CI web feladat", "nincs GPU, nincs LM Studio"),
                  ("kézi, GPU-val", "soha nem CI-ban, mérés közben sem")],
@@ -790,19 +792,19 @@ def _arrow(x1, y1, x2, y2, dashed=False):
 
 def testing_layers(lang):
     t = TESTING_TEXT[lang]
-    out = _svg_head(800, 410, t["layers_title"])
-    ys = [60 + 58 * i for i in range(6)]
+    out = _svg_head(800, 470, t["layers_title"])
+    ys = [60 + 58 * i for i in range(7)]
     for y, (name, sub) in zip(ys, t["layers"]):
         out += _box(30, y, 400, 46, name, sub, mono=False, fill="#f1f8ff", stroke="#1c7ed6")
-    # jobs: test (layers 0-2), web (layers 3-4), manual (layer 5)
-    spans = [(ys[0], ys[2] + 46, "#d0ebff", "#1c7ed6"), (ys[3], ys[4] + 46, "#d3f9d8", "#2f9e44"),
-             (ys[5], ys[5] + 46, "#fff3bf", "#f08c00")]
+    # jobs: test (layers 0-2), web (layers 3-5), manual (layer 6)
+    spans = [(ys[0], ys[2] + 46, "#d0ebff", "#1c7ed6"), (ys[3], ys[5] + 46, "#d3f9d8", "#2f9e44"),
+             (ys[6], ys[6] + 46, "#fff3bf", "#f08c00")]
     for (top, bottom, fill, stroke), (name, sub) in zip(spans, t["jobs"]):
         mid = (top + bottom) / 2
         out += _box(520, top, 250, bottom - top, name, sub, mono=False, fill=fill, stroke=stroke) \
             if bottom - top <= 50 else _box_centered(520, top, 250, bottom - top, name, sub, fill, stroke)
     for i, y in enumerate(ys):
-        job = 0 if i < 3 else 1 if i < 5 else 2
+        job = 0 if i < 3 else 1 if i < 6 else 2
         top, bottom = spans[job][0], spans[job][1]
         target = min(max(y + 23, top + 12), bottom - 12)
         out.append(_arrow(430, y + 23, 518, target, dashed=(job == 2)))

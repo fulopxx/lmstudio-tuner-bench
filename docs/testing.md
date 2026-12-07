@@ -40,6 +40,7 @@ checks (chapter 5) and is written down as not verified.
 | Parity and coverage | `unittest` | `web/tests/test_parity.py`, `web/tests/test_coverage.py` | Every route names an existing command and only its options; nothing in `web/` imports the core; every command and option is classified (WEB-54 to WEB-56) | `web` |
 | Fixtures | `unittest` | `web/tests/test_fixtures.py` | The recorded documents equal the answers of the real command line (WEB-53) | `web` |
 | Interface components | Vitest with React Testing Library, `tsc` | `web/frontend/` | Views and components with recorded documents; every text in both languages | `web` |
+| End to end | Playwright | `web/frontend/e2e/` | Every state of the control table (architecture 11.9) in the built interface with the real web server and the fake command line, in the pinned Chromium and the installed Chrome; no request to another host (WEB-148, WEB-149) | `web` |
 | Live test | a script, started by hand | `tests/live_control_test.py` | Pause, resume and stop on a real model; the machine is clean afterwards | none |
 
 ![Test layers and the CI job that runs them](img/testing_layers.svg)
@@ -50,7 +51,8 @@ checks (chapter 5) and is written down as not verified.
   the fixture check closes this gap (section 4.5).
 - Offline tests prove the logic against scripted answers, not how LM Studio and a real model behave; this is the
   purpose of the live checks.
-- Component tests render in a test environment, not in the browser of a user; the look is checked by hand.
+- Component tests render in a test environment, not in the browser of a user; the look is checked by hand. The
+  end-to-end tests run a real browser, but against the fake command line, so they prove the interface, not the core.
 - The live test file is not found by the test discovery of CI: its name does not start with `test`.
 
 ## 3. CI
@@ -64,7 +66,7 @@ GitHub, with no secrets and with read access to the repository only (CI-06, CI-1
 | Job | What it runs | Packages |
 |---|---|---|
 | `test` | All Python tests of `tests/` (the document pairs included), the harness tests and the harness type check | Harness: from the lock file without install scripts; the optional export package: from `requirements.txt`, exactly |
-| `web` | The web server tests of `web/tests/` (parity, coverage and fixture check included), the type check and the tests of the interface | Server: exactly from `web/server/requirements.txt`; interface: from the lock file without install scripts |
+| `web` | The web server tests of `web/tests/` (parity, coverage and fixture check included), the type check, the tests of the interface and the end-to-end tests (CI-19: pinned Chromium decides, installed Chrome only warns) | Server: exactly from `web/server/requirements.txt`; interface: from the lock file without install scripts; Chromium (headless shell) of the pinned Playwright version |
 
 ### 3.2 Fixed versions and what CI does not do
 

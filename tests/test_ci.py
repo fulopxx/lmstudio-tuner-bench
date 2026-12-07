@@ -53,7 +53,16 @@ class WorkflowTest(unittest.TestCase):
                     "python -m unittest discover -s web/tests -t .", "npm ci --ignore-scripts", "npm run typecheck",
                     "npm test"):
             self.assertIn(f"run: {cmd}", web)
-        self.assertEqual(web.count("working-directory: web/frontend"), 3)
+        self.assertEqual(web.count("working-directory: web/frontend"), 6)
+
+    def test_end_to_end_steps(self):  # CI-19
+        web = self.text[self.text.index("\n  web:\n"):]
+        steps = re.split(r"\n      - name: ", web)
+        pinned = next(s for s in steps if "run: npm run e2e -- --project=chromium" in s)
+        self.assertNotIn("continue-on-error", pinned)
+        chrome = next(s for s in steps if "run: npx playwright test --project=chrome" in s)
+        self.assertIn("continue-on-error: true", chrome)
+        self.assertIn("run: npx playwright install --only-shell chromium", web)
 
     def test_hosted_windows_runner_with_fixed_image(self):  # CI-06, CI-10
         self.assertEqual(re.findall(r"runs-on: (\S+)", self.text), ["windows-2025", "windows-2025"])

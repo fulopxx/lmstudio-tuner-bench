@@ -40,6 +40,7 @@ fejezet) vizsgálják, és nem igazoltként van feljegyezve.
 | Paritás és lefedettség | `unittest` | `web/tests/test_parity.py`, `web/tests/test_coverage.py` | Minden útvonal létező parancsot és csak annak opcióit nevezi meg; a `web/` nem importálja a core-t; minden parancs és opció be van sorolva (WEB-54–WEB-56) | `web` |
 | Fixture-ök | `unittest` | `web/tests/test_fixtures.py` | A rögzített dokumentumok megegyeznek a valódi parancssor válaszaival (WEB-53) | `web` |
 | Felületkomponensek | Vitest React Testing Library-vel, `tsc` | `web/frontend/` | Nézetek és komponensek rögzített dokumentumokkal; minden szöveg mindkét nyelven | `web` |
+| Végponttól végpontig | Playwright | `web/frontend/e2e/` | A vezérlési tábla (architektúra 11.9) minden állapota az épített felületen, a valódi webszerverrel és a hamis parancssorral, a rögzített Chromiumban és a telepített Chrome-ban; nincs kérés másik gazdagépre (WEB-148, WEB-149) | `web` |
 | Élő teszt | kézzel indított szkript | `tests/live_control_test.py` | Szüneteltetés, folytatás és leállítás valódi modellen; utána a gép tiszta | nincs |
 
 ![Tesztrétegek és a CI-feladat, amely futtatja őket](img/testing_layers.hu.svg)
@@ -50,7 +51,7 @@ fejezet) vizsgálják, és nem igazoltként van feljegyezve.
   dokumentumot írja ki; ezt a rést a fixture-ellenőrzés zárja (4.5 pont).
 - Az offline tesztek a logikát igazolják szkriptelt válaszok mellett, azt nem, hogyan viselkedik az LM Studio és egy
   valódi modell; erre valók az élő ellenőrzések.
-- A komponenstesztek tesztkörnyezetben renderelnek, nem a felhasználó böngészőjében; a külalakot kézzel nézzük meg.
+- A komponenstesztek tesztkörnyezetben renderelnek, nem a felhasználó böngészőjében; a külalakot kézzel nézzük meg. A végponttól végpontig tartó tesztek valódi böngészőt futtatnak, de a hamis parancssor ellen, ezért a felületet igazolják, a core-t nem.
 - Az élő teszt fájlját a CI tesztkeresése nem találja meg: a neve nem `test`-tel kezdődik.
 
 ## 3. CI
@@ -64,7 +65,7 @@ után leáll (CI-13).
 | Feladat | Mit futtat | Csomagok |
 |---|---|---|
 | `test` | A `tests/` összes Python tesztje (a dokumentumpárokkal együtt), a harness tesztjei és a harness típusellenőrzése | Harness: a lock fájlból, telepítő szkriptek nélkül; az opcionális export-csomag: a `requirements.txt`-ből, pontosan |
-| `web` | A `web/tests/` webszerver-tesztjei (a paritás, a lefedettség és a fixture-ellenőrzés is), a felület típusellenőrzése és tesztjei | Szerver: pontosan a `web/server/requirements.txt`-ből; felület: a lock fájlból, telepítő szkriptek nélkül |
+| `web` | A `web/tests/` webszerver-tesztjei (a paritás, a lefedettség és a fixture-ellenőrzés is), a felület típusellenőrzése, tesztjei és a végponttól végpontig tartó tesztek (CI-19: a rögzített Chromium dönt, a telepített Chrome csak figyelmeztet) | Szerver: pontosan a `web/server/requirements.txt`-ből; felület: a lock fájlból, telepítő szkriptek nélkül; a rögzített Playwright-verzió Chromiumja (headless shell) |
 
 ### 3.2 Rögzített verziók és amit a CI nem csinál
 
