@@ -3,7 +3,7 @@
 // how to set it in LM Studio (the `setup` rows of the core, IF-67 to IF-71; nothing is written into LM Studio, K1).
 // "Details" switches to advanced mode and opens the Evaluate view of the same run.
 import { ChartColumn, ChevronRight, Plus, TriangleAlert } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { getDoc } from "../../api/client";
 import type { EvaluateDoc, Recommendation, SetupRow } from "../../api/types";
 import { usePoll } from "../../api/usePoll";
@@ -13,6 +13,7 @@ import { StepBar } from "../../components/StepBar";
 import { useI18n, type Lang } from "../../i18n/i18n";
 import { useMode } from "../../mode";
 import { cardsOf, flagKey, type Card } from "./beginner";
+import { modeTarget } from "./modeRoute";
 
 /** The value of a setup row as the beginner sets it: on and off for a switch, "not set" for none. */
 export function setupValue(v: unknown, t: (key: "beginner.on" | "beginner.off" | "beginner.notSet") => string): string {
@@ -85,18 +86,20 @@ function ResultCard({ card }: { card: Card }) {
 
 export function ResultView() {
   const { t } = useI18n();
-  const { setMode } = useMode();
+  const { mode, setMode } = useMode();
   const navigate = useNavigate();
   const { run = "" } = useParams();
   const doc = usePoll(() => getDoc<EvaluateDoc>(`/runs/${run}/evaluation`), null, run);
+  const to = modeTarget("result", mode, run); // WEB-156: the advanced user sees the Evaluate view
   const d = doc.data;
   const cards = d ? cardsOf(d) : [];
   const found = cards.filter((c) => c.recommendations.length).length;
   const details = () => { setMode("advanced"); navigate(`/runs/${run}/evaluate`); }; // WEB-147
+  if (to) return <Navigate to={to} replace />;
 
   return (
     <>
-      <StepBar active="evaluate" done={["machine", "models", "plan", "measure"]} links={{ measure: `/runs/${run}/measure` }} />
+      <StepBar active={["evaluate", "export"]} done={["machine", "models", "plan", "measure"]} links={{ measure: `/runs/${run}/measure` }} />
       <main className="page">
         <PageHead title={t("beginner.result.title")} subtitle={t("beginner.result.subtitle")} />
         {doc.error && <ApiErrorNote error={doc.error} />}

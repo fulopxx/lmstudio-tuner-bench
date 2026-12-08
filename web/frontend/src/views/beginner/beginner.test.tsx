@@ -19,6 +19,7 @@ import type { Target } from "../control/actions";
 import { MeasureView } from "../measure/MeasureView";
 import { RunRoute } from "../run/RunRoute";
 import { BEGINNER_GRID, beginnerOf, cardsOf } from "./beginner";
+import { modeTarget } from "./modeRoute";
 import { ResultView, setupValue } from "./ResultView";
 import { StartView } from "./StartView";
 
@@ -104,6 +105,7 @@ describe("mode question (WEB-139, WEB-140)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Continue" }));
     expect(localStorage.getItem("bench.mode")).toBe("beginner");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByRole("link", { name: "Home" })).toBeTruthy(); // `/` is the beginner start (K1)
   });
   it("stores Advanced when chosen", async () => {
     mockServer({});
@@ -167,12 +169,37 @@ describe("beginner start (WEB-141 to WEB-144)", () => {
     fireEvent.click(screen.getByRole("button", { name: "None" }));
     expect(screen.getByText("Start disabled: tick at least one model.")).toBeTruthy();
   });
-  it("does not check the machine while a run is active", async () => {
-    const active = { ...SV, run: RUN, kind: "sweep", state: "running", alive: true, finished: false };
-    const calls = mockServer({ ...START_GETS(READY), "/runs/current": active }, PLANS);
+  it("opens the Measure view of an active run instead, without checking the machine (web concept K1 to K2)", async () => {
+    const active = { ...SV, run: RUN, kind: "sweep", state: "running", alive: true, finished: false, total: 9,
+      finished_jobs: 3 };
+    const calls = mockServer({ ...START_GETS(READY), "/runs/current": active, [`/runs/${RUN}/status`]: active }, PLANS);
     show("/");
-    expect(await screen.findByText("Start disabled: a measurement is running.")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/runs/${RUN}/measure`));
     expect(calls.some((c) => c.path === "/machine/check")).toBe(false);
+  });
+  it("lists only the beginner's own unfinished sweeps and counts the other ones", async () => {
+    const row = (run: string, kind: string, state: string, parent: string | null = null) => ({ run, kind, state,
+      alive: false, started: "2026-12-06T18:44:29", done: 1, total: 3, closed_from: null, parent, phase: null });
+    const list = [row(RUN, "sweep", "stopped"), row("20261126_011344", "sweep", "unknown"),
+      row("20261206_190210", "agent", "stopped"), row("20261206_190000", "sweep", "aborted", "20261206_185959"),
+      row("20261206_185959", "sequence", "aborted")];
+    mockServer({ ...START_GETS(READY), "/runs": { ...SV, runs: list } }, PLANS);
+    show("/");
+    expect(await screen.findByText("Stopped.")).toBeTruthy();
+    expect(screen.getByText(RUN)).toBeTruthy();
+    for (const other of ["20261126_011344", "20261206_190210", "20261206_190000", "20261206_185959"]) {
+      expect(screen.queryByText(other)).toBeNull();
+    }
+    expect(screen.getByText(/3 more unfinished runs are shown in advanced mode/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Go on without them" }));
+    expect(await screen.findByRole("heading", { name: "1 · Your machine" })).toBeTruthy();
+  });
+  it("marks steps 1 to 3 as the current steps of the start page (wireframe K1)", async () => {
+    mockServer(START_GETS(READY), PLANS);
+    show("/");
+    await screen.findByRole("heading", { name: "1 · Your machine" });
+    const current = screen.getAllByRole("listitem").filter((li) => li.getAttribute("aria-current") === "step");
+    expect(current.map((li) => li.textContent)).toEqual(["1Machine", "2Models", "3Plan"]);
   });
   it("lists an unfinished sweep with the beginner's actions only", async () => {
     const stopped = { run: RUN, kind: "sweep", state: "stopped", alive: false, started: "2026-12-06T18:44:29", done: 1,
@@ -283,5 +310,42 @@ describe("result cards (WEB-146, WEB-147, WEB-151)", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Details \(advanced view\)/ }));
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/runs/${RUN}/evaluate`));
     expect(localStorage.getItem("bench.mode")).toBe("advanced");
+  });
+});
+
+describe("mode switch opens the matching page (WEB-156)", () => {
+  const done: StatusDoc = { ...SV, run: RUN, kind: "sweep", state: "done", alive: false, gone: false, finished: true };
+  it.each([
+    ["plan", "beginner", undefined, "/"], ["machine", "beginner", undefined, "/"], ["models", "beginner", undefined, "/"],
+    ["export", "beginner", undefined, "/"], ["evaluate", "beginner", done, `/runs/${RUN}/result`],
+    ["evaluate", "beginner", { ...done, kind: "agent" }, null],
+    ["evaluate", "beginner", { ...done, sequence: { run: "s", state: "done", phase: "agent", alive: false, gone: false } }, null],
+    ["evaluate", "beginner", { ...done, state: "stopped" }, null], ["result", "beginner", undefined, null],
+    ["plan", "advanced", undefined, null], ["evaluate", "advanced", done, null], ["result", "advanced", undefined, `/runs/${RUN}/evaluate`],
+  ] as const)("%s in %s mode", (page, mode, st, want) => {
+    expect(modeTarget(page, mode, RUN, st as StatusDoc | undefined)).toBe(want);
+  });
+
+  function app(path: string, mode: Mode) {
+    render(<Providers mode={mode}><MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter></Providers>);
+  }
+  it("a page of the Plan step in beginner mode opens the beginner start", async () => {
+    mockServer(START_GETS(READY), PLANS);
+    app("/plan", "beginner");
+    expect(await screen.findByRole("heading", { name: "New measurement" })).toBeTruthy();
+  });
+  it("the Evaluate view of a finished sweep opens its result cards in beginner mode, and back in advanced mode", async () => {
+    mockServer({ [`/runs/${RUN}/status`]: done, [`/runs/${RUN}/evaluation`]: EVAL });
+    app(`/runs/${RUN}/evaluate`, "beginner");
+    expect(await screen.findByRole("heading", { level: 1, name: "Result" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Advanced" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Evaluate · sweep" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Beginner" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Result" })).toBeTruthy();
+  });
+  it("the Evaluate view of an agent run stays in beginner mode, with a note", async () => {
+    mockServer({ [`/runs/${RUN}/status`]: { ...done, kind: "agent" } });
+    app(`/runs/${RUN}/evaluate`, "beginner");
+    expect(await screen.findByText(/This is a view of advanced mode/)).toBeTruthy();
   });
 });

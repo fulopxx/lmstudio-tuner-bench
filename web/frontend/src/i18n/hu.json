@@ -497,7 +497,6 @@
   "modeQuestion.continue": "Tovább",
   "beginner.start.title": "Új mérés",
   "beginner.start.subtitle": "Ellenőrizd a gépet, válaszd ki a modelleket, és indítsd el a sebességmérést.",
-  "beginner.active": "Egy mérés fut; új akkor indulhat, ha ez befejeződött.",
   "beginner.machine": "1 · A géped",
   "beginner.checkAgain": "Újraellenőrzés",
   "beginner.ready": "Kész a mérésre.",
@@ -551,5 +550,11 @@
   "beginner.off": "ki",
   "beginner.notSet": "nincs beállítva",
   "beginner.nothingWritten": "Az LM Studióba semmi nem íródik: ezeket az értékeket te állítod be.",
-  "beginner.details": "Részletek (haladó nézet)"
+  "beginner.details": "Részletek (haladó nézet)",
+  "header.home": "Kezdőlap",
+  "beginner.otherRuns": "További {n} befejezetlen futás haladó módban látható.",
+  "beginner.openAdvanced": "Áttekintés megnyitása",
+  "control.awaiting": "Kérés elküldve, a futás még nem reagált…",
+  "control.late": "A futás {s} s alatt nem reagált; újra elküldheted a kérést.",
+  "beginner.advancedView": "Ez a haladó mód nézete: a kezdő csak a saját sweepjeinek eredménykártyáit látja."
 }

@@ -1,4 +1,5 @@
-// Header: app name left; Overview, mode, theme and language switch right (web concept K11 and the theme decision).
+// Header: app name left; Overview (Home in beginner mode, where `/` is the beginner start), mode, theme and language
+// switch right (web concept K11 and the theme decision).
 import { useMantineColorScheme } from "@mantine/core";
 import { NavLink, Link } from "react-router";
 import { useI18n, type Lang } from "../i18n/i18n";
@@ -15,7 +16,7 @@ export function Header() {
   return (
     <header className="header">
       <Link className="app" to="/">{t("app.name")}</Link>
-      <NavLink className="link" to="/" end>{t("header.overview")}</NavLink>
+      <NavLink className="link" to="/" end>{t(mode === "beginner" ? "header.home" : "header.overview")}</NavLink>
       <Segmented<Mode>
         label={t("header.mode")}
         value={mode}

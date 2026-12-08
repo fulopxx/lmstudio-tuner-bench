@@ -34,6 +34,10 @@ cd web\frontend; npm.cmd run build; cd ..\..
 web\.venv\Scripts\python -m web.server
 ```
 
+A konzol nem mutat sort kérésenként (az `--access-log` bekapcsolja): amíg egy Windows-konzolablakban szöveg van
+kijelölve, minden kiírás vár, így kérésenkénti sorokkal egy ablakba kattintás megállítaná a szervert. Ha az ablak címe
+„Kijelölés” szóval kezdődik, nyomj Esc-et.
+
 Fejlesztés közben a szerver a `--dev` kapcsolóval, és a Vite fejlesztői szerver a <http://127.0.0.1:5173> címen, amely
 a `/api` kéréseket a szervernek adja tovább:
 

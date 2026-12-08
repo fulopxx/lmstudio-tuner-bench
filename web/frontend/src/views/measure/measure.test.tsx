@@ -148,6 +148,15 @@ describe("Measure, agent in a sequence", () => {
     expect(screen.queryByText(/requested by/)).toBeNull();
   });
 
+  it("WEB-160: gives the reason of the sequence, for example why it was closed", async () => {
+    mockServer((c) => c.path === "/runs/20261204_110000/status"
+      ? { body: { ...AGENT, state: "stopped", alive: false, sequence: { ...AGENT.sequence, state: "closed", alive: false,
+        phase: "closed", reason: "measured again" } } }
+      : server(c));
+    show("20261204_110000", 100000);
+    expect(await screen.findByText("· measured again")).toBeTruthy();
+  });
+
   it("says when the run has no log of its own", async () => {
     mockServer(server);
     show("20261204_110000", 100000);

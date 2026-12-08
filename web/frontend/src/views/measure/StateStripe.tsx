@@ -55,7 +55,7 @@ export function StateStripe({ status }: { status: StatusDoc }) {
   );
 }
 
-/** A run that is part of a sequence: the sequence, its phase and a link to its other part (IF-40). */
+/** A run that is part of a sequence: the sequence, its phase, its reason (WEB-160) and a link to its other part (IF-40). */
 export function SequenceStripe({ sequence, part }: { sequence: SequenceInfo; part: string | null }) {
   const { t } = useI18n();
   const other = part === sequence.sweep_run ? sequence.agent_run : part === sequence.agent_run ? sequence.sweep_run : null;
@@ -67,6 +67,7 @@ export function SequenceStripe({ sequence, part }: { sequence: SequenceInfo; par
       <Link className="mono" to={`/runs/${sequence.run}`}>{sequence.run}</Link>
       <StateTag state={sequence.gone ? "gone" : sequence.state} />
       {sequence.phase && <span className="muted">{t("measure.phase", { phase: sequence.phase })}</span>}
+      {sequence.reason && <span className="muted">· {sequence.reason}</span>}
       {other && (
         <Link className="open" to={`/runs/${other}`}>{t("measure.otherPart", { kind: otherKind, run: other })}</Link>
       )}

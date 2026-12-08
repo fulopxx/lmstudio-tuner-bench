@@ -1,5 +1,6 @@
 // Step bar (web concept section 6): six steps in both modes; a finished step gets a tick, the active one the accent,
-// and Measure may show its percentage. The beginner calls step 6 "Set up".
+// and Measure may show its percentage. The beginner calls step 6 "Set up"; a beginner page covers several steps at
+// once (wireframes K1 and K3 of the concept: steps 1 to 3, and 5 and 6), so `active` may name more than one.
 import { Check } from "lucide-react";
 import { Link } from "react-router";
 import { useI18n, type TextKey } from "../i18n/i18n";
@@ -9,7 +10,7 @@ export type StepId = "machine" | "models" | "plan" | "measure" | "evaluate" | "e
 export const STEPS: readonly StepId[] = ["machine", "models", "plan", "measure", "evaluate", "export"];
 
 export function StepBar({ active, done = [], percent, links = {} }: {
-  active: StepId; done?: readonly StepId[]; percent?: number;
+  active: StepId | readonly StepId[]; done?: readonly StepId[]; percent?: number;
   /** steps that open a view, e.g. Measure and Evaluate of the same run (WEB-66) */
   links?: Partial<Record<StepId, string>>;
 }) {
@@ -24,7 +25,7 @@ export function StepBar({ active, done = [], percent, links = {} }: {
     <ol className="steps" aria-label={t("steps.label")}>
       {STEPS.map((step, i) => {
         const isDone = done.includes(step);
-        const isActive = step === active;
+        const isActive = typeof active === "string" ? step === active : active.includes(step);
         const label = name(step);
         return (
           <li

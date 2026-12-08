@@ -15,7 +15,7 @@ const SV = { schema_version: 1 };
 type Doc = Record<string, unknown>;
 const sweep = (state: string, extra: Doc = {}): Doc => ({
   ...SV, run: RUN, kind: "sweep", state, alive: ["starting", "running", "paused"].includes(state), gone: false,
-  finished: !["starting", "running", "paused"].includes(state), total: 9, finished_jobs: 3, failed: 0, reason: "",
+  finished: !["starting", "running", "paused"].includes(state), total: 9, finished_jobs: 3, failed: 1, reason: "",
   warning: null, heartbeat_late_s: null, requested: null, paused_by: null, current: null,
   last_request: { cmd: "run", now: false, source: "runner", ts: 1796637600 }, ...extra,
 });
@@ -62,6 +62,12 @@ const SWEEP_ROWS: Row[] = [
     advanced: [L.resume, L.redoFailed, L.resumeEnv, L.partial, L.close], beginner: [L.resume, L.close] },
   { name: "done", doc: sweep("done", { finished_jobs: 9 }), advanced: [L.evaluate, L.redoFailed, L.againFrom],
     beginner: "result" },
+  // WEB-157: without a failed job there is nothing to redo
+  { name: "stopped, no failed job", doc: sweep("stopped", { failed: 0 }),
+    advanced: [L.resume, L.partial, L.close, L.resumeFrom] },
+  { name: "aborted, no failed job", doc: sweep("aborted", { failed: 0, reason: "LM Studio stopped answering" }),
+    advanced: [L.resume, L.resumeEnv, L.partial, L.close] },
+  { name: "done, no failed job", doc: sweep("done", { finished_jobs: 9, failed: 0 }), advanced: [L.evaluate, L.againFrom] },
   { name: "closed", doc: sweep("closed"), advanced: [L.evaluate], beginner: [] },
   { name: "unknown", doc: sweep("unknown"), advanced: [L.partial, L.close], beginner: [L.advanced] },
 ];

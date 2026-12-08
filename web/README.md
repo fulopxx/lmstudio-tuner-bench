@@ -34,6 +34,10 @@ cd web\frontend; npm.cmd run build; cd ..\..
 web\.venv\Scripts\python -m web.server
 ```
 
+The console shows no line per request (`--access-log` turns them on): while text is selected in a Windows console
+window, every write to it waits, so with a line per request a click into the window would stop the server. If the
+window title starts with "Select", press Esc.
+
 During development, the server with `--dev` and the Vite development server on <http://127.0.0.1:5173>, which passes
 `/api` to the server:
 

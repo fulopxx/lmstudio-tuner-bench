@@ -23,7 +23,18 @@ export type Target = {
   pausedBy?: "request" | "machine" | null;
   /** jobs of the sweep's plan, for "from job N" (WEB-137); null when not known */
   total: number | null;
+  /** the reason the core gives for a pause or an abort; changes when a resume is refused for an unready machine */
+  reason?: string | null;
+  /** failed jobs of a sweep; "Redo failed jobs" is offered only when it is not 0 (WEB-157); null or undefined when not
+   *  known (a row of the run list, a sequence), and then it is offered */
+  failed?: number | null;
 };
+
+/** WEB-154: what shows that a run has reacted to a request: its state, its pending request, why it is paused and
+ *  the reason the core gives. */
+export function reactionKey(t: Target): string {
+  return JSON.stringify([t.state, t.requested?.cmd ?? null, t.requested?.now ?? null, t.pausedBy ?? null, t.reason ?? null]);
+}
 
 /** The target of a Measure view: its status document; a sequence acts as a whole (architecture 11.9). */
 export function targetOfStatus(st: StatusDoc): Target | null {
@@ -34,10 +45,12 @@ export function targetOfStatus(st: StatusDoc): Target | null {
     // a living sequence acts through its current part (pause and stop go to the active run); an ended one as a whole
     const state = seq.alive ? partState : seq.gone ? "gone" : seq.state;
     return { run: st.run, control: seq.run, kind: seq.phase === "agent" ? "agent" : "sweep", sequence: true, state,
-      requested: st.requested ?? null, pausedBy: pausedByOf(st), total: st.kind === "sweep" ? st.total ?? null : null };
+      requested: st.requested ?? null, pausedBy: pausedByOf(st), total: st.kind === "sweep" ? st.total ?? null : null,
+      reason: st.reason ?? null, failed: null };
   }
   return { run: st.run, control: st.run, kind: st.kind === "agent" ? "agent" : "sweep", sequence: false,
-    state: partState, requested: st.requested ?? null, pausedBy: pausedByOf(st), total: st.kind === "sweep" ? st.total ?? null : null };
+    state: partState, requested: st.requested ?? null, pausedBy: pausedByOf(st), total: st.kind === "sweep" ? st.total ?? null : null,
+    reason: st.reason ?? null, failed: st.kind === "sweep" ? st.failed ?? null : null };
 }
 
 /** IF-74; an older core without the field: undefined, and a pause offers what a requested one does */
@@ -55,8 +68,13 @@ export function targetOfRow(row: RunRow): Target {
     requested: null, total: kind === "sweep" ? row.total : null };
 }
 
-/** Architecture 11.9, sweep and a sequence in its sweep phase. */
+/** Architecture 11.9, sweep and a sequence in its sweep phase; "Redo failed jobs" only when a job failed (WEB-157). */
 function sweepActions(t: Target): ActionId[] {
+  const actions = sweepStateActions(t);
+  return t.failed === 0 ? actions.filter((a) => a !== "redoFailed") : actions;
+}
+
+function sweepStateActions(t: Target): ActionId[] {
   switch (t.state) {
     case "starting":
       return ["stop", "stopNow"];

@@ -46,6 +46,19 @@ describe("actions of architecture 11.9", () => {
     for (const [over, want] of rows) expect(actionsOf(sweep(over)), JSON.stringify(over)).toEqual(want);
   });
 
+  it("WEB-157: redo failed jobs only when a job failed; offered when the count is not known", () => {
+    expect(actionsOf(sweep({ state: "done", failed: 0 }))).toEqual(["evaluate", "againFrom"]);
+    expect(actionsOf(sweep({ state: "aborted", failed: 0 }))).toEqual(["resume", "resumeEnv", "partial", "close"]);
+    expect(actionsOf(sweep({ state: "stopped", failed: 0 }))).toEqual(["resume", "resumeFrom", "partial", "close"]);
+    expect(actionsOf(sweep({ state: "done", failed: 2 }))).toEqual(["evaluate", "againFrom", "redoFailed"]);
+    expect(actionsOf(sweep({ state: "done", failed: null }))).toEqual(["evaluate", "againFrom", "redoFailed"]);
+    const doc = { ...SV, run: RUN, kind: "sweep" as const, state: "done" as const, finished: true, total: 4 };
+    expect(targetOfStatus({ ...doc, failed: 0 })?.failed).toBe(0);
+    expect(targetOfStatus({ ...doc })?.failed).toBeNull();
+    expect(targetOfStatus({ ...doc, failed: 0, sequence: { run: SEQ, state: "done", phase: "sweep", alive: false,
+      gone: false } })?.failed).toBeNull();
+  });
+
   it("agent run: never paused or resumed; a stop cannot be withdrawn", () => {
     const agent = (over: Partial<Target>) => sweep({ kind: "agent", ...over });
     expect(actionsOf(agent({ state: "starting" }))).toEqual(["stop"]);
@@ -137,9 +150,38 @@ describe("run controls", () => {
     expect(button("Pause after the job").disabled).toBe(true);
     fireEvent.click(button("Pause now"));
     release({ body: { ...SV, run: RUN, kind: "sweep", cmd: "pause", now: true, source: "web" } });
-    await waitFor(() => expect(button("Stop").disabled).toBe(false));
+    await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
     expect(posts(calls)).toEqual([{ method: "POST", path: "/runs/current/pause", body: { now: true } }]);
-    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it("WEB-154, WEB-155: after an accepted request the controls wait for the run, the sender shows an hourglass", async () => {
+    mockServer({ "POST /runs/current/pause": { body: { ...SV, run: RUN, message: "pause requested" } } });
+    const view = showControls(sweep());
+    fireEvent.click(button("Pause after the job"));
+    expect(await screen.findByText("Request sent; the run has not reacted yet…")).toBeTruthy();
+    expect(button("Stop").disabled).toBe(true);
+    expect(button("Pause after the job").querySelector("svg.waiting")).not.toBeNull();
+    expect(button("Stop").querySelector("svg.waiting")).toBeNull();
+    // the run reacts: a pending pause request
+    view.rerender(<Providers><MemoryRouter><RunControls target={sweep({ requested: { cmd: "pause", now: false } })} /></MemoryRouter></Providers>);
+    await waitFor(() => expect(button("Cancel the request").disabled).toBe(false));
+    expect(screen.queryByText("Request sent; the run has not reacted yet…")).toBeNull();
+  });
+
+  it("WEB-154: without a reaction the controls are enabled again after the wait, with a note", async () => {
+    mockServer({ "POST /runs/current/pause": { body: { ...SV, run: RUN, message: "pause requested" } } });
+    render(<Providers><MemoryRouter><RunControls target={sweep()} reactionMs={50} /></MemoryRouter></Providers>);
+    fireEvent.click(button("Pause after the job"));
+    expect(await screen.findByText(/did not react within 0 s/)).toBeTruthy();
+    expect(button("Stop").disabled).toBe(false);
+  });
+
+  it("WEB-155: in beginner mode only the hourglass shows the wait; its text is for screen readers", async () => {
+    mockServer({ "POST /runs/current/pause": { body: { ...SV, run: RUN, message: "pause requested" } } });
+    render(<Providers mode="beginner"><MemoryRouter><RunControls target={sweep()} compact /></MemoryRouter></Providers>);
+    fireEvent.click(button("Pause after the job"));
+    const text = await screen.findByText("Request sent; the run has not reacted yet…");
+    expect(text.className).toBe("sr-only");
   });
 
   it("WEB-135: a refused request shows the core's message as it is", async () => {

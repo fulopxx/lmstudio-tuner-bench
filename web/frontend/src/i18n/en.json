@@ -497,7 +497,6 @@
   "modeQuestion.continue": "Continue",
   "beginner.start.title": "New measurement",
   "beginner.start.subtitle": "Check the machine, choose the models and start a speed measurement.",
-  "beginner.active": "A measurement is running; a new one can start when it has finished.",
   "beginner.machine": "1 · Your machine",
   "beginner.checkAgain": "Check again",
   "beginner.ready": "Ready for a measurement.",
@@ -551,5 +550,11 @@
   "beginner.off": "off",
   "beginner.notSet": "not set",
   "beginner.nothingWritten": "Nothing is written into LM Studio: you set these values yourself.",
-  "beginner.details": "Details (advanced view)"
+  "beginner.details": "Details (advanced view)",
+  "header.home": "Home",
+  "beginner.otherRuns": "{n} more unfinished runs are shown in advanced mode.",
+  "beginner.openAdvanced": "Open the Overview",
+  "control.awaiting": "Request sent; the run has not reacted yet…",
+  "control.late": "The run did not react within {s} s; you can send the request again.",
+  "beginner.advancedView": "This is a view of advanced mode: the beginner sees the result cards of its own sweeps only."
 }

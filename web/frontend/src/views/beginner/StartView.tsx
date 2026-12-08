@@ -1,11 +1,13 @@
 // The beginner start (`/` in beginner mode, web concept K1; WEB-141 to WEB-144): the machine, the models and the start
 // on one page. The machine is checked when the page opens and on request, never while a run is active (the check
 // samples the GPU); every finding that is not ok is shown with the core's text, and the start waits for a ready
-// machine. Every model starts ticked; the start runs the beginner grid with 3 repeats, a sweep only. Unfinished runs
-// are listed first with the beginner's actions (WEB-128).
-import { CheckCircle2, ChevronRight, Play, RefreshCw, TriangleAlert, XCircle } from "lucide-react";
+// machine. Every model starts ticked; the start runs the beginner grid with 3 repeats, a sweep only. While a run is
+// active the page opens its Measure view instead (web concept section 7: K1, Start, K2). Unfinished sweeps of the
+// beginner are listed first with the beginner's actions (WEB-128); other unfinished runs only as a count with a way to
+// advanced mode (owner, 2026-12-07).
+import { CheckCircle2, Play, RefreshCw, TriangleAlert, XCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 import { ApiError, getDoc, postDoc } from "../../api/client";
 import type { CheckDoc, ModelsDoc, RunsDoc, StartDoc, StatusDoc, SweepPlanDoc } from "../../api/types";
 import { POLL_MS, usePoll } from "../../api/usePoll";
@@ -13,12 +15,13 @@ import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { PageHead } from "../../components/PageHead";
 import { StepBar } from "../../components/StepBar";
 import { useI18n, type TextKey } from "../../i18n/i18n";
+import { useMode } from "../../mode";
 import { problems } from "../overview/MachineShort";
 import { isActive } from "../overview/ActiveRun";
 import { modelFacts } from "../plan/PlanParts";
 import { unfinished, Unfinished } from "../plan/Unfinished";
 import { PREVIEW_MS } from "../plan/PlanView";
-import { BEGINNER_REPEATS, startBody } from "./beginner";
+import { BEGINNER_REPEATS, beginnerUnfinished, startBody } from "./beginner";
 
 function apiError(e: unknown, route: string): ApiError {
   return e instanceof ApiError ? e : new ApiError(String(e), route, null, "network");
@@ -43,7 +46,9 @@ export function StartView({ pollMs = POLL_MS, previewMs = PREVIEW_MS }: { pollMs
 
   const st = status.data;
   const active = isActive(st);
-  const open = unfinished(runs.data?.runs ?? []);
+  const { setMode } = useMode();
+  const open = beginnerUnfinished(runs.data?.runs ?? []);
+  const others = unfinished(runs.data?.runs ?? []).length - open.length;
   const listing = !skipped && open.length > 0;
   const all = useMemo(() => models.data?.models ?? [], [models.data]);
   const picked = chosen ?? all.map((m) => m.key);
@@ -111,23 +116,24 @@ export function StartView({ pollMs = POLL_MS, previewMs = PREVIEW_MS }: { pollMs
   const oks = check ? check.findings.filter((f) => f.level === "ok").length : 0;
   const jobs = current?.plan?.jobs.length ?? null;
 
+  if (active && st?.run) return <Navigate to={`/runs/${st.run}/measure`} replace />; // K2 while a run is active
+
   return (
     <>
-      <StepBar active="plan" />
+      <StepBar active={["machine", "models", "plan"]} />
       <main className="page">
         <PageHead title={t("beginner.start.title")} subtitle={t("beginner.start.subtitle")} />
         {status.error && <ApiErrorNote error={status.error} />}
-        {active && st && (
-          <div className="flag info" role="status">
-            <Play size={16} aria-hidden="true" />
-            <span>{t("beginner.active")}</span>
-            <Link className="btn small" to={`/runs/${st.run}/measure`}>
-              {t("overview.openMeasurement")} <ChevronRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-        )}
         {runs.error && <ApiErrorNote error={runs.error} />}
         {listing && <Unfinished runs={open} onChanged={runs.reload} onSkip={() => setSkipped(true)} beginner />}
+        {others > 0 && (
+          <p className="note">
+            {t("beginner.otherRuns", { n: others })}{" "}
+            <button type="button" className="btn small" onClick={() => { setMode("advanced"); navigate("/"); }}>
+              {t("beginner.openAdvanced")}
+            </button>
+          </p>
+        )}
         {!listing && (<>
           {/* WEB-141, WEB-142: the machine */}
           <section className="panel" aria-labelledby="k1-machine">

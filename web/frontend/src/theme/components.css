@@ -357,3 +357,8 @@ a.open { display: inline-flex; align-items: center; gap: 2px; }
 .result-row > p { margin: 0 0 var(--space-1); }
 .warn-note > svg { color: var(--pause); vertical-align: -2px; }
 .setup .table { margin-top: var(--space-2); }
+
+/* WEB-155: the hourglass of a request the run has not reacted to yet; still where the user asks for less motion */
+.btn .waiting { animation: waiting-turn 2s linear infinite; }
+@keyframes waiting-turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn .waiting { animation: none; } }

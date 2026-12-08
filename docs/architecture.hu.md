@@ -689,11 +689,14 @@ futásainak listája (F4 lépés).
 | `running`, függő szünet- vagy leállításkérés | A kérés visszavonása; Leállítás most, hacsak nem egy azonnali leállítás függ | `bench resume`; `bench stop --now` | „Hamarosan szünetel” vagy „Hamarosan leáll” |
 | `paused` kérésre | Folytatás, Leállítás | `bench resume`, `bench stop` | „Szünetel”; Folytatás, Leállítás |
 | `paused`, a gép nem kész | Szünetben tartás, Leállítás | `bench pause` (leállítja az automatikus újraellenőrzést), `bench stop` | „A gépre vár” az okkal; Leállítás |
-| `stopped`, vagy a processe megszűnt | Folytatás, Folytatás az N. jobtól, A hibásak újramérése, Részeredmények, Lezárás | `bench resume --run <id> [--from N] [--redo-failed]`; `bench close <id>` | „Leállítva” vagy „Megszakadt”; Folytatás, Lezárás |
-| `aborted` | Folytatás, A hibásak újramérése, Folytatás az új környezettel, Részeredmények, Lezárás | `bench resume --run <id> [--redo-failed] [--allow-env-change]`; `bench close <id>` | az ok; Folytatás, Lezárás |
-| `done` | Kiértékelés, Újra az N. jobtól, A hibásak újramérése | `bench resume --run <id> --from N`, `bench resume --run <id> --redo-failed` | az eredménykártyák (WEB-146) |
+| `stopped`, vagy a processe megszűnt | Folytatás, Folytatás az N. jobtól, A hibásak újramérése¹, Részeredmények, Lezárás | `bench resume --run <id> [--from N] [--redo-failed]`; `bench close <id>` | „Leállítva” vagy „Megszakadt”; Folytatás, Lezárás |
+| `aborted` | Folytatás, A hibásak újramérése¹, Folytatás az új környezettel, Részeredmények, Lezárás | `bench resume --run <id> [--redo-failed] [--allow-env-change]`; `bench close <id>` | az ok; Folytatás, Lezárás |
+| `done` | Kiértékelés, Újra az N. jobtól, A hibásak újramérése¹ | `bench resume --run <id> --from N`, `bench resume --run <id> --redo-failed` | az eredménykártyák (WEB-146) |
 | `closed` | Kiértékelés (csak olvasás) | – | „Lezárva” |
 | `unknown` | Részeredmények, Lezárás | `bench close <id>` | csak haladó |
+
+¹ Csak ha az állapot hibás jobot jelez (a `failed` 0-nál nagyobb, WEB-157); ha a szám nem ismert (a futáslista egy
+sora, egy sorozat), felkínálja.
 
 **Agent-futás, és egy sorozat az agent fázisában.** Egy agent-futás sosem szüneteltethető és nem folytatható (5. pont).
 

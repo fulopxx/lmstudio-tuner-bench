@@ -214,5 +214,20 @@ class ServerTest(unittest.TestCase):
                 self.assertEqual(c.get(path).headers.get("cache-control"), "no-cache", path)
 
 
+@unittest.skipIf(TestClient is None, "server dependencies missing: install web/server/requirements.txt (web/README.md)")
+class StartTest(unittest.TestCase):
+    def run_main(self, argv):
+        from unittest import mock
+        from web.server import __main__ as start
+        with mock.patch.object(start.uvicorn, "run") as run:
+            start.main(argv)
+        return run.call_args.kwargs
+
+    def test_web_158_no_line_per_request_and_no_colour_codes(self):
+        kw = self.run_main([])
+        self.assertEqual((kw["host"], kw["port"], kw["access_log"], kw["use_colors"]), ("127.0.0.1", 8770, False, False))
+        self.assertTrue(self.run_main(["--access-log"])["access_log"])
+
+
 if __name__ == "__main__":
     unittest.main()
