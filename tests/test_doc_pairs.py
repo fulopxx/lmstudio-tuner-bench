@@ -54,6 +54,11 @@ class DocumentPairTest(unittest.TestCase):
         for en, hu in pairs():
             self.assertTrue(hu.exists(), f"{hu.name} is missing")
 
+    def test_every_document_of_docs_is_in_the_pdf_export(self):
+        # a new document that is not listed in PUBLIC_DOCS would silently get no PDF (found for interface_coverage)
+        stems = {p.stem for p in (ROOT / "docs").glob("*.md") if not p.name.endswith(".hu.md")}
+        self.assertEqual(stems, set(export_docs.PUBLIC_DOCS), "docs/*.md and PUBLIC_DOCS of tools/export_docs.py differ")
+
     def test_pairs_have_the_same_structure(self):
         for en, hu in pairs():
             a = structure(en.read_text(encoding="utf-8"))
