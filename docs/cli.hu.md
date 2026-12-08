@@ -2,7 +2,7 @@
 
 [English](cli.md)
 
-A `bench` 0.2.0 parancsai és opciói (harness 0.3.0). A `tools/make_cli_docs.py` írja a `bench commands --json` kimenetéből; kézzel ne szerkeszd. A leírások angolok, mert a kódból származnak. Egy parancs súgója: `bench <parancs> --help`.
+A `bench` 0.3.0 parancsai és opciói (harness 0.3.0). A `tools/make_cli_docs.py` írja a `bench commands --json` kimenetéből; kézzel ne szerkeszd. A leírások angolok, mert a kódból származnak. Egy parancs súgója: `bench <parancs> --help`.
 
 ## bench
 
