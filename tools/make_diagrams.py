@@ -897,6 +897,159 @@ def paused_by_states(lang):
     return "\n".join(out) + "\n"
 
 
+TAXONOMY_TEXT = {
+    "en": {
+        "flow_title": "How an agent attempt gets its failure category",
+        "inputs": "Inputs", "group": "classify()  (bench/core/failures.py)",
+        "in_lines": ["trace events", "task definition", "attempt summary", "pass / fail verdict"],
+        "levels": [("1  Structural", "infra > context > truncated > format"),
+                   ("2  Behavioural", "the earliest evidence in the trace wins"),
+                   ("3  Outcome", "fixed order; only without a level 2 finding")],
+        "none": "nothing found: next level",
+        "result": "Result",
+        "result_lines": [("primary category", "with a subcode"), ("evidence", "event number and rule id"),
+                         ("secondary findings", "the other levels' hits"), ("silent or loud", "can the user notice it?"),
+                         ("flags", "also on passed attempts")],
+        "flow_note": "A passed attempt gets no category, only flags. Everything is a pure function of the trace: no model judges the model.",
+        "cat_title": "The 14 failure categories by level",
+        "rows": ["Structural: fixed order, always loud", "Behavioural: the earliest evidence in the trace wins",
+                 "Outcome: fixed order, only when no behavioural finding"],
+        "legend_rule": "decided by the trace structure (rule)", "legend_heur": "depends on text matching (heuristic)",
+        "cats": {"infra_error": "harness or environment", "context_overflow": "context was full",
+                 "output_truncated": "token budget ran out", "format_invalid": "call not recognized",
+                 "no_tool_when_needed": "answered without tool", "wrong_tool": "unknown, decoy, forbidden",
+                 "wrong_arguments": "right tool, bad arguments", "unnecessary_tool": "tool was not needed",
+                 "loop": "same call / round limit", "incomplete_chain": "stopped mid-chain",
+                 "limit_silent": "limit hit, not said", "ignored_tool_error": "tool error ignored",
+                 "wrong_result": "right steps, bad answer", "unclassified": "no rule matched"},
+        "silent_title": "Silent or loud: can the user notice the failure?",
+        "start": ("Failed attempt", "every failure gets this test"),
+        "q": ["Structural failure?", "Answer empty, or a question?", "Problem word in the answer?"],
+        "qsub": ["harness, context, truncation, format", "the user sees nothing or is asked", "error, limit, not found, unable ..."],
+        "loud": ["LOUD", "LOUD", "LOUD"],
+        "loudsub": ["the run visibly broke", "the gap is visible", "the answer admits the problem"],
+        "silent": ("SILENT", "looks fine, is wrong: the headline number of the report"),
+        "yes": "yes", "no": "no",
+    },
+    "hu": {
+        "flow_title": "Hogyan kap hibakategóriát egy agent-próbálkozás",
+        "inputs": "Bemenet", "group": "classify()  (bench/core/failures.py)",
+        "in_lines": ["trace-események", "feladatdefiníció", "a próbálkozás összegzése", "sikeres / sikertelen ítélet"],
+        "levels": [("1  Szerkezeti", "infra > context > truncated > format"),
+                   ("2  Viselkedési", "a trace-ben a legkorábbi bizonyíték nyer"),
+                   ("3  Kimeneti", "rögzített sorrend; csak 2. szinti találat nélkül")],
+        "none": "nincs találat: a következő szint",
+        "result": "Eredmény",
+        "result_lines": [("elsődleges kategória", "alkóddal"), ("bizonyíték", "eseményszám és szabályazonosító"),
+                         ("mellékkategóriák", "a többi szint találatai"), ("csendes vagy hangos", "észreveheti a felhasználó?"),
+                         ("jelzők", "a sikeres próbálkozáson is")],
+        "flow_note": "A sikeres próbálkozás nem kap kategóriát, csak jelzőket. Minden a trace tiszta függvénye: nem modell ítéli meg a modellt.",
+        "cat_title": "A 14 hibakategória szintenként",
+        "rows": ["Szerkezeti: rögzített sorrend, mindig hangos", "Viselkedési: a trace-ben a legkorábbi bizonyíték nyer",
+                 "Kimeneti: rögzített sorrend, csak ha nincs viselkedési találat"],
+        "legend_rule": "a trace szerkezete dönti el (szabály)", "legend_heur": "szövegillesztéstől függ (heurisztikus)",
+        "cats": {"infra_error": "harness vagy környezet", "context_overflow": "megtelt a context",
+                 "output_truncated": "elfogyott a tokenkeret", "format_invalid": "a hívás nem felismert",
+                 "no_tool_when_needed": "tool nélkül válaszolt", "wrong_tool": "ismeretlen, csali, tiltott",
+                 "wrong_arguments": "jó tool, rossz argumentum", "unnecessary_tool": "a tool nem kellett",
+                 "loop": "ugyanaz a hívás / körkorlát", "incomplete_chain": "a lánc közepén megállt",
+                 "limit_silent": "korlát, de nem szól róla", "ignored_tool_error": "tool-hibát elnyelte",
+                 "wrong_result": "jó lépések, rossz válasz", "unclassified": "nem illeszkedett szabály"},
+        "silent_title": "Csendes vagy hangos: észreveheti a felhasználó a hibát?",
+        "start": ("Sikertelen próbálkozás", "minden bukás átmegy ezen a teszten"),
+        "q": ["Szerkezeti bukás?", "A válasz üres vagy kérdés?", "Problémaszó van a válaszban?"],
+        "qsub": ["harness, context, levágás, formátum", "a felhasználó semmit sem lát, vagy visszakérdeznek", "error, limit, not found, unable ..."],
+        "loud": ["HANGOS", "HANGOS", "HANGOS"],
+        "loudsub": ["a futás láthatóan elromlott", "a hiány látható", "a válasz bevallja a problémát"],
+        "silent": ("CSENDES", "jónak látszik, de rossz: a riport vezető száma"),
+        "yes": "igen", "no": "nem",
+    },
+}
+
+
+def _label(x, y, text, anchor="middle", size=11, fill="#495057", weight=None):
+    w = f' font-weight="{weight}"' if weight else ""
+    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}"{w} fill="{fill}">{escape(text)}</text>'
+
+
+def taxonomy_flow(lang):
+    t = TAXONOMY_TEXT[lang]
+    out = _svg_head(800, 366, t["flow_title"])
+    out.append('<rect x="20" y="54" width="190" height="262" rx="10" fill="#f8f9fa" stroke="#868e96" stroke-width="1.5" '
+               'stroke-dasharray="5 4"/>')
+    out.append(_label(34, 74, t["inputs"], "start", 13, "#495057", 600))
+    for i, line in enumerate(t["in_lines"]):
+        out += _box(34, 90 + i * 54, 162, 42, line, None, mono=False, fill="#ffffff", stroke="#1c7ed6")
+    out.append('<rect x="250" y="54" width="290" height="262" rx="10" fill="#f8f9fa" stroke="#868e96" stroke-width="1.5" '
+               'stroke-dasharray="5 4"/>')
+    out.append(_label(264, 74, t["group"], "start", 12, "#495057", 600))
+    fills = [("#ffe3e3", "#e03131"), ("#fff3bf", "#f08c00"), ("#d0ebff", "#1c7ed6")]
+    ys = [86, 160, 234]
+    for y, (name, sub), (fill, stroke) in zip(ys, t["levels"], fills):
+        out += _box(264, y, 262, 54, name, sub, mono=False, fill=fill, stroke=stroke)
+    for y in ys[:2]:
+        out.append(_arrow(395, y + 54, 395, y + 72))
+        out.append(_label(405, y + 66, t["none"], "start", 10))
+    out.append(_arrow(210, 185, 248, 185))
+    out.append(_arrow(540, 185, 578, 185))
+    out.append('<rect x="580" y="54" width="200" height="262" rx="10" fill="#f8f9fa" stroke="#2f9e44" stroke-width="1.5"/>')
+    out.append(_label(594, 74, t["result"], "start", 13, "#2f9e44", 600))
+    for i, (name, sub) in enumerate(t["result_lines"]):
+        out += _box(592, 86 + i * 46, 176, 40, name, sub, mono=False, fill="#d3f9d8", stroke="#2f9e44")
+    out.append(_label(20, 348, t["flow_note"], "start", 11))
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+def taxonomy_categories(lang):
+    import sys
+    sys.path.insert(0, str(OUT.parent.parent))
+    from bench.core import failures  # the single machine-readable source of the taxonomy
+    t = TAXONOMY_TEXT[lang]
+    levels = [failures.STRUCTURAL, failures.BEHAVIOURAL, failures.OUTCOME]
+    ids = [c for row in levels for c in row]
+    assert set(ids) == set(failures.CATEGORIES) == set(t["cats"]), "the diagram is out of step with failures.py"
+    out = _svg_head(800, 336, t["cat_title"])
+    bw, gap = 124, 6
+    for r, (row, label) in enumerate(zip(levels, t["rows"])):
+        y = 52 + r * 84
+        out.append(_label(13, y + 8, label, "start", 12, "#212529", 600))
+        for i, cid in enumerate(row):
+            heur = failures.CATEGORIES[cid]["reliability"] == "heuristic"
+            x = 13 + i * (bw + gap)
+            out.append(f'<rect x="{x}" y="{y + 18}" width="{bw}" height="54" rx="8" '
+                       f'fill="{"#fff3bf" if heur else "#f1f8ff"}" stroke="{"#f08c00" if heur else "#1c7ed6"}" '
+                       f'stroke-width="1.5"/>')
+            out.append(f'<text x="{x + bw / 2}" y="{y + 40}" text-anchor="middle" font-size="10" font-weight="600" '
+                       f'font-family="Consolas, monospace" fill="#212529">{escape(cid)}</text>')
+            out.append(_label(x + bw / 2, y + 58, t["cats"][cid], "middle", 9.5))
+    out.append('<rect x="13" y="304" width="18" height="14" rx="3" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>')
+    out.append(_label(38, 316, t["legend_rule"], "start", 11))
+    out.append('<rect x="330" y="304" width="18" height="14" rx="3" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>')
+    out.append(_label(355, 316, t["legend_heur"], "start", 11))
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+def taxonomy_silent(lang):
+    t = TAXONOMY_TEXT[lang]
+    out = _svg_head(800, 452, t["silent_title"])
+    out += _box(40, 48, 280, 44, *t["start"], mono=False, fill="#e9ecef", stroke="#868e96")
+    qy = [128, 218, 308]
+    out.append(_arrow(180, 92, 180, qy[0] - 2))
+    for i, y in enumerate(qy):
+        out += _box(40, y, 280, 56, t["q"][i], t["qsub"][i], mono=False, fill="#f1f8ff", stroke="#1c7ed6")
+        out += _box(470, y, 300, 56, t["loud"][i], t["loudsub"][i], mono=False, fill="#fff3bf", stroke="#f08c00")
+        out.append(_arrow(320, y + 28, 468, y + 28))
+        out.append(_label(394, y + 20, t["yes"], "middle", 11))
+        nxt = qy[i + 1] if i < 2 else 392
+        out.append(_arrow(180, y + 56, 180, nxt - 2))
+        out.append(_label(190, y + 74, t["no"], "start", 11))
+    out += _box(40, 394, 430, 46, *t["silent"], mono=False, fill="#ffe3e3", stroke="#e03131")
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for lang, suffix in (("en", ""), ("hu", ".hu")):
@@ -905,7 +1058,8 @@ def main():
                             ("web_start", web_start), ("web_control", web_control),
                             ("data_flow", data_flow), ("testing_layers", testing_layers),
                             ("testing_chains", testing_chains), ("testing_recording", testing_recording),
-                            ("paused_by", paused_by_states)):
+                            ("paused_by", paused_by_states), ("taxonomy_flow", taxonomy_flow),
+                            ("taxonomy_categories", taxonomy_categories), ("taxonomy_silent", taxonomy_silent)):
             p = OUT / f"{name}{suffix}.svg"
             p.write_text(build(lang), encoding="utf-8")
             print("written", p)

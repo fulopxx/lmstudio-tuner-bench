@@ -225,6 +225,40 @@ heurisztikák: `spill?` (a prompt-sebesség a modell legjobbjának fele alatt, v
 60%-a alatt) és `unstable` (az ismétlések decode-ban 10%-nál, prompt-sebességben 25%-nál jobban eltérnek). A riport
 figyelmeztet, ha a loadok előtti VRAM-foglalás 500 MiB-nál többet ingadozott.
 
+### 4.6 Az agent-próbálkozások hibataxonómiája
+
+A sikerességi arány azt mondja meg, milyen gyakran hibázik egy modell, azt nem, hogyan. A taxonómia minden sikertelen
+agent-próbálkozásnak egy **elsődleges kategóriát** ad alkóddal, hogy az eredmény megmutassa, *mi* ment félre: hibás
+tool-hívás, rossz argumentum, ismétlődő hívás, vagy egy tool-hiba, amelyet a modell nem jelzett. A kategorizáló a
+`bench/core/failures.py` `classify()` függvénye; egy próbálkozás trace-ét, a feladatdefiníciót és a harness összegzését
+olvassa, és visszaadja a kategóriát, a **bizonyítékot** (eseményszám és szabályazonosító), a többi találatot és a
+**jelzőket**. Ezeknek a bemeneteknek tiszta függvénye: nem modell ítéli meg a modellt, és a régi futások kategóriái a
+trace-ekből újraszámolhatók a taxonómia újabb verziójával (`bench agent report`).
+
+![Hogyan kap hibakategóriát egy agent-próbálkozás](img/taxonomy_flow.hu.svg)
+
+A 14 kategória három szintre oszlik. A szerkezeti bukások (a harness elromlott, megtelt a context, elfogyott a
+tokenkeret, a hívás nem lett felismerve) a modell viselkedéséről nem mondanak semmit, és rögzített sorrendben nyernek.
+A viselkedési találatokat az idő rendezi: a hibák egymásból következnek (a rossz argumentum tool-hibát ad, a modell
+ismétli a hívást, a körkorlát megállítja), és az első láncszem az, amelyet érdemes jelenteni. A kimeneti találatok
+csak akkor érvényesek, ha viselkedési találat nincs.
+
+![A 14 hibakategória szintenként](img/taxonomy_categories.hu.svg)
+
+A legtöbb szabályt a trace szerkezete dönti el. Három kategória szövegillesztéstől függ, ezeket heurisztikusként
+jelöljük; az eredményük kevésbé biztos.
+
+A legfontosabb származtatott érték az, hogy a bukás **csendes**-e: a futás rendben véget ért, és a válaszban semmi
+nem jelzi a felhasználónak, hogy valami elromlott. A csendes bukás a funkcionális biztonság nem detektált hibájának
+felel meg; az aránya az agent-riport vezető száma.
+
+![Csendes vagy hangos: észreveheti a felhasználó a hibát?](img/taxonomy_silent.hu.svg)
+
+Egyetlen források a `bench/core/failures.py`-ban: `CATEGORIES` (azonosítók, szintek, megbízhatóság, alkódok), `RULES`
+(a bizonyíték szabályazonosítói angol és magyar leírással) és `TAXONOMY_VERSION`; tesztek ellenőrzik a dokumentumokat
+velük szemben. A teljes táblázat (hibamód, hatás, detektálás, lehetséges ellenintézkedés) és az alkódok:
+[failure_taxonomy.hu.md](failure_taxonomy.hu.md).
+
 ## 5. Futási állapotok (jelenlegi)
 
 ![Futási állapotgráf](img/run_states.hu.svg)

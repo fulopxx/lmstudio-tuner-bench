@@ -223,6 +223,40 @@ per model and context length, and names the fastest unflagged one if the winner 
 `unstable` (repeats differ by more than 10 % in decode or 25 % in prompt speed). The report warns if the VRAM used
 before the loads varied by more than 500 MiB.
 
+### 4.6 Failure taxonomy of agent attempts
+
+A pass rate says how often a model fails, not how. The taxonomy gives every failed agent attempt one **primary
+category** with a subcode, so that results show *what* went wrong: a malformed tool call, a wrong argument, a loop, a
+tool error the model did not report. The categorizer is `classify()` in `bench/core/failures.py`; it reads the trace
+of one attempt, the task definition and the harness summary, and returns the category, the **evidence** (event number
+and rule id), the other findings and **flags**. It is a pure function of these inputs: no model judges the model,
+and the categories of old runs can be recomputed from their traces with a newer taxonomy version (`bench agent
+report`).
+
+![How an agent attempt gets its failure category](img/taxonomy_flow.svg)
+
+The 14 categories fall into three levels. Structural failures (the harness broke, the context was full, the token
+budget ran out, the call was not recognized) say nothing about the model's behaviour and win in a fixed order.
+Behavioural findings are ordered by time: failures follow from each other (a wrong argument gives a tool error, the
+model repeats the call, the round limit stops it), and the first link is the cause worth reporting. Outcome findings
+apply only when nothing behavioural was found.
+
+![The 14 failure categories by level](img/taxonomy_categories.svg)
+
+Most rules are decided by the structure of the trace. Three categories depend on text matching and are marked as
+heuristic; their results are less certain.
+
+The most important derived value is whether a failure is **silent**: the run ended normally, and nothing in the answer
+tells the user that something went wrong. A silent failure corresponds to an undetected fault in functional safety;
+its share is the headline number of the agent report.
+
+![Silent or loud: can the user notice the failure?](img/taxonomy_silent.svg)
+
+Single sources: `CATEGORIES` (ids, levels, reliability, subcodes), `RULES` (the rule ids of the evidence, with
+English and Hungarian descriptions) and `TAXONOMY_VERSION` in `bench/core/failures.py`; tests check the documents
+against them. The full table (failure mode, effect, detection, possible mitigation) and the subcodes:
+[failure_taxonomy.md](failure_taxonomy.md).
+
 ## 5. Run states (current)
 
 ![Run state graph](img/run_states.svg)

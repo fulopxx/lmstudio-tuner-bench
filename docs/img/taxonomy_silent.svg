@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 452" width="800" height="452" role="img" aria-label="Silent or loud: can the user notice the failure?" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="452" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">Silent or loud: can the user notice the failure?</text>
+<rect x="40" y="48" width="280" height="44" rx="8" fill="#e9ecef" stroke="#868e96" stroke-width="1.5"/>
+<text x="180.0" y="65" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Failed attempt</text>
+<text x="180.0" y="83" text-anchor="middle" font-size="11" fill="#495057">every failure gets this test</text>
+<path d="M180,92 L180,126" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="40" y="128" width="280" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="180.0" y="145" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Structural failure?</text>
+<text x="180.0" y="163" text-anchor="middle" font-size="11" fill="#495057">harness, context, truncation, format</text>
+<rect x="470" y="128" width="300" height="56" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
+<text x="620.0" y="145" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">LOUD</text>
+<text x="620.0" y="163" text-anchor="middle" font-size="11" fill="#495057">the run visibly broke</text>
+<path d="M320,156 L468,156" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="394" y="148" text-anchor="middle" font-size="11" fill="#495057">yes</text>
+<path d="M180,184 L180,216" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="190" y="202" text-anchor="start" font-size="11" fill="#495057">no</text>
+<rect x="40" y="218" width="280" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="180.0" y="235" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Answer empty, or a question?</text>
+<text x="180.0" y="253" text-anchor="middle" font-size="11" fill="#495057">the user sees nothing or is asked</text>
+<rect x="470" y="218" width="300" height="56" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
+<text x="620.0" y="235" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">LOUD</text>
+<text x="620.0" y="253" text-anchor="middle" font-size="11" fill="#495057">the gap is visible</text>
+<path d="M320,246 L468,246" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="394" y="238" text-anchor="middle" font-size="11" fill="#495057">yes</text>
+<path d="M180,274 L180,306" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="190" y="292" text-anchor="start" font-size="11" fill="#495057">no</text>
+<rect x="40" y="308" width="280" height="56" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="180.0" y="325" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">Problem word in the answer?</text>
+<text x="180.0" y="343" text-anchor="middle" font-size="11" fill="#495057">error, limit, not found, unable ...</text>
+<rect x="470" y="308" width="300" height="56" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
+<text x="620.0" y="325" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">LOUD</text>
+<text x="620.0" y="343" text-anchor="middle" font-size="11" fill="#495057">the answer admits the problem</text>
+<path d="M320,336 L468,336" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="394" y="328" text-anchor="middle" font-size="11" fill="#495057">yes</text>
+<path d="M180,364 L180,390" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="190" y="382" text-anchor="start" font-size="11" fill="#495057">no</text>
+<rect x="40" y="394" width="430" height="46" rx="8" fill="#ffe3e3" stroke="#e03131" stroke-width="1.5"/>
+<text x="255.0" y="411" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">SILENT</text>
+<text x="255.0" y="429" text-anchor="middle" font-size="11" fill="#495057">looks fine, is wrong: the headline number of the report</text>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 366" width="800" height="366" role="img" aria-label="Hogyan kap hibakategóriát egy agent-próbálkozás" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="366" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">Hogyan kap hibakategóriát egy agent-próbálkozás</text>
+<rect x="20" y="54" width="190" height="262" rx="10" fill="#f8f9fa" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="34" y="74" text-anchor="start" font-size="13" font-weight="600" fill="#495057">Bemenet</text>
+<rect x="34" y="90" width="162" height="42" rx="8" fill="#ffffff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="115.0" y="116.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">trace-események</text>
+<rect x="34" y="144" width="162" height="42" rx="8" fill="#ffffff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="115.0" y="170.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">feladatdefiníció</text>
+<rect x="34" y="198" width="162" height="42" rx="8" fill="#ffffff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="115.0" y="224.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">a próbálkozás összegzése</text>
+<rect x="34" y="252" width="162" height="42" rx="8" fill="#ffffff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="115.0" y="278.0" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">sikeres / sikertelen ítélet</text>
+<rect x="250" y="54" width="290" height="262" rx="10" fill="#f8f9fa" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="264" y="74" text-anchor="start" font-size="12" font-weight="600" fill="#495057">classify()  (bench/core/failures.py)</text>
+<rect x="264" y="86" width="262" height="54" rx="8" fill="#ffe3e3" stroke="#e03131" stroke-width="1.5"/>
+<text x="395.0" y="103" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">1  Szerkezeti</text>
+<text x="395.0" y="121" text-anchor="middle" font-size="11" fill="#495057">infra &gt; context &gt; truncated &gt; format</text>
+<rect x="264" y="160" width="262" height="54" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
+<text x="395.0" y="177" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">2  Viselkedési</text>
+<text x="395.0" y="195" text-anchor="middle" font-size="11" fill="#495057">a trace-ben a legkorábbi bizonyíték nyer</text>
+<rect x="264" y="234" width="262" height="54" rx="8" fill="#d0ebff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="395.0" y="251" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">3  Kimeneti</text>
+<text x="395.0" y="269" text-anchor="middle" font-size="11" fill="#495057">rögzített sorrend; csak 2. szinti találat nélkül</text>
+<path d="M395,140 L395,158" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="405" y="152" text-anchor="start" font-size="10" fill="#495057">nincs találat: a következő szint</text>
+<path d="M395,214 L395,232" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="405" y="226" text-anchor="start" font-size="10" fill="#495057">nincs találat: a következő szint</text>
+<path d="M210,185 L248,185" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M540,185 L578,185" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="580" y="54" width="200" height="262" rx="10" fill="#f8f9fa" stroke="#2f9e44" stroke-width="1.5"/>
+<text x="594" y="74" text-anchor="start" font-size="13" font-weight="600" fill="#2f9e44">Eredmény</text>
+<rect x="592" y="86" width="176" height="40" rx="8" fill="#d3f9d8" stroke="#2f9e44" stroke-width="1.5"/>
+<text x="680.0" y="103" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">elsődleges kategória</text>
+<text x="680.0" y="121" text-anchor="middle" font-size="11" fill="#495057">alkóddal</text>
+<rect x="592" y="132" width="176" height="40" rx="8" fill="#d3f9d8" stroke="#2f9e44" stroke-width="1.5"/>
+<text x="680.0" y="149" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">bizonyíték</text>
+<text x="680.0" y="167" text-anchor="middle" font-size="11" fill="#495057">eseményszám és szabályazonosító</text>
+<rect x="592" y="178" width="176" height="40" rx="8" fill="#d3f9d8" stroke="#2f9e44" stroke-width="1.5"/>
+<text x="680.0" y="195" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">mellékkategóriák</text>
+<text x="680.0" y="213" text-anchor="middle" font-size="11" fill="#495057">a többi szint találatai</text>
+<rect x="592" y="224" width="176" height="40" rx="8" fill="#d3f9d8" stroke="#2f9e44" stroke-width="1.5"/>
+<text x="680.0" y="241" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">csendes vagy hangos</text>
+<text x="680.0" y="259" text-anchor="middle" font-size="11" fill="#495057">észreveheti a felhasználó?</text>
+<rect x="592" y="270" width="176" height="40" rx="8" fill="#d3f9d8" stroke="#2f9e44" stroke-width="1.5"/>
+<text x="680.0" y="287" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">jelzők</text>
+<text x="680.0" y="305" text-anchor="middle" font-size="11" fill="#495057">a sikeres próbálkozáson is</text>
+<text x="20" y="348" text-anchor="start" font-size="11" fill="#495057">A sikeres próbálkozás nem kap kategóriát, csak jelzőket. Minden a trace tiszta függvénye: nem modell ítéli meg a modellt.</text>
+</svg>

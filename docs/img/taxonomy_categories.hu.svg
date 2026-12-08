@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 336" width="800" height="336" role="img" aria-label="A 14 hibakategória szintenként" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="336" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker></defs>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#212529">A 14 hibakategória szintenként</text>
+<text x="13" y="60" text-anchor="start" font-size="12" font-weight="600" fill="#212529">Szerkezeti: rögzített sorrend, mindig hangos</text>
+<rect x="13" y="70" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="75.0" y="92" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">infra_error</text>
+<text x="75.0" y="110" text-anchor="middle" font-size="9.5" fill="#495057">harness vagy környezet</text>
+<rect x="143" y="70" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="205.0" y="92" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">context_overflow</text>
+<text x="205.0" y="110" text-anchor="middle" font-size="9.5" fill="#495057">megtelt a context</text>
+<rect x="273" y="70" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="335.0" y="92" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">output_truncated</text>
+<text x="335.0" y="110" text-anchor="middle" font-size="9.5" fill="#495057">elfogyott a tokenkeret</text>
+<rect x="403" y="70" width="124" height="54" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
+<text x="465.0" y="92" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">format_invalid</text>
+<text x="465.0" y="110" text-anchor="middle" font-size="9.5" fill="#495057">a hívás nem felismert</text>
+<text x="13" y="144" text-anchor="start" font-size="12" font-weight="600" fill="#212529">Viselkedési: a trace-ben a legkorábbi bizonyíték nyer</text>
+<rect x="13" y="154" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="75.0" y="176" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">no_tool_when_needed</text>
+<text x="75.0" y="194" text-anchor="middle" font-size="9.5" fill="#495057">tool nélkül válaszolt</text>
+<rect x="143" y="154" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="205.0" y="176" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">wrong_tool</text>
+<text x="205.0" y="194" text-anchor="middle" font-size="9.5" fill="#495057">ismeretlen, csali, tiltott</text>
+<rect x="273" y="154" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="335.0" y="176" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">wrong_arguments</text>
+<text x="335.0" y="194" text-anchor="middle" font-size="9.5" fill="#495057">jó tool, rossz argumentum</text>
+<rect x="403" y="154" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="465.0" y="176" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">unnecessary_tool</text>
+<text x="465.0" y="194" text-anchor="middle" font-size="9.5" fill="#495057">a tool nem kellett</text>
+<rect x="533" y="154" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="595.0" y="176" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">loop</text>
+<text x="595.0" y="194" text-anchor="middle" font-size="9.5" fill="#495057">ugyanaz a hívás / körkorlát</text>
+<rect x="663" y="154" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="725.0" y="176" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">incomplete_chain</text>
+<text x="725.0" y="194" text-anchor="middle" font-size="9.5" fill="#495057">a lánc közepén megállt</text>
+<text x="13" y="228" text-anchor="start" font-size="12" font-weight="600" fill="#212529">Kimeneti: rögzített sorrend, csak ha nincs viselkedési találat</text>
+<rect x="13" y="238" width="124" height="54" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
+<text x="75.0" y="260" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">limit_silent</text>
+<text x="75.0" y="278" text-anchor="middle" font-size="9.5" fill="#495057">korlát, de nem szól róla</text>
+<rect x="143" y="238" width="124" height="54" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
+<text x="205.0" y="260" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">ignored_tool_error</text>
+<text x="205.0" y="278" text-anchor="middle" font-size="9.5" fill="#495057">tool-hibát elnyelte</text>
+<rect x="273" y="238" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="335.0" y="260" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">wrong_result</text>
+<text x="335.0" y="278" text-anchor="middle" font-size="9.5" fill="#495057">jó lépések, rossz válasz</text>
+<rect x="403" y="238" width="124" height="54" rx="8" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="465.0" y="260" text-anchor="middle" font-size="10" font-weight="600" font-family="Consolas, monospace" fill="#212529">unclassified</text>
+<text x="465.0" y="278" text-anchor="middle" font-size="9.5" fill="#495057">nem illeszkedett szabály</text>
+<rect x="13" y="304" width="18" height="14" rx="3" fill="#f1f8ff" stroke="#1c7ed6" stroke-width="1.5"/>
+<text x="38" y="316" text-anchor="start" font-size="11" fill="#495057">a trace szerkezete dönti el (szabály)</text>
+<rect x="330" y="304" width="18" height="14" rx="3" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
+<text x="355" y="316" text-anchor="start" font-size="11" fill="#495057">szövegillesztéstől függ (heurisztikus)</text>
+</svg>
