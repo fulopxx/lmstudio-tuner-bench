@@ -2,6 +2,8 @@
 
 [English](failure_taxonomy.md)
 
+Az egyes kategóriák a webes felületen: [failure_taxonomy_in_the_ui.hu.md](failure_taxonomy_in_the_ui.hu.md).
+
 Taxonómia 2. verzió (2026-11-27; az 1. verzió: 2026-11-26; a 2. verzió az M1 feladatkészlet első élő futása után a `wrong_result/gave_up` alkóddal bővült). Követelmények és indokok: [követelmények](requirements.hu.md), 3. pont (FA-30–FA-39).
 A gépileg olvasható forrás a `bench/core/failures.py` `CATEGORIES` szótára; teszt ellenőrzi, hogy minden alábbi azonosító
 egyezik vele. Állapot: megvalósítva, szintetikus és két rögzített élő trace-en tesztelve; teljes feladatkészleten még
