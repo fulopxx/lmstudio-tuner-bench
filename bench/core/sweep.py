@@ -216,6 +216,13 @@ class Interrupted(Exception):
         self.source = source  # who asked (IF-14)
 
 
+def interrupt_note(e, job_n, started):
+    """The log line of a pause or stop request: a job that was running is dropped and measured again (`--now`); a request
+    that arrives between two jobs drops nothing, the job starts after the resume."""
+    what = "will be measured again" if started else "will start after the resume"
+    return f"{e.cmd} requested ({e.source or 'unknown source'}); job {job_n} {what}"
+
+
 class Blocked(Exception):
     """The machine is not ready (GPU busy, foreign model loaded): pause and tell the user."""
 
@@ -450,15 +457,17 @@ def execute(run_id, redo_failed=False, source=None):
         status.update(state="running", warning=warning)
         for job in todo:
             while True:
+                started = False
                 try:
                     runner.checkpoint(in_job=False)
+                    started = True
                     status.update(current={"n": job["n"], "model": job["model"], "config": job["config"]},
                                   job_started=time.time())
                     log(f"[{job['n']}/{len(jobs)}] {job['model']} / {job['config']}")
                     row = runner.run_job(job, meta[job["model"]])
                     break
                 except Interrupted as e:
-                    log(f"{e.cmd} requested ({e.source or 'unknown source'}); job {job['n']} will be measured again")
+                    log(interrupt_note(e, job["n"], started))
                     if e.cmd == "stop" or runner.wait_paused("paused by user") == "stop":
                         raise Interrupted("stop")
                 except (Blocked, StepError) as e:  # StepError here = machine/server not usable
