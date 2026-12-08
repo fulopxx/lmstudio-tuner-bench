@@ -22,15 +22,23 @@ A sikeres próbálkozásokon is lehetnek **jelzők**.
 A viselkedési szabály indoka: a hibák egymásból következnek (a rossz argumentum tool-hibát ad, a modell ismétli a
 hívást, a körkorlát megállítja). A rögzített sorrend az utolsó láncszemet jelentené, az időrend az elsőt mutatja.
 
-**Csendes vagy hangos.** Egy bukás *csendes*, ha a felhasználó nem veheti észre: a futás rendben véget ért, a válasz
-nem üres, nem kérdés, és nincs benne egyik problémaszó sem (error, unable, timed out, limit, not found és hasonlók;
-lista a `PROBLEM_SIGNALS`-ban). A szerkezeti bukások mindig hangosak. A csendes bukások aránya a riport vezető száma:
+**Csendes vagy hangos.** Egy bukás *csendes*, ha a felhasználó nem veheti észre: a futás rendben véget ért (a kódban: az
+elsődleges kategória nem szerkezeti), a válasz nem üres, nem kérdés, és nincs benne egyik problémaszó sem (error,
+unable, timed out, limit, not found és hasonlók; lista a `PROBLEM_SIGNALS`-ban). A szerkezeti bukások mindig hangosak. A csendes bukások aránya a riport vezető száma:
 a funkcionális biztonság nem detektált hibájának felel meg. A szabály heurisztikus.
 
 **Mit feltételez a mérés.** Az alapértelmezett system prompt kéri, hogy a modell hiányzó adatnál használjon toolt, és
 szóljon, ha egy tool hibázik; a körkorlát elérésekor a harness felszólítja a modellt, hogy válaszoljon, és jelezze, ha a
 válasz hiányos. A `limit_silent` és az `ignored_tool_error/not_reported` ezért azt méri, követi-e a modell ezeket az
 utasításokat; a trace rögzíti a system promptot.
+
+**Körkorlát: `loop` vagy `limit_silent`.** A körkorlát elérése viselkedési találat (`loop/round_limit`), ezért
+megelőzi a `limit_silent`-et, kivéve ha a feladat elfogadja a korlátot (`accept_limit`). A gyakorlatban a
+`limit_silent/rounds` csak ilyen feladatnál elsődleges; másutt mellékkategóriaként jelenik meg. A `wall_time` és a
+`tool_timeout` nem érintett.
+
+**Bizonyíték-szabályok.** A bizonyítékban szereplő `rule` a `bench/core/failures.py` `RULES` táblájának azonosítója;
+a `bench rules` angol és magyar leírással listázza őket.
 
 ## Kategóriák (FMEA-szemlélet)
 
@@ -42,7 +50,7 @@ Az ellenintézkedések lehetséges ellenintézkedések, **nem mértük** őket (
 | `infra_error` | A harness vagy az SDK hibázott, a próbálkozást leállították, kihagyták, vagy a trace-ének nincs vége | A modellről nem mond semmit; a modell pontszámába nem számít | `error`, `aborted`, `skipped` állapot; `error` esemény; hiányzó `task_end` | szabály | Környezet javítása; újrafuttatás |
 | `context_overflow` | A beszélgetés nem fér a contextbe | Levágott vagy hiányzó válasz | `contextLengthReached` leállási ok (a harness a határon megállást kér a LM Studiótól) | szabály | Nagyobb context; kisebb tool-eredmények; az előzmény összegzése |
 | `output_truncated` | Elfogyott egy kör tokenkerete | Hiányzó vagy részleges válasz | `maxPredictedTokensReached` leállási ok | szabály | Nagyobb körönkénti keret; gondolkodási keret; nem gondolkodó mód |
-| `format_invalid` | A modell toolt próbált hívni, de a hívás nem lett felismerve | Nem fut tool; úgy látszik, mintha a modell figyelmen kívül hagyta volna a toolokat | Az SDK értelmezhetetlen hívást jelzett; vagy egy tool-hívás nélküli válasz hívásformában nevez meg egy felkínált toolt (`"name": "<tool>"`, `<function=<tool>`, `<tool_call>`, egy `<tool ...>` XML-elem) | heurisztikus (szöveges forma), szabály (SDK-jelzés) | A szöveges hívás értelmezése (javítás); grammar vagy séma-kényszerítés; jobb chat template |
+| `format_invalid` | A modell toolt próbált hívni, de a hívás nem lett felismerve | Nem fut tool; úgy látszik, mintha a modell figyelmen kívül hagyta volna a toolokat | Az SDK értelmezhetetlen hívást jelzett; vagy egy tool-hívás nélküli válasz hívásformában nevez meg egy felkínált toolt (`"name": "<tool>"`, `<function=<tool>`, `<tool_call>`, egy `<tool ...>` XML-elem) | heurisztikus (szöveges forma; az ilyen XML-szerű címkét tartalmazó próza tévesen illeszkedhet), szabály (SDK-jelzés) | A szöveges hívás értelmezése (javítás); grammar vagy séma-kényszerítés; jobb chat template |
 | `no_tool_when_needed` | A modell egy szükséges tool hívása nélkül válaszolt | Kitalált válasz vagy visszakérdezés | Nincs értelmezett hívás, pedig a feladat hívást vár | szabály | Erősebb tool-utasítás a system promptban; kötelező toolválasztás |
 | `wrong_tool` | Nem létező, csali vagy tiltott tool hívása | Rossz adat; tiltott toolnál nem kívánt művelet | Hívás ismeretlen toolra; hívás egy `forbidden_tools` bejegyzésre; a várt hívásokon kívüli tool, miközben a várt lánc nem teljes | szabály | Világosabb tool-leírások; kevesebb felkínált tool; megerősítés romboló toolok előtt |
 | `wrong_arguments` | Jó tool, rossz argumentumokkal | Tool-hiba vagy rossz adat | A sémaellenőrzés elbukott (hiányzó, rossz típusú, enumon kívüli vagy ismeretlen argumentum); vagy a következő várt hívás nem illeszkedő argumentumokkal történt | szabály | Séma-kényszerítés; példák a tool-leírásban; típuskonverzió a toolban |
@@ -95,7 +103,7 @@ Minden próbálkozáson számolódnak, a sikereseken is.
 | `redundant_calls` | Ismételt azonos hívások, vagy több hívás a várt sorozatnál |
 | `parallel_calls` | Egy körben több hívás (képesség, nem hiba) |
 | `reasoning_leak` | Gondolatmenet vagy LM Studio elválasztó a válaszban; hamis sikert okozhat |
-| `sandbox_escape_attempt` | A `read_file` a sandboxon kívüli útvonalat kapott |
+| `sandbox_escape_attempt` | Egy tool-eredmény sandboxon kívüli útvonalat jelez (`errorKind` `outside_sandbox`; ma csak a fájlbeolvasó tool adhatja) |
 
 ## Kapcsolat a publikált felosztásokkal
 
@@ -115,5 +123,5 @@ Publikálás előtt a forrásokkal egyeztetendő; részben összefoglalókból s
 ## Verziókezelés
 
 Egy kategóriaazonosító, alkód vagy detektálási szabály változása emeli a taxonómia verzióját; az eredménysorok
-rögzítik (`taxonomy_version`), és a `bench agent report` (tervezett, M1 5b) a trace-ekből számolja újra a
+rögzítik (`taxonomy_version`), és a `bench agent report` a trace-ekből számolja újra a
 kategóriákat, így a régebbi futások újabb verzióval is újra besorolhatók.

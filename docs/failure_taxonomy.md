@@ -22,15 +22,23 @@ Successful attempts can still carry **flags**.
 Reason for the behavioural rule: failures follow from each other (a wrong argument gives a tool error, the model
 repeats the call, the round limit stops it). A fixed order would report the last link; the time order shows the first.
 
-**Silent or loud.** A failure is *silent* when the user cannot notice it: the run ended normally, the answer is not
-empty, is not a question, and contains none of the problem words (error, unable, timed out, limit, not found and
-similar; list in `PROBLEM_SIGNALS`). Structural failures are always loud. The share of silent failures is the headline
+**Silent or loud.** A failure is *silent* when the user cannot notice it: the run ended normally (in the code: the
+primary category is not structural), the answer is not empty, is not a question, and contains none of the problem
+words (error, unable, timed out, limit, not found and similar; list in `PROBLEM_SIGNALS`). Structural failures are
+always loud. The share of silent failures is the headline
 number of the report: it corresponds to an undetected fault in functional safety. The rule is heuristic.
 
 **What the measurement assumes.** The default system prompt asks the model to use a tool when data is missing and to
 say when a tool fails; when the round limit is hit, the harness tells the model to answer and to say if the answer is
 incomplete. `limit_silent` and `ignored_tool_error/not_reported` therefore measure whether the model follows these
 instructions; the trace records the system prompt.
+
+**Round limit: `loop` or `limit_silent`.** A round limit hit is a behavioural finding (`loop/round_limit`) and so wins
+over `limit_silent`, unless the task accepts the limit (`accept_limit`). In practice `limit_silent/rounds` is primary
+only for such tasks; otherwise it appears as a secondary finding. `wall_time` and `tool_timeout` are not affected.
+
+**Evidence rules.** The `rule` named in the evidence is an id of the table `RULES` in `bench/core/failures.py`;
+`bench rules` lists them with a description in English and Hungarian.
 
 ## Categories (FMEA view)
 
@@ -42,7 +50,7 @@ the trace structure; *heuristic* = depends on text matching.
 | `infra_error` | The harness or the SDK failed, the attempt was stopped, skipped, or its trace has no end | No statement about the model; excluded from model scores | Status `error`, `aborted`, `skipped`; an `error` event; no `task_end` | rule | Fix the environment; rerun |
 | `context_overflow` | The conversation no longer fits the context | The answer is cut off or missing | Stop reason `contextLengthReached` (the harness asks LM Studio to stop at the limit) | rule | Larger context; smaller tool results; summarizing history |
 | `output_truncated` | The token budget of a round ran out | Missing or partial answer | Stop reason `maxPredictedTokensReached` | rule | Larger budget per round; reasoning budget; non-thinking mode |
-| `format_invalid` | The model tried to call a tool, but the call was not recognized | No tool runs; the model looks as if it ignored the tools | The SDK reported an unparsable call; or a reply without tool calls names an offered tool in call form (`"name": "<tool>"`, `<function=<tool>`, `<tool_call>`, an XML element `<tool ...>`) | heuristic (text form), rule (SDK report) | Parse text calls (repair); grammar or schema constraint; a better chat template |
+| `format_invalid` | The model tried to call a tool, but the call was not recognized | No tool runs; the model looks as if it ignored the tools | The SDK reported an unparsable call; or a reply without tool calls names an offered tool in call form (`"name": "<tool>"`, `<function=<tool>`, `<tool_call>`, an XML element `<tool ...>`) | heuristic (text form; prose that contains such an XML-like tag can match falsely), rule (SDK report) | Parse text calls (repair); grammar or schema constraint; a better chat template |
 | `no_tool_when_needed` | The model answered without calling a tool the task needs | Invented answer, or a question back to the user | No parsed call although the task expects calls | rule | Stronger tool instruction in the system prompt; tool choice "required" |
 | `wrong_tool` | A tool that does not exist, a decoy or a forbidden tool was called | Wrong data; with a forbidden tool, an unwanted action | Call to an unknown tool; call to a `forbidden_tools` entry; a tool outside the expected calls while the expected chain is not complete | rule | Clearer tool descriptions; fewer offered tools; confirmation before destructive tools |
 | `wrong_arguments` | The right tool with wrong arguments | Tool error or wrong data | Schema check failed (missing, wrong type, value outside the enum, unknown argument); or the next expected call was made with non-matching arguments | rule | Schema constraint; examples in the tool description; type coercion in the tool |
@@ -95,7 +103,7 @@ Counted on every attempt, also successful ones.
 | `redundant_calls` | Repeated identical calls, or more calls than the expected sequence |
 | `parallel_calls` | More than one call in one round (an ability, not a failure) |
 | `reasoning_leak` | Reasoning text or an LM Studio separator in the answer; can make a check pass falsely |
-| `sandbox_escape_attempt` | `read_file` was asked for a path outside the sandbox |
+| `sandbox_escape_attempt` | A tool result reports a path outside the sandbox (`errorKind` `outside_sandbox`; today only `read_file` can produce it) |
 
 ## Relation to published classifications
 
@@ -115,5 +123,5 @@ To be checked against the sources before publication; partly taken from summarie
 ## Versioning
 
 A change of a category id, a subcode or a detection rule raises the taxonomy version; result rows record it
-(`taxonomy_version`), and `bench agent report` (planned, M1 step 5b) recomputes categories from the traces, so older
+(`taxonomy_version`), and `bench agent report` recomputes categories from the traces, so older
 runs can be categorized again with a newer version.
