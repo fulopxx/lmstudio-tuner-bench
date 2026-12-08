@@ -16,7 +16,7 @@ bias-vizsgálat, feladatkészletek, core és eredményformátum, vezérlő inter
 |---|---|---|
 | 1 | Sebesség- és memóriaoptimalizálás (kontextus, GPU-offload, flash attention, batch, KV-kvantálás, szálak) | 🟡 részben (a 2026-11-26-i tiszta sweepek kiértékelve, az ajánlott beállítások rögzítve; nyitott: a VRAM határán lévő esetek, kitöltött context, a KV-kvantálás minőségi hatása, presetek; lásd [megállapítások](findings.hu.md)) |
 | 2 | Smoke teszt | ✅ kész |
-| 3 | Élő státusz, szünet, leállítás, folytatás megadott lépéstől | 🟡 részben (lásd 4. pont) |
+| 3 | Élő státusz, szünet, leállítás, folytatás megadott lépéstől | ✅ kész (a funkció teljes és élőben kipróbált; két megmagyarázatlan viselkedés nyitva marad a 4. pontban: Late heartbeat, Display freeze) |
 | 4 | Kijelölhető modellek, új letöltések kezelése (modellregiszter, automatikus felvétel) | 🟡 részben (modellregiszter a `bench models` parancsokkal és az új letöltések jelzése, 2026-11-27; új modellek automatikus felvétele futás közben nyitott) |
 | 5 | Tesztcsomag-szűrés modellképesség szerint (pl. képleírás csak vision modellen) | 🟡 részben (`--where` képességszűrő a futásokhoz, 2026-11-27; a szükséges képességeiket deklaráló tesztcsomagok nyitottak, lásd követelmények TS-01) |
 | 6 | Minőségcsomagok: kódolás; git-kezelés; magyar nyelv; képfelismerés, képleírás; alkalmazás-screenshot alapú döntés és magyarázat; játék- és 3D-tervezés (Unreal, Blender); kiberbiztonság | ⚪ nyitott |

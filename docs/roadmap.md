@@ -16,7 +16,7 @@ Status: ✅ **done** (verified by running), 🟡 **partial**, 🔵 **in progress
 |---|---|---|
 | 1 | Speed and memory tuning (context, GPU offload, flash attention, batch, KV quantization, threads) | 🟡 partial (clean sweeps of 2026-11-26 evaluated and recommended settings recorded; open: cases near the VRAM limit, filled context, quality effect of KV quantization, presets; see [findings](findings.md)) |
 | 2 | Smoke test | ✅ done |
-| 3 | Live status, pause, stop, resume from a given step | 🟡 partial (see section 4) |
+| 3 | Live status, pause, stop, resume from a given step | ✅ done (the function is complete and tried live; two unexplained behaviours stay open in section 4: Late heartbeat, Display freeze) |
 | 4 | Selectable models, handling of new downloads (model registry, auto discovery) | 🟡 partial (model registry with `bench models` and new-download detection, 2026-11-27; picking up new models automatically during a run open) |
 | 5 | Test suite filtering by model capability (e.g. image captioning only on vision models) | 🟡 partial (`--where` capability filter for runs, 2026-11-27; test suites that declare the capabilities they need open, see requirements TS-01) |
 | 6 | Quality suites: coding; git handling; Hungarian language; image recognition and captioning; decisions and explanations based on application screenshots; game and 3D design (Unreal, Blender); cybersecurity | ⚪ open |
