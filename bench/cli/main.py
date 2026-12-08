@@ -146,6 +146,8 @@ def status_text(st, show_jobs):
         out.append(f"reason: {st['reason']}")
     if st["warning"]:
         out.append(f"warning: {st['warning']}")
+    for field, v in (st.get("env_change") or {}).items():  # IF-76
+        out.append(f"environment changed, {field}: {v['plan']} -> {v['now']}")
     if st["heartbeat_late_s"] is not None:
         out.append(f"warning: no heartbeat for {fmt_dur(st['heartbeat_late_s'])}, but the runner process "
                    f"(PID {st['pid']}) is still there; if it stays like this, check the runner's window")

@@ -61,7 +61,7 @@
 <text x="480.0" y="381" text-anchor="middle" font-size="11" fill="#495057">adatmodell, exportfájlok</text>
 <rect x="40" y="440" width="165" height="48" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>
 <text x="122.5" y="457" text-anchor="middle" font-size="14" font-weight="600" fill="#212529">harness (Node)</text>
-<text x="122.5" y="475" text-anchor="middle" font-size="11" fill="#495057">load-model, run-tasks</text>
+<text x="122.5" y="475" text-anchor="middle" font-size="11" fill="#495057">load-model, app-version, run-tasks</text>
 <path d="M122,410 V436" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
 <path d="M122,488 V516" fill="none" stroke="#495057" stroke-width="1.5" marker-end="url(#a)"/>
 <rect x="225" y="440" width="165" height="48" rx="8" fill="#fff3bf" stroke="#f08c00" stroke-width="1.5"/>

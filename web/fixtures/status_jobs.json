@@ -17,6 +17,12 @@
   "warning": null,
   "heartbeat_late_s": null,
   "paused_by": null,
+  "env": {
+   "runtime": "llama.cpp-win-x86_64-nvidia-cuda13-avx2@2.84.0",
+   "driver": "617.42",
+   "loader": "@lmstudio/sdk 2.1.0"
+  },
+  "env_change": null,
   "pid": 53816,
   "requested": null,
   "last_request": {

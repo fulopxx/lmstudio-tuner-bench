@@ -46,6 +46,7 @@ frissül.
 | `bench/core/evaluate.py` | A sweep eredményeinek kiértékelése: becsült válaszidő, figyelmeztetések, ajánlások |
 | `bench/core/smoke.py` | A futtató által használt közös segédfüggvények (parancsfuttatás, HTTP, streamelt mérés, VRAM-mintavétel) és egy önálló smoke teszt |
 | `harness/load-model.ts` | Egy modellt tölt be az SDK-val, majd kilép; a futtató hívja |
+| `harness/app-version.ts` | Kiírja az LM Studio alkalmazás verzióját és buildjét (SDK), majd kilép; a sweep indításakor és folytatásakor hívja a futtató (IF-76) |
 | `harness/load-config.ts` | A sweep beállításainak leképezése az SDK load configra, az alkalmazott értékek ellenőrzésével |
 | `harness/load-config.test.ts` | A leképezés offline tesztje |
 | `harness/sdk-probe.ts` | A hivatalos SDK próbája: alkalmazott beállítások, VRAM és sebesség |
@@ -172,7 +173,7 @@ indul. A `configs/*.local.json` fájlok a felhasználó saját, nem követett r�
 | Fájl | Tartalom |
 |---|---|
 | `state/active.json` | `schema_version` (az alábbi JSON-fájlokban is; 10. pont). A GPU-t foglaló futás: `run`, `kind` (`sweep` / `agent` / `sequence`), `pid`, `pid_created`, `started`; induláskor kizárólagosan jön létre, a végén törlődik; az a zár, amelynek folyamata már nem él, szabadnak számít |
-| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `paused_by` (IF-74), `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`, `task`, `repeat`, valamint a modell `attempts_done` és `attempts_total` értéke), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; a sorozat által indított futásnál `parent` is (a sorozat azonosítója); agent-futásnál `scripted`, a futás `attempts_done` és `attempts_total` értéke, valamint `last_attempts` is (az utolsó 5 befejezett próbálkozás: `model`, `task`, `repeat`, a harness `status` értéke, `rounds`, `seconds`; sikeres vagy sikertelen nincs benne, a próbálkozásokat a modelljük után bírálja el; IF-28–IF-30) |
+| `state/runs/<run>/status.json` | `run`, `kind`, `state`, `phase`, `phase_since`, `reason`, `paused_by` (IF-74), `env_change` (IF-76), `total`, `started`, `job_started`, `current` (sweep: `n`, `model`, `config`; agent: `n`, `model`, `task`, `repeat`, valamint a modell `attempts_done` és `attempts_total` értéke), `heartbeat` (2 s-onként íródik), `pid`, `pid_created`, `warning`; a sorozat által indított futásnál `parent` is (a sorozat azonosítója); agent-futásnál `scripted`, a futás `attempts_done` és `attempts_total` értéke, valamint `last_attempts` is (az utolsó 5 befejezett próbálkozás: `model`, `task`, `repeat`, a harness `status` értéke, `rounds`, `seconds`; sikeres vagy sikertelen nincs benne, a próbálkozásokat a modelljük után bírálja el; IF-28–IF-30) |
 | `state/runs/<run>/control.json` | Az utolsó kérés: `cmd` (`run` / `pause` / `stop`), `now`, `source` (`cli` / `web` a felhasználótól, `runner` magától a futástól: indulás, automatikus szünet és folytatás), `ts`; ha a futtató nyugtázza a felhasználó `resume` kérését, a forrás megmarad |
 | `state/runs/<run>/progress.log` | A futás minden előrehaladás-sora úgy, ahogy a parancssor mutatja, `HH:MM:SS` időbélyeggel (a dátum a futás azonosítójában van), a harness soraival együtt; csak a futás saját processze fűz hozzá |
 | `state/latest.txt` | A legutóbbi sweep azonosítója (az indulás ideje, `YYYYMMDD_HHMMSS`) |
@@ -292,6 +293,31 @@ A gráfot a `tools/make_diagrams.py` generálja.
 | `"machine"` | A runner maga szüneteltette magát: a gép nem kész (az automatikus újraellenőrzéssel vagy anélkül) | `wait_paused(..., auto=True)` | folytatás (automatikus vagy `bench resume`) |
 | `"request"` | Szüneteltetési kérés: `bench pause`, akkor is, ha automatikus szünet közben érkezik (az újraellenőrzés kikapcsol, a futás szünetel marad) | `wait_paused(...)` `auto` nélkül, vagy `pause` automatikus szünet közben | `bench resume` |
 | `null` | Nincs szüneteltetve (minden más állapot, így a fájlban maradt régi érték sosem látszik) | | |
+
+### A futás környezete és ami megváltozott: `env` és `env_change` (IF-76)
+
+- **Cél:** a sweep (és a sweep fázisában levő szekvencia) státusza mezőkként, nem szabad szövegként mondja meg, mivel
+  mérték a futást, és ha a core azért nem folytatta, mert a környezet megváltozott, azt is, mi változott.
+- **Miért:** a webes felület a „Resume with the new environment” gombot (`bench resume --allow-env-change`) csak ott
+  kínálja, ahol a core a környezet miatt utasított el, és mellette mutatja a régi és az új értéket. Eddig ezt csak a
+  `reason` szabad szövege mondta meg ("runtime/driver changed: plan {...} vs now {...}"), és egy más okból (például két
+  időtúllépés miatt) megszakított futás ugyanúgy nézett ki.
+- **Mi változik:** a sweep terve rögzíti az `app` értéket, az LM Studio verzióját és buildjét az SDK-ból
+  (`harness/app-version.ts`), a `runtime`, a `driver` és a `loader` mellett; az ilyen nélküli terv `null`-t ad. Az
+  `execute()` az indításkor és minden folytatáskor összeveti a `runtime`, a `driver` és a `loader` értékét; eltérésnél
+  `--allow-env-change` nélkül beírja az `env_change` mezőt a `status.json` fájlba, és a korábbiak szerint megszakít. A
+  futtató szünet-ciklusa ugyanezt teszi, ha a környezet szünet közben változik (a futás szünetelve marad). A `bench
+  status` adja az `env` (a terv környezete) és az `env_change` mezőt, és minden megváltozott mezőről egy sort ír ki. A
+  sweep fázisában levő szekvencia az aktuális sweep értékeit mutatja, a felső szinten és a `sequence` alatt is.
+- **Mi nem változik:** az elutasítás csak a `runtime`, a `driver` és a `loader` értékétől függ. Az `app` tájékoztató: a
+  különböző verzió önmagában soha nem utasít el folytatást (az alkalmazásfrissítés, amely a runtime-ot és a drivert nem
+  érinti, nem változtat a mérésen), és csak elutasításkor jelenik meg az `env_change` mezőben, ha mindkét verzió
+  ismert. Ha a verzió nem olvasható ki, `null`, soha nem találgatás. A `reason` és az állapotnevek maradnak.
+
+| Mező | Érték |
+|---|---|
+| `env` | A terv `{"runtime", "driver", "loader", "app"}` értéke; agent-futásnál `null` |
+| `env_change` | `null`, vagy `{mező: {"plan": régi, "now": új}}` az eltérő mezőkre; akkor áll be, amikor a futás a környezet miatt megszakad vagy szünetelve marad, és törlődik, amikor a futás folytatódik; `aborted` és `paused` kivételével minden állapotban `null` |
 
 ### Sorozat: sweep, majd agent-futás
 

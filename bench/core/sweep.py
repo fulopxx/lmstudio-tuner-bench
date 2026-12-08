@@ -127,7 +127,47 @@ def gpu_state():
     return [int(x) for x in o.strip().splitlines()[0].split(",")]
 
 
-def environment():
+ENV_KEYS = ("runtime", "driver", "loader")  # what a resume refuses to continue over (IF-76); `app` is information only
+
+
+def app_version():
+    """IF-76: version and build of the LM Studio application as the SDK reports them ("1.2.4+1"), or None when they
+    cannot be read; nothing is guessed (harness/app-version.ts)."""
+    try:
+        p = subprocess.run([shutil.which("node") or "node", "app-version.ts"], cwd=HARNESS, env=machine.node_env(),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=40)
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    line = next((ln for ln in reversed(p.stdout.splitlines()) if ln.startswith("RESULT:")), None)
+    if p.returncode != 0 or not line:
+        return None
+    try:
+        return json.loads(line[len("RESULT:"):]).get("app")
+    except ValueError:
+        return None
+
+
+def env_diff(plan_env, now):
+    """IF-76: what differs between the environment of a run and the one now, as {field: {"plan": old, "now": new}}
+    over the fields a resume refuses over, plus `app` (only when both versions are known and differ); None when
+    nothing that matters differs."""
+    diff = {k: {"plan": plan_env.get(k), "now": now.get(k)} for k in ENV_KEYS if plan_env.get(k) != now.get(k)}
+    old_app, new_app = plan_env.get("app"), now.get("app")
+    if diff and old_app and new_app and old_app != new_app:
+        diff["app"] = {"plan": old_app, "now": new_app}
+    return diff or None
+
+
+def environment(app=False):
+    """The environment of the machine; with `app` also the LM Studio application version (one more call, so only where
+    it is recorded: a new sweep, a resume)."""
+    env = _environment()
+    if app:
+        env["app"] = app_version()
+    return env
+
+
+def _environment():
     rc, rt = sh([LMS, "runtime", "ls"], 30)
     runtime = next((ln.split()[0] for ln in rt.splitlines() if "✓" in ln and "llama.cpp" in ln), "?")
     rc, drv = sh(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"], 15)
@@ -277,7 +317,7 @@ class Runner:
     def run_job(self, job, info):
         s = job["settings"]
         row = {"job_id": job["id"], "run": self.run_id, "model": job["model"], "config": job["config"],
-               "settings": s, "model_path": info["path"], **self.plan["env"]}
+               "settings": s, "model_path": info["path"], **{k: v for k, v in self.plan["env"].items() if k != "app"}}
         t_job = time.time()
         self.phase("checking GPU")
         _, total = self.ensure_ready()
@@ -343,7 +383,11 @@ class Runner:
                 log("automatic checks off; waiting for `bench resume`")
             if c["cmd"] == "run" or (retry and time.time() >= next_check):
                 try:
-                    if environment() != self.plan["env"] and not self.o.get("allow_env_change"):
+                    self.status.update(env_change=None)
+                    now = environment()
+                    if env_diff(self.plan["env"], now) and not self.o.get("allow_env_change"):
+                        diff = env_diff(self.plan["env"], {**now, "app": app_version()})
+                        self.status.update(env_change=diff)  # IF-76
                         raise Blocked("runtime or driver changed during the pause; `bench stop`, "
                                       "then `bench resume --allow-env-change`")
                     self.ensure_ready()
@@ -351,7 +395,7 @@ class Runner:
                         continue  # a new command arrived during the checks
                     by = c.get("source") if c["cmd"] == "run" else "runner"
                     send(self.run_id, "run", source=by)  # acknowledged: the request's source stays visible
-                    self.status.update(state="running", reason="", paused_by=None)
+                    self.status.update(state="running", reason="", paused_by=None, env_change=None)
                     log(f"RESUMED ({by})" if c["cmd"] == "run" else "RESUMED automatically")
                     return "run"
                 except (Blocked, StepError) as e:
@@ -379,19 +423,20 @@ def execute(run_id, redo_failed=False, source=None):
     if source:
         send(run_id, "run", source=source)
     base = {"kind": "sweep", "state": "starting", "phase": "starting", "reason": "", "total": len(jobs),
-            "started": time.time()}
+            "started": time.time(), "env_change": None}
     if plan.get("parent"):  # IF-41: a sweep started by a sequence carries the id of the sequence
         base["parent"] = plan["parent"]
     status = runstate.Status(run_id, base)
     runner = Runner(run_id, plan, status)
     final, reason, code, consecutive_timeouts = "aborted", "", 3, 0
     try:
-        env = environment()
+        env = environment(app=True)
         fingerprint = machine.fingerprint()
         if not shutil.which("node") or not env["loader"]:
             raise Fatal("Node.js or the SDK is missing: run `npm install --ignore-scripts` in harness/")
-        if env != plan["env"]:
+        if any(env.get(k) != plan["env"].get(k) for k in ENV_KEYS):
             if not plan["options"].get("allow_env_change"):
+                status.update(env_change=env_diff(plan["env"], env))  # IF-76
                 raise Fatal(f"runtime/driver changed: plan {plan['env']} vs now {env}; "
                             "use --allow-env-change to continue anyway")
             plan["env"] = env
@@ -500,9 +545,12 @@ def sequence_status(seq_id, show_jobs):
         out = status_of(child, None, show_jobs)
     else:  # the run of this phase is not created yet
         out = {"run": None, "kind": None, "state": seq["state"], "alive": seq["alive"], "gone": False,
-               "current": None, "paused_by": None, "reason": seq["reason"], "warning": None,
+               "current": None, "paused_by": None, "env": None, "env_change": None, "reason": seq["reason"],
+               "warning": None,
                "heartbeat_late_s": None, "pid": None, "requested": None, "last_request": last_request(seq_id)}
     seq["paused_by"] = out.get("paused_by") if seq["state"] == "paused" else None  # IF-74
+    seq["env"] = out.get("env")  # IF-76
+    seq["env_change"] = out.get("env_change") if seq["state"] in ("aborted", "paused") else None
     out.update(sequence=seq, finished=not seq["alive"])
     return out
 
@@ -531,6 +579,7 @@ def status_of(run_id, lock, show_jobs, kind=None):
            "alive": alive, "gone": (st or {}).get("state") in ACTIVE and not alive, "current": None,
            "reason": (st or {}).get("reason"), "warning": (st or {}).get("warning"), "heartbeat_late_s": None,
            "paused_by": (st or {}).get("paused_by") if state == "paused" else None,  # IF-74
+           "env": None, "env_change": (st or {}).get("env_change") if state in ("aborted", "paused") else None,  # IF-76
            "pid": (st or {}).get("pid"), "requested": None, "last_request": last_request(run_id),
            "finished": not alive}
     late = now - st.get("heartbeat", 0) if alive else 0
@@ -550,6 +599,7 @@ def status_of(run_id, lock, show_jobs, kind=None):
             last_attempts=(st or {}).get("last_attempts") or [])
         return out
     plan = runstate.read_state(runstate.run_dir(run_id) / "plan.json", {"jobs": []})
+    out["env"] = plan.get("env")  # IF-76: what the run was measured with so far
     results = latest_results(ROOT / "results" / f"sweep_{run_id}.jsonl")
     jobs = plan["jobs"]
     rows = [results[j["id"]] for j in jobs if j["id"] in results and results[j["id"]]["status"] != "invalidated"]
@@ -671,7 +721,8 @@ def create_sweep(run_id, grid_path, jobs, options, parent=None):
     """The folder and plan of a new sweep, which becomes the latest sweep; `parent` is the id of the sequence that
     started it (IF-41)."""
     runstate.new_run_dir(run_id)
-    plan = {"grid": grid_path, "jobs": jobs, "options": {k: options[k] for k in RUN_OPTIONS}, "env": environment()}
+    plan = {"grid": grid_path, "jobs": jobs, "options": {k: options[k] for k in RUN_OPTIONS},
+            "env": environment(app=True)}
     if parent:
         plan["parent"] = parent
     runstate.write_state(runstate.run_dir(run_id) / "plan.json", plan)
