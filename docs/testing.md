@@ -36,7 +36,7 @@ checks (chapter 5) and is written down as not verified.
 | Agent harness, Python side | `unittest` with scripted model answers | `tests/test_agent*.py` | The agent run, its traces and the rebuild of attempts after a killed harness | `test` |
 | Agent harness, TypeScript | `node --test`, `tsc` | `harness/` | Loading of the configuration, the agent loop; the type check | `test` |
 | Document pairs | `unittest` | `tests/test_doc_pairs.py` | The same structure of the English and the Hungarian document | `test` |
-| Web server | `unittest` with the FastAPI test client | `web/tests/test_server.py`, `web/tests/test_exports.py` | Routes, error mapping, request checks; the command line is replaced by a fake (chapter 4) | `web` |
+| Web server | `unittest` with the FastAPI test client | `web/tests/test_server.py`, `web/tests/test_exports.py`, `web/tests/test_launcher.py` | Routes, error mapping, request checks; the command line is replaced by a fake (chapter 4) | `web` |
 | Parity and coverage | `unittest` | `web/tests/test_parity.py`, `web/tests/test_coverage.py` | Every route names an existing command and only its options; nothing in `web/` imports the core; every command and option is classified (WEB-54 to WEB-56) | `web` |
 | Fixtures | `unittest` | `web/tests/test_fixtures.py` | The recorded documents equal the answers of the real command line (WEB-53) | `web` |
 | Interface components | Vitest with React Testing Library, `tsc` | `web/frontend/` | Views and components with recorded documents; every text in both languages | `web` |

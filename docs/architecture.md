@@ -32,6 +32,7 @@ processes change.
 | File | Role |
 |---|---|
 | `bench.cmd` | Short command: puts the project folder on the Python path and runs `python -m bench.cli` |
+| `start_web.cmd`, `web/launcher.py` | Starts the web interface from a fresh clone: checks Node, Python and `lms` (the last through `bench check --json`), after a confirmation installs the pinned dependencies (`web\.venv`, `npm ci --ignore-scripts` in `harness` and `web/frontend`), builds the interface when it is missing or older than its sources, starts `web.server` and opens the browser; WEB-161 to WEB-170 |
 | `bench/cli/main.py` | The `bench` command line: argument parsing and output formatting only; every result comes from a core function (`bench/cli/__main__.py` starts it) |
 | `bench/core/progress.py` | Progress sink of long-running operations (the CLI prints the lines, an API can collect them) and `CoreError` for requests the core refuses |
 | `bench/core/results.py` | Result format: the common envelope of every row, reading with conversion of older rows, refusal of newer formats |

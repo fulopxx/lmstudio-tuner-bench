@@ -109,7 +109,7 @@ def run_states(lang):
 # Keep it current whenever modules, entry points or external processes change.
 STRUCT_TEXT = {
     "en": {"title": "Program structure", "cmd": "bench.cmd", "cli": "bench/cli", "cli_sub": "parsing, formatting",
-           "api": "web/ (API, web UI)", "api_sub": "E built, F in progress", "core": "bench/core",
+           "api": "web/ (API, web UI)", "api_sub": "start_web.cmd (launcher)", "core": "bench/core",
            "modules": [("sweep.py", "sweep runner, control"), ("evaluate.py", "sweep evaluation"),
                        ("smoke.py", "helpers, smoke test"), ("progress.py", "progress sink, errors"),
                        ("agent.py", "agent runs, checks"), ("agent_report.py", "agent report"),
@@ -124,7 +124,7 @@ STRUCT_TEXT = {
            "in": "configs/, tasks/ (input)", "outp": "state/, results/, report/ (output)",
            "legend": "dashed box: not finished"},
     "hu": {"title": "A program felépítése", "cmd": "bench.cmd", "cli": "bench/cli", "cli_sub": "feldolgozás, formázás",
-           "api": "web/ (API, webes felület)", "api_sub": "E kész, F folyamatban", "core": "bench/core",
+           "api": "web/ (API, webes felület)", "api_sub": "start_web.cmd (indító)", "core": "bench/core",
            "modules": [("sweep.py", "sweep futtató, vezérlés"), ("evaluate.py", "sweep kiértékelése"),
                        ("smoke.py", "segédek, smoke teszt"), ("progress.py", "előrehaladás, hibák"),
                        ("agent.py", "agent-futás, ellenőrzés"), ("agent_report.py", "agent riport"),

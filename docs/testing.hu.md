@@ -36,7 +36,7 @@ fejezet) vizsgálják, és nem igazoltként van feljegyezve.
 | Ügynök-harness, Python oldal | `unittest` szkriptelt modellválaszokkal | `tests/test_agent*.py` | Az ügynök futása, a trace-ek és a kísérletek újraépítése megölt harness után | `test` |
 | Ügynök-harness, TypeScript | `node --test`, `tsc` | `harness/` | A konfiguráció betöltése, az ügynökhurok; a típusellenőrzés | `test` |
 | Dokumentumpárok | `unittest` | `tests/test_doc_pairs.py` | Az angol és a magyar dokumentum ugyanolyan szerkezete | `test` |
-| Webszerver | `unittest` a FastAPI tesztkliensével | `web/tests/test_server.py`, `web/tests/test_exports.py` | Útvonalak, hibaleképezés, kérésellenőrzések; a parancssort hamis helyettesíti (4. fejezet) | `web` |
+| Webszerver | `unittest` a FastAPI tesztkliensével | `web/tests/test_server.py`, `web/tests/test_exports.py`, `web/tests/test_launcher.py` | Útvonalak, hibaleképezés, kérésellenőrzések; a parancssort hamis helyettesíti (4. fejezet) | `web` |
 | Paritás és lefedettség | `unittest` | `web/tests/test_parity.py`, `web/tests/test_coverage.py` | Minden útvonal létező parancsot és csak annak opcióit nevezi meg; a `web/` nem importálja a core-t; minden parancs és opció be van sorolva (WEB-54–WEB-56) | `web` |
 | Fixture-ök | `unittest` | `web/tests/test_fixtures.py` | A rögzített dokumentumok megegyeznek a valódi parancssor válaszaival (WEB-53) | `web` |
 | Felületkomponensek | Vitest React Testing Library-vel, `tsc` | `web/frontend/` | Nézetek és komponensek rögzített dokumentumokkal; minden szöveg mindkét nyelven | `web` |

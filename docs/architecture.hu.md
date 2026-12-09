@@ -32,6 +32,7 @@ frissül.
 | Fájl | Szerep |
 |---|---|
 | `bench.cmd` | Rövid parancs: a projektmappát a Python útvonalára teszi, és a `python -m bench.cli` parancsot futtatja |
+| `start_web.cmd`, `web/launcher.py` | A webes felületet indítja friss klónból: ellenőrzi a Node-ot, a Pythont és az `lms`-t (az utóbbit a `bench check --json` útján), megerősítés után telepíti a rögzített függőségeket (`web\.venv`, `npm ci --ignore-scripts` a `harness`-ben és a `web/frontend`-ben), buildeli a felületet, ha hiányzik vagy régebbi a forrásnál, elindítja a `web.server`-t és megnyitja a böngészőt; WEB-161–WEB-170 |
 | `bench/cli/main.py` | A `bench` parancssor: csak argumentumfeldolgozás és kimenetformázás; minden eredmény egy core függvényből jön (a `bench/cli/__main__.py` indítja) |
 | `bench/core/progress.py` | A hosszú műveletek előrehaladás-kimenete (a CLI kiírja a sorokat, egy API összegyűjtheti őket) és a `CoreError` a core által elutasított kérésekhez |
 | `bench/core/results.py` | Eredményformátum: minden sor közös borítéka, a régebbi sorok átalakítása olvasáskor, az újabb formátumok elutasítása |
