@@ -7,6 +7,22 @@ pont, követelmények: [követelmények](../docs/requirements.hu.md), 12. pont).
 `bench` parancssor `--json` kapcsolós futtatásával szolgál ki, így a felület nem tud többet a parancssornál. Csak a
 `127.0.0.1` címen figyel.
 
+## Gyors kezdés
+
+Kattints duplán a projektmappa `start_web.cmd` fájljára (kapcsolók: a `--yes` kérdés nélkül telepít, a `--lang hu`
+magyar üzeneteket ad, `--no-browser`). Az indító
+
+1. ellenőrzi a Pythont (3.15-tel tesztelve), a Node.js 24-es vagy újabb verzióját és az LM Studio `lms` parancsát, és
+   ezek közül egyiket sem telepíti;
+2. az első indításkor felsorolja, mit telepít, és rákérdez: a `web\.venv`-et a `web\server\requirements.txt`
+   csomagjaival, és az `npm ci --ignore-scripts`-et a `harness` és a `web\frontend` mappában; újra csak akkor telepít,
+   ha e rögzített fájlok valamelyike megváltozott;
+3. buildeli a felületet, ha a `web\frontend\dist` hiányzik, vagy régebbi a forrásainál;
+4. elindítja a szervert a <http://127.0.0.1:8770> címen, és megnyitja a böngészőt; ha a szerver már fut, csak a
+   böngészőt nyitja meg.
+
+Az ablak bezárása leállítja a szervert; mérés közben hagyd nyitva. Az alábbi lépések ugyanezt kézzel végzik el.
+
 ## Telepítés
 
 A függőségek verziója rögzített; a telepítést te végzed.

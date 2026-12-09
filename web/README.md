@@ -7,6 +7,21 @@ section 11, requirements: [requirements](../docs/requirements.md), section 12). 
 every route by running the `bench` command line with `--json`, so the interface can do no more than the command line.
 It listens on `127.0.0.1` only.
 
+## Quick start
+
+Double-click `start_web.cmd` in the project folder (options: `--yes` installs without asking, `--lang hu` gives
+Hungarian messages, `--no-browser`). It
+
+1. checks Python (tested with 3.15), Node.js 24 or newer and the `lms` of LM Studio, and installs none of them;
+2. on the first start lists what it installs and asks: `web\.venv` with `web\server\requirements.txt`, and
+   `npm ci --ignore-scripts` in `harness` and `web\frontend`; it installs again only when one of these pinned files
+   changed;
+3. builds the interface when `web\frontend\dist` is missing or older than its sources;
+4. starts the server on <http://127.0.0.1:8770> and opens the browser; if the server already runs, it only opens the
+   browser.
+
+Closing its window stops the server; keep it open while a measurement runs. The steps below do the same by hand.
+
 ## Install
 
 The dependencies are pinned; install them yourself.

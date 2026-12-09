@@ -87,6 +87,12 @@ and in a job of their own the tests of the web interface ([web/README.md](web/RE
 | `.\bench commands` | The whole command tree with every option and default (`--json`: as one JSON document); the same as the [command reference](docs/cli.md) |
 | `.\bench --version` | The program and harness versions |
 
+**Web interface.** Double-click `start_web.cmd` in the project folder (or run `.\start_web.cmd --lang hu` for
+Hungarian messages). It checks Python, Node.js 24 or newer and LM Studio's `lms` and installs none of them; on the first
+start it lists what it installs into the project folder (pinned versions) and asks; then it builds the interface,
+starts the server on <http://127.0.0.1:8770> and opens the browser. Keep its window open during a measurement. Details:
+[web/README.md](web/README.md).
+
 ### Speed and memory sweep
 
 Run the sweep in one terminal (live log) and control it from another.

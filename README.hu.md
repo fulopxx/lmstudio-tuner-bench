@@ -90,6 +90,12 @@ tesztek, a harness tesztjei és típusellenőrzése minden pushnál és pull req
 | `.\bench commands` | A teljes parancsfa minden kapcsolóval és alapértékkel (`--json`: egyetlen JSON-dokumentumként); ugyanez a [parancsreferencia](docs/cli.hu.md) |
 | `.\bench --version` | A program és a harness verziója |
 
+**Webes felület.** Kattints duplán a projektmappa `start_web.cmd` fájljára (vagy futtasd a `.\start_web.cmd --lang hu`
+parancsot a magyar üzenetekért). Ellenőrzi a Pythont, a Node.js 24-es vagy újabb verzióját és az LM Studio `lms`
+parancsát, ezek közül egyiket sem telepíti; az első indításkor felsorolja, mit telepít a projektmappába (rögzített
+verziókkal), és rákérdez; utána buildeli a felületet, elindítja a szervert a <http://127.0.0.1:8770> címen, és
+megnyitja a böngészőt. Mérés közben hagyd nyitva az ablakát. Részletek: [web/README.hu.md](web/README.hu.md).
+
 ### Sebesség- és memóriasweep
 
 Egyik terminálban a futtatás (élő napló), a másikban a vezérlés.
