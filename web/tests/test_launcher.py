@@ -152,12 +152,15 @@ class BuildTest(unittest.TestCase):
             built = frontend / "dist" / "index.html"
             built.parent.mkdir()
             built.write_text("<html>", encoding="utf-8")
-            old = time.time() - 100
+            # explicit times, not the order of the writes: a coarse file clock can give the build and a source the
+            # same time
+            build_time = time.time() - 1000
             for f in frontend.rglob("*"):
-                if f.is_file() and f != built:
-                    os.utime(f, (old, old))
+                if f.is_file():
+                    t = build_time if f == built else build_time - 100
+                    os.utime(f, (t, t))
             self.assertFalse(launcher.needs_build(frontend))
-            os.utime(frontend / "src" / "main.tsx", None)
+            os.utime(frontend / "src" / "main.tsx", (build_time + 100, build_time + 100))
             self.assertTrue(launcher.needs_build(frontend))
 
 
