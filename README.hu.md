@@ -62,10 +62,33 @@ PowerShellben, a projekt mappájából.
 
 ### Telepítés friss klónból
 
-A Python core és a parancssor csak a standard könyvtárat használja, ezért nem kell virtuális környezet. Egyetlen
-opcionális Python-csomag van a `requirements.txt` fájlban rögzítve: az XlsxWriter, amelyet a `bench export --format
-xlsx` igényel (a többi exportformátum nélküle is működik). A harness csomagjai pontos verzióval rögzítve vannak a `harness\package-lock.json` fájlban; az `npm ci` pontosan
-ezeket telepíti.
+**Mielőtt elkezded** (ezek egyikét sem telepíti semmi itt): Windows NVIDIA GPU-val; [Git](https://git-scm.com/); Python
+(3.15.2-vel tesztelve); Node.js 24 vagy újabb; az LM Studio az `lms` paranccsal, mérés közben futva (lásd a
+[Követelmények](#követelmények) részt).
+
+**A webes felület indítása (a legegyszerűbb út).** Klónozd a projektet, majd kattints duplán a projektmappa
+**`start_web.cmd`** fájljára (PowerShellben: `.\start_web.cmd`, vagy `.\start_web.cmd --lang hu` a magyar üzenetekért).
+Ez az egyetlen fájl, amelyet el kell indítanod.
+
+```powershell
+git clone https://github.com/fulopxx/lmstudio-tuner-bench.git
+cd lmstudio-tuner-bench
+.\start_web.cmd
+```
+
+Az első indításkor felsorolja, mit telepít a projektmappába a rögzített verziókkal, és rákérdez: a webszerver Python-környezetét
+(`web\.venv`), a harness csomagjait (`harness
+ode_modules`) és a felület csomagjait (`webrontend
+ode_modules`). Utána
+buildeli a felületet, elindítja a szervert a <http://127.0.0.1:8770> címen, és megnyitja a böngészőt. A későbbi indítás
+már nem telepít és nem buildel újra. Hagyd nyitva az ablakát: a bezárása leállítja a szervert, mérés közben pedig ne
+zárd be. Ha a Python, a Node.js vagy az `lms` hiányzik, megmondja, mit kell telepíteni, és megáll. Részletek:
+[web/README.hu.md](web/README.hu.md).
+
+**Csak parancssor.** A Python core és a parancssor csak a standard könyvtárat használja, ezért nem kell virtuális
+környezet. Egyetlen opcionális Python-csomag van a `requirements.txt` fájlban rögzítve: az XlsxWriter, amelyet a
+`bench export --format xlsx` igényel (a többi exportformátum nélküle is működik). A harness csomagjai pontos verzióval
+rögzítve vannak a `harness\package-lock.json` fájlban; az `npm ci` pontosan ezeket telepíti.
 
 ```powershell
 git clone https://github.com/fulopxx/lmstudio-tuner-bench.git
@@ -90,11 +113,7 @@ tesztek, a harness tesztjei és típusellenőrzése minden pushnál és pull req
 | `.\bench commands` | A teljes parancsfa minden kapcsolóval és alapértékkel (`--json`: egyetlen JSON-dokumentumként); ugyanez a [parancsreferencia](docs/cli.hu.md) |
 | `.\bench --version` | A program és a harness verziója |
 
-**Webes felület.** Kattints duplán a projektmappa `start_web.cmd` fájljára (vagy futtasd a `.\start_web.cmd --lang hu`
-parancsot a magyar üzenetekért). Ellenőrzi a Pythont, a Node.js 24-es vagy újabb verzióját és az LM Studio `lms`
-parancsát, ezek közül egyiket sem telepíti; az első indításkor felsorolja, mit telepít a projektmappába (rögzített
-verziókkal), és rákérdez; utána buildeli a felületet, elindítja a szervert a <http://127.0.0.1:8770> címen, és
-megnyitja a böngészőt. Mérés közben hagyd nyitva az ablakát. Részletek: [web/README.hu.md](web/README.hu.md).
+**Webes felület:** kattints duplán a projektmappa **`start_web.cmd`** fájljára; lásd [Telepítés friss klónból](#telepítés-friss-klónból).
 
 ### Sebesség- és memóriasweep
 

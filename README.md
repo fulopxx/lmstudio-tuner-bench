@@ -59,10 +59,33 @@ In PowerShell, from the project folder.
 
 ### Install from a fresh clone
 
-The Python core and the command line use the standard library only, so no virtual environment is needed. One
-optional Python package is pinned in `requirements.txt`: XlsxWriter, which `bench export --format xlsx` needs (the other
-export formats work without it). The harness packages are pinned in `harness\package-lock.json`; `npm ci` installs
-exactly those versions.
+**Before you start** (nothing here installs these): Windows with an NVIDIA GPU; [Git](https://git-scm.com/); Python
+(tested with 3.15.2); Node.js 24 or newer; LM Studio with its `lms` command, running when you measure (see
+[Requirements](#requirements)).
+
+**Start the web interface (the easiest way).** Clone the project, then double-click **`start_web.cmd`** in the project
+folder (in PowerShell: `.\start_web.cmd`, or `.\start_web.cmd --lang hu` for Hungarian messages). It is the only file you
+have to start.
+
+```powershell
+git clone https://github.com/fulopxx/lmstudio-tuner-bench.git
+cd lmstudio-tuner-bench
+.\start_web.cmd
+```
+
+On the first start it lists what it will install into the project folder, at the pinned versions, and asks: a Python
+environment for the web server (`web\.venv`), the harness packages (`harness
+ode_modules`) and the interface packages
+(`webrontend
+ode_modules`). Then it builds the interface, starts the server on <http://127.0.0.1:8770> and opens the
+browser. A later start installs and builds nothing again. Keep its window open: closing it stops the server, and do not
+close it during a measurement. If Python, Node.js or `lms` is missing, it says what to install and stops. Details:
+[web/README.md](web/README.md).
+
+**Command line only.** The Python core and the command line use the standard library only, so no virtual environment is
+needed. One optional Python package is pinned in `requirements.txt`: XlsxWriter, which `bench export --format xlsx`
+needs (the other export formats work without it). The harness packages are pinned in `harness\package-lock.json`;
+`npm ci` installs exactly those versions.
 
 ```powershell
 git clone https://github.com/fulopxx/lmstudio-tuner-bench.git
@@ -87,11 +110,7 @@ and in a job of their own the tests of the web interface ([web/README.md](web/RE
 | `.\bench commands` | The whole command tree with every option and default (`--json`: as one JSON document); the same as the [command reference](docs/cli.md) |
 | `.\bench --version` | The program and harness versions |
 
-**Web interface.** Double-click `start_web.cmd` in the project folder (or run `.\start_web.cmd --lang hu` for
-Hungarian messages). It checks Python, Node.js 24 or newer and LM Studio's `lms` and installs none of them; on the first
-start it lists what it installs into the project folder (pinned versions) and asks; then it builds the interface,
-starts the server on <http://127.0.0.1:8770> and opens the browser. Keep its window open during a measurement. Details:
-[web/README.md](web/README.md).
+**Web interface:** double-click **`start_web.cmd`** in the project folder; see [Install from a fresh clone](#install-from-a-fresh-clone).
 
 ### Speed and memory sweep
 
