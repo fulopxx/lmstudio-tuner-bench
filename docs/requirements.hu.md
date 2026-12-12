@@ -218,6 +218,7 @@ trace-eken ellenőrizhető, mielőtt a feladatokba munka kerül.
 | FA-45 | Alapból öt ismétlés, publikált táblázathoz tíz | Az 5/5 Wilson-intervalluma 0,57–1,00 | ✅ |
 | FA-46 | Az ellenintézkedések „lehetséges ellenintézkedés (nem mért)” jelöléssel jelennek meg, amíg a 19. feladat nem méri őket | Mérés nélkül nincs állítás | ✅ |
 | FA-47 | A `bench agent show <run> <feladat-próbálkozás>` sorszámmal kiírja egy próbálkozás lépéseit (predikciók, tool-hívások argumentumokkal, eredmények hibafajtával, korlátok), és megjelöli a kategóriája bizonyíték-eseményét | A FA-37 kézi átnézéséhez olvasható trace-nézet kell; ugyanez az adat táplálja később a grafikus lépésnézetet | ✅ |
+| FA-48 | Ha egy modellnek nincs értékelt próbálkozása, a `bench agent report` akkor is írja meg a riportot, a modell sikerarányát és mediánjait `n/a`-ként jelölve, a többi modell eredményét változatlanul | Egy be nem töltött modell miatt a futás teljes riportja összeomlott, így a futás egyetlen eredménye sem volt olvasható (tulajdonos, 2026-12-12) | ✅ (2026-12-12; offline teszt `tests/test_agent_m1.py`; élőben 2026-12-12-én egy friss klónban: a korábban összeomlott futás Kiértékelés nézete betölt) |
 
 **Az 5a állapota (2026-11-26).** Megvalósítva, offline tesztekkel lefedve: FA-01–FA-07, FA-10–FA-14, FA-20,
 FA-30–FA-36, FA-38, FA-41 (felépítés a trace-ekből) és a FA-42-ből a feladatfájl másolata a futás mappájába; az

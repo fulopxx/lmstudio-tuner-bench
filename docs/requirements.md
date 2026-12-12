@@ -208,6 +208,7 @@ live traces before effort goes into the tasks.
 | FA-45 | Five repeats by default, ten for published tables | 5/5 has a Wilson interval of 0.57–1.00 | ✅ |
 | FA-46 | Mitigations are shown as "possible mitigation (not measured)" until task 19 measures them | No claim without measurement | ✅ |
 | FA-47 | `bench agent show <run> <task-attempt>` prints an attempt's steps with their sequence numbers (predictions, tool calls with arguments, results with error kind, limits) and marks the evidence event of its category | The manual review of FA-37 needs a readable view of a trace; the same data feeds the graphical step view later | ✅ |
+| FA-48 | When a model has no judged attempt, `bench agent report` must still write the report, with the pass rate and the medians of that model shown as `n/a` and the results of the other models unchanged | A model that did not load made the whole report of a run crash, so no result of the run could be read (owner, 2026-12-12) | ✅ (2026-12-12; offline test `tests/test_agent_m1.py`; live 2026-12-12 in a fresh clone: the Evaluate view of the run that had crashed loads) |
 
 **Status of 5a (2026-11-26).** Implemented and covered by offline tests: FA-01 to FA-07, FA-10 to FA-14, FA-20,
 FA-30 to FA-36, FA-38, FA-41 (rebuild from traces) and the run folder copy of the task file from FA-42; default
