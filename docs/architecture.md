@@ -258,6 +258,11 @@ English and Hungarian descriptions) and `TAXONOMY_VERSION` in `bench/core/failur
 against them. The full table (failure mode, effect, detection, possible mitigation) and the subcodes:
 [failure_taxonomy.md](failure_taxonomy.md).
 
+**Trace shape.** A flat event trace, no span tree yet: one agent and three levels gain nothing from a span tree; a
+span is written when it closes, so an interrupted run would lose it; the convention is still in development. The
+fields of the events keep a later export to OpenTelemetry GenAI spans lossless (attempt → `invoke_agent`, prediction →
+`chat`, tool call and result → `execute_tool`, `errorKind` → `error.type`).
+
 ## 5. Run states (current)
 
 ![Run state graph](img/run_states.svg)

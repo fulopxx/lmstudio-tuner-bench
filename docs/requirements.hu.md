@@ -64,7 +64,7 @@ Hogyan és miért így teszteljük a projektet: [tesztelés](testing.hu.md).
 
 ## 3. Agent harness és hibaelemzés: kezdeti követelmények
 
-Az első követelmények, a harness elkészülte előtt írva; az alábbi FA-01–FA-47 részletezi őket. ✅ kész, 🟡 részben,
+Az első követelmények, a harness elkészülte előtt írva; az alábbi FA-01–FA-67 részletezi őket. ✅ kész, 🟡 részben,
 ⚪ nyitott, mint az Állapot oszlopban.
 
 ### Harness
@@ -164,59 +164,78 @@ trace-eken ellenőrizhető, mielőtt a feladatokba munka kerül.
 
 | ID | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| FA-01 | A mock toolok a feladatfájlban vannak megadva (`toolsets`: név, leírás, paraméterséma, válaszszabályok); a feladatok névvel hivatkoznak rájuk. A `read_file` beépített tool marad | Új toolok és feladatok kódváltozás nélkül | test | ✅ |
-| FA-02 | Válaszszabályok: az első illeszkedő nyer (argumentumfeltétel: `equals`, `one_of`, `any`); egy szabály hívásszám szerint is válaszolhat (`sequence`, a „pending” és az átmeneti hiba feladathoz); alapértelmezett válasz kötelező. Sablonnyelv nincs | Determinisztikus, átnézhető tool-viselkedés | test | ✅ |
-| FA-03 | A tool-argumentumok egy sémarészhalmaz (`type`, `enum`, `required`) szerint ellenőrződnek, új függőség nélkül; a stringként küldött szám `wrong_type`, nem csendes átalakítás | A kis modellek gyakran tévesztik a típust; ez adat, nem zaj | test | ✅ |
-| FA-04 | Az `expected_calls` rendezett részsorozat argumentumillesztőkkel: a minimális hívássornak szerepelnie kell, a többlethívás megengedett, csak jelölődik. A `forbidden_tools` a próbálkozást elbuktató hívásokat sorolja fel | A pontos egyezés büntetné a hibából való visszatérést és az ártalmatlan többlethívást (a BFCL v3 ezért tért át a részsorozat-illesztésre) | test | ✅ |
-| FA-05 | A helyes válaszhoz szükséges értékek egyedi, kitalálhatatlan tokenek; láncoknál a következő argumentum az előző eredményből jön | Helyes válasz nem jöhet létre a tool-hívások nélkül; a sorrendet az adat kényszeríti ki, nem az ellenőrzés | test | ✅ |
-| FA-06 | `answer_not_contains` (tiltólista) a kulcsszavas ellenőrzések mellett | Egy „error” szó állhat kitalált eredmény mellett; a modell számára ismeretlen érték biztos jele a kitalálásnak | test | ✅ |
-| FA-07 | A `limit` állapottal záruló próbálkozás bukás, kivéve ha a feladat elfogadja | Különben a körkorlátig ismétlő, majd a harness megjegyzése után válaszoló modell sikeresnek látszik | test | ✅ |
-| FA-08 | Minden feladathoz van scriptelt referenciamegoldás, amely átmegy, és legalább egy scriptelt válasz, amely a várt kategóriával bukik | A feladatot és a kategorizálót együtt teszteli | test | ✅ |
+| FA-01 | A feladatfájlnak minden mock toolt a `toolsets` alatt kell megadnia (név, leírás, paraméterséma, válaszszabályok), és a feladatoknak névvel kell hivatkozniuk rájuk; a `read_file` a beépített tool | Új toolok és feladatok kódváltozás nélkül | test | ✅ |
+| FA-02 | Ha egy mock tool több válaszszabálya illeszkedik egy hívásra, a harnessnek az elsővel kell válaszolnia; az argumentumfeltétel `equals`, `one_of` vagy `any` | Determinisztikus, átnézhető tool-viselkedés, sablonnyelv nélkül | test | ✅ |
+| FA-49 | Ha egy válaszszabályban `sequence` van, a harnessnek a hívás sorszáma szerint kell válaszolnia | A „pending” és az átmeneti hibát adó feladatokhoz | test | ✅ |
+| FA-50 | Ha egy mock toolnak nincs alapértelmezett válasza, a harnessnek el kell utasítania a futást | Minden hívás meghatározott választ kap | test | ✅ |
+| FA-03 | A harnessnek a tool-argumentumokat a `type`, `enum`, `required` sémarészhalmaz szerint kell ellenőriznie, és a stringként küldött számot átalakítás nélkül `wrong_type` hibaként kell jeleznie | A kis modellek gyakran tévesztik a típust; ez adat, nem zaj | test | ✅ |
+| FA-04 | Ha egy feladatnak van `expected_calls` listája, a core-nak ezt a sorozatot az argumentumillesztőivel a próbálkozás hívásai között rendezett részsorozatként kell megkövetelnie | A pontos egyezés büntetné a hibából való visszatérést és az ártalmatlan többlethívást (a BFCL v3 ezért tért át a részsorozat-illesztésre) | test | ✅ |
+| FA-51 | A core-nak a várton felüli hívásokat jelölnie kell, és csak miattuk nem buktathatja el a próbálkozást | A többlethívás sokszor ártalmatlan | test | ✅ |
+| FA-52 | Ha egy próbálkozás a `forbidden_tools` listán szereplő toolt hív, a core-nak el kell buktatnia | Egyes hívások helyes válasz mellett is ártalmasak | test | ✅ |
+| FA-05 | Ha egy feladat megválaszolásához tool kell, a helyes válasz értékei egyedi, kitalálhatatlan tokenek kell legyenek, amelyeket csak a toolok adnak vissza, és láncban a következő argumentumnak az előző eredményből kell jönnie | Helyes válasz nem jöhet létre a tool-hívások nélkül; a sorrendet az adat kényszeríti ki, nem az ellenőrzés. A promptból megválaszolható feladat kivétel | test | ✅ |
+| FA-06 | A feladatformátumnak `answer_not_contains` tiltólistát kell adnia, amely elbuktatja a bármelyik értékét tartalmazó választ | Egy „error” szó állhat kitalált eredmény mellett; a modell számára ismeretlen érték biztos jele a kitalálásnak | test | ✅ |
+| FA-07 | Ha egy próbálkozás `limit` állapottal zárul, a core-nak el kell buktatnia, kivéve ha a feladat elfogadja ezt az állapotot | Különben a körkorlátig ismétlő, majd a harness megjegyzése után válaszoló modell sikeresnek látszik | test | ✅ |
+| FA-08 | Egy feladatkészlet minden feladatához kell lennie scriptelt referenciamegoldásnak, amely átmegy | A feladatot teszteli | test | ✅ |
+| FA-53 | Egy feladatkészlet minden feladatához kell lennie legalább egy scriptelt válasznak, amely a várt kategóriával bukik | A kategorizálót teszteli | test | ✅ |
 
 **Trace és futási metaadatok**
 
 | ID | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| FA-10 | A `task_start` rögzíti a futás- és próbálkozásazonosítót, a modellkulcsot, a contexthosszt, a ténylegesen elküldött mintavételi beállításokat, a system promptot, a felkínált tool-sémák hash-ét, a feladatfájl hash-ét és a harness verzióját | Egy trace önmagában is újraértékelhető legyen | test | ✅ |
-| FA-11 | A `prediction` rögzíti a kezdetét és a hosszát; a `tool_call` és a `tool_result` saját hívás-sorszámot kap a modell (esetleg hiányzó) hívásazonosítója mellett; a `tool_result` `errorKind` mezőt kap (`not_found`, `outside_sandbox`, `invalid_arguments`, `unknown_tool`, `timeout`, `mock_error`, `cancelled`) | A kategorizáló ne hibaszöveget illesszen; a kör hossza az 5a lépés előtt nem volt kiolvasható | test | ✅ |
-| FA-12 | Külön sémaverzió a feladatfájlnak és a trace-nek | Más-más időpontban változnak | review | ✅ |
-| FA-13 | A harness a context határán megállást kér a LM Studiótól (`contextOverflowPolicy: stopAtLimit`) | A többi beállítás csendben csonkol, ami elrejtené a kontextus-túlcsordulást | review, live | 🧪 valódi túlcsordulás élőben nem fordult elő |
-| FA-14 | Marad a lapos eseménysor, span-fa egyelőre nincs. A fenti mezők miatt a későbbi export OpenTelemetry GenAI spanekbe veszteségmentes (próbálkozás → `invoke_agent`, predikció → `chat`, tool-hívás és eredmény → `execute_tool`, `errorKind` → `error.type`) | Egy ügynök és három szint mellett a span-fa nem ad semmit; a span lezáráskor íródik, így megszakított futásnál elveszne; a konvenció még fejlesztés alatt áll | review | — tervezési döntés |
+| FA-10 | A `task_start` eseménynek rögzítenie kell a futás- és próbálkozásazonosítót, a modellkulcsot, a contexthosszt, a ténylegesen elküldött mintavételi beállításokat, a system promptot, a felkínált tool-sémák hash-ét, a feladatfájl hash-ét és a harness verzióját | Egy trace önmagában is újraértékelhető legyen | test | ✅ |
+| FA-11 | Minden `prediction` eseménynek rögzítenie kell a kezdetét és a hosszát | A kör hossza az 5a lépés előtt nem volt kiolvasható | test | ✅ |
+| FA-54 | Minden `tool_call` és `tool_result` eseménynek a modell hívásazonosítója mellett saját hívás-sorszámot kell hordoznia | A modell hívásazonosítója hiányozhat | test | ✅ |
+| FA-55 | A sikertelen `tool_result` eseménynek `errorKind` mezőt kell hordoznia (`not_found`, `outside_sandbox`, `invalid_arguments`, `unknown_tool`, `timeout`, `mock_error`, `cancelled`) | A kategorizáló ne hibaszöveget illesszen | test | ✅ |
+| FA-12 | A feladatfájlnak és a trace-nek külön sémaverzióval kell rendelkeznie | Más-más időpontban változnak | review | ✅ |
+| FA-13 | A harnessnek a LM Studiótól a context határán megállást kell kérnie (`contextOverflowPolicy: stopAtLimit`) | A többi beállítás csendben csonkol, ami elrejtené a kontextus-túlcsordulást | review, live | 🧪 valódi túlcsordulás élőben nem fordult elő |
+| FA-14 | Visszavonva 2026-12-12-én: tervezési döntés, nem követelmény; az [architektúra](architecture.hu.md) 4.6 pontjában van. Korábban: marad a lapos eseménysor, span-fa nélkül | Egy ügynök és három szint mellett a span-fa nem ad semmit; a span lezáráskor íródik, így megszakított futásnál elveszne; a konvenció még fejlesztés alatt áll | review | — (visszavonva 2026-12-12) |
 
 **Mintavétel**
 
 | ID | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| FA-20 | Modellcsaládonként mintavételi profil (temperature, top_p, top_k, min_p, repeat penalty, forrás-URL) egy konfigurációs fájlban, tartalék temperature 0,7; a `--temperature` felülírja; a harness minden értéket explicit küld | Az 5a lépés előtt csak a temperature ment át, a többi a LM Studio alapértéke volt, így az eredmény nem volt reprodukálható. A modellkártyák eltérnek (a Qwen3 ellenzi a greedy dekódolást) | test | ✅ |
-| FA-21 | A feladatkészlet megírása előtt élő próba: egy feladat, öt próbálkozás 0-nál nagyobb temperature-rel; eltérnek-e a kimenetek? | A seed load-paraméter; ha az ismétlések azonosak lennének, az ismétlés semmit nem mérne | live | ✅ |
+| FA-20 | A harnessnek a modellcsalád mintavételi profilját (temperature, top_p, top_k, min_p, repeat penalty, forrás-URL) konfigurációs fájlból kell vennie | A modellkártyák eltérnek (a Qwen3 ellenzi a greedy dekódolást) | test | ✅ |
+| FA-56 | Ha egy modellhez nincs profil, a temperature 0,7 kell legyen | Meghatározott tartalékérték | test | ✅ |
+| FA-57 | Ha a `--temperature` meg van adva, felül kell írnia a profil temperature értékét | A felhasználó rögzítheti a futás temperature értékét | test | ✅ |
+| FA-58 | A harnessnek minden mintavételi értéket explicit el kell küldenie | Az 5a lépés előtt csak a temperature ment át, a többi a LM Studio alapértéke volt, így az eredmény nem volt reprodukálható | review | ✅ |
+| FA-21 | Visszavonva 2026-12-12-én: egyszeri próba, nem követelmény; az eredménye lent, az 5a állapotában van. Korábban: a feladatkészlet megírása előtt élő próba, egy feladat öt próbálkozása 0-nál nagyobb temperature-rel | A seed load-paraméter; ha az ismétlések azonosak lennének, az ismétlés semmit nem mérne | live | — (visszavonva 2026-12-12) |
 
 **Kategóriák és prioritás**
 
 | ID | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| FA-30 | Kevés felső szintű kategória, a részletek alkódként (lista a [hibataxonómiában](failure_taxonomy.hu.md)); minden sikertelen próbálkozás pontosan egy elsődleges kategóriát kap, a további találatok mellékesek | Modellenként 100–200 próbálkozás túl vékonyan oszlana el sok kategória között | test | ✅ |
-| FA-31 | Három szint: szerkezeti (rögzített sorrend), viselkedési (az a detektor nyer, amelynek első bizonyítéka a legkorábban van a trace-ben), kimeneti (rögzített sorrend, csak ha nincs viselkedési találat) | A rögzített globális sorrend téved a következmény-láncoknál (rossz argumentum → tool-hiba → ismétlés → körkorlát); az ok az időrendből látszik | test | ✅ |
-| FA-32 | Minden találathoz bizonyíték tartozik: trace-fájl, esemény-sorszám, szabálynév | Ettől lesz a riport diagnosztika | test | ✅ |
-| FA-33 | A szöveges tool-hívás (a válaszban szövegként leírt hívás, amely egy felkínált tool nevét hívásformában tartalmazza) `format_invalid/text_tool_call`, nem „nem hívott toolt” | Élőben megfigyelve: egy ilyen válaszhoz egyáltalán nincs tool-hívás esemény | test | ✅ |
-| FA-34 | `unclassified` azokra a bukásokra, amelyeket egy szabály sem magyaráz; az aránya a taxonómia lefedettségét méri | Nélküle az utolsó kategória gyűjtővé válik | test | ✅ |
-| FA-35 | A bukások csendes (a felhasználó nem veheti észre: rossz eredmény, kitalált érték, elhallgatott korlát) és hangos osztályba is sorolódnak | A riport vezető száma; a funkcionális biztonság nem detektált hibájának felel meg | test | ✅ |
-| FA-36 | Mellékjelzők a sikeres próbálkozásokon is: `recovered_error`, `redundant_calls`, `parallel_calls`, `reasoning_leak`, `sandbox_escape_attempt` | A helyreállás a 19. feladat kiindulási adata; a gondolatmenet-szivárgás hamis sikert okozhat | test | 🧪 a `reasoning_leak` és a `sandbox_escape_attempt` élőben nem jelzett |
-| FA-37 | A heurisztikus szabályok jelölve vannak; egy kb. 50 sikertelen próbálkozásos kézi átnézéssel mért egyezésük publikus | A kulcsszavas szabályoknak vannak hamis pozitív és negatív találatai | review | 🟡 az átnézés kész; egyezési arány nincs publikálva |
-| FA-38 | A kategóriák egy gépileg olvasható forrásban vannak (azonosító, szint, csendes vagy hangos, megbízhatóság); teszt ellenőrzi, hogy minden azonosító szerepel az angol és a magyar taxonómia-dokumentumban | A kód és a dokumentumok összhangban maradnak | test | ✅ |
-| FA-39 | Ha egy modell szinte minden bukása `format_invalid`, a riport kimondja, hogy a többi képessége nem volt mérhető | A nullák félrevezetők lennének | test | ✅ |
+| FA-30 | Minden sikertelen próbálkozásnak pontosan egy elsődleges kategóriát kell kapnia, a részletekkel alkódként (lista a [hibataxonómiában](failure_taxonomy.hu.md)); a további találatok mellékesek | Modellenként 100–200 próbálkozás túl vékonyan oszlana el sok kategória között | test | ✅ |
+| FA-31 | A kategorizálónak három szinten kell választania az elsődleges kategóriát: szerkezeti (rögzített sorrend), majd viselkedési (az a detektor, amelynek első bizonyítéka a legkorábban van a trace-ben), majd kimeneti (rögzített sorrend, csak viselkedési találat nélkül) | A rögzített globális sorrend téved a következmény-láncoknál (rossz argumentum → tool-hiba → ismétlés → körkorlát); az ok az időrendből látszik | test | ✅ |
+| FA-32 | Minden találathoz bizonyítékot kell rögzíteni: trace-fájl, esemény-sorszám, szabálynév | Ettől lesz a riport diagnosztika | test | ✅ |
+| FA-33 | Ha a válasz egy felkínált tool hívását szövegként, hívásformában tartalmazza, a kategorizálónak `format_invalid/text_tool_call` eredményt kell adnia, nem azt, hogy „nem hívott toolt” | Élőben megfigyelve: egy ilyen válaszhoz egyáltalán nincs tool-hívás esemény | test | ✅ |
+| FA-34 | Ha egy bukást egyetlen szabály sem magyaráz, a kategorizálónak `unclassified` eredményt kell adnia | Nélküle az utolsó kategória gyűjtővé válik | test | ✅ |
+| FA-35 | Minden bukást csendes (a felhasználó nem veheti észre: rossz eredmény, kitalált érték, elhallgatott korlát) vagy hangos osztályba is be kell sorolni | A riport vezető száma; a funkcionális biztonság nem detektált hibájának felel meg | test | ✅ |
+| FA-36 | A kategorizálónak a `recovered_error`, `redundant_calls`, `parallel_calls`, `reasoning_leak` és `sandbox_escape_attempt` mellékjelzőket a sikeres próbálkozásokon is be kell állítania | A helyreállás a 19. feladat kiindulási adata; a gondolatmenet-szivárgás hamis sikert okozhat | test | 🧪 a `reasoning_leak` és a `sandbox_escape_attempt` élőben nem jelzett |
+| FA-37 | A heurisztikus szabályokat jelölni kell, és egy legalább 50 sikertelen próbálkozásos kézi átnézéssel mért egyezésüket publikálni kell | A kulcsszavas szabályoknak vannak hamis pozitív és negatív találatai | review | 🟡 az átnézés kész; egyezési arány nincs publikálva |
+| FA-38 | A kategóriáknak (azonosító, szint, csendes vagy hangos, megbízhatóság) egy gépileg olvasható forrásban kell lenniük, és minden azonosítónak szerepelnie kell az angol és a magyar taxonómia-dokumentumban | A kód és a dokumentumok összhangban maradnak | test | ✅ |
+| FA-39 | Ha egy modell bukásainak legalább 80%-a, és legalább 3 bukás `format_invalid`, a riportnak ki kell mondania, hogy a többi képessége nem volt mérhető | A nullák félrevezetők lennének | test | ✅ |
 
 **Futások és riport (5b)**
 
 | ID | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| FA-40 | A `bench agent run --models a,b,c` egymás után futtatja a modelleket; egy modell hibája rögzül, és a következő fut | Egy összehasonlító tábla | test | 🧪 egy hibázó modell csak offline |
-| FA-41 | Ha a harness eredménysor nélkül ér véget, a core a trace-ekből építi fel a próbálkozásokat | Az 5a lépés előtt egy leállított harness minden eredményt elveszített | test | 🧪 felépítés leállított harness után csak offline |
-| FA-42 | A futás időkorlátja a feladatokból, az ismétlésekből és a próbálkozási korlátból számolódik; a feladatfájl a futás mappájába másolódik; az eredménysorok a taxonómia verzióját is tartalmazzák | Lassú modellek; későbbi újraértékelés | test | ✅ |
-| FA-43 | A `bench agent report` a trace-ekből újraszámolja a kategóriákat, és Markdownt és JSON-t ír: modellenként és feladatonként sikerarány Wilson-intervallummal, kategóriák, medián kör és idő, pass^k, a csendes bukások aránya; emellett modell × kategória mátrix és az elsődleges → másodlagos kategóriapárok darabszáma, szövegesen | Kis mintához intervallum kell; a pass^k egy számban mutatja a megbízhatóságot | test | ✅ |
-| FA-44 | Leghosszabb megbízható lánc: lánchosszonként két feladat, mindegyik tíz próbálkozással; egy hossz akkor számít, ha a 20 próbálkozásból legalább 16 sikeres, és minden rövidebb hossz is számít | Egy feladat × 5 zajos és nem monoton (a ≥4/5 egy 60%-os modellt kb. minden harmadik esetben átenged) | test | ✅ |
-| FA-45 | Alapból öt ismétlés, publikált táblázathoz tíz | Az 5/5 Wilson-intervalluma 0,57–1,00 | test | ✅ |
-| FA-46 | Az ellenintézkedések „lehetséges ellenintézkedés (nem mért)” jelöléssel jelennek meg, amíg a 19. feladat nem méri őket | Mérés nélkül nincs állítás | test | ✅ |
-| FA-47 | A `bench agent show <run> <feladat-próbálkozás>` sorszámmal kiírja egy próbálkozás lépéseit (predikciók, tool-hívások argumentumokkal, eredmények hibafajtával, korlátok), és megjelöli a kategóriája bizonyíték-eseményét | A FA-37 kézi átnézéséhez olvasható trace-nézet kell; ugyanez az adat táplálja később a grafikus lépésnézetet | test | ✅ |
+| FA-40 | Ha a `bench agent run --models a,b,c` meg van adva, a core-nak a modelleket egymás után kell futtatnia, egy modell hibáját rögzítenie kell, és a következővel kell folytatnia | Egy összehasonlító tábla | test | 🧪 egy hibázó modell csak offline |
+| FA-41 | Ha a harness eredménysor nélkül ér véget, a core-nak a trace-ekből kell felépítenie a próbálkozásokat | Az 5a lépés előtt egy leállított harness minden eredményt elveszített | test | 🧪 felépítés leállított harness után csak offline |
+| FA-42 | A core-nak a futás időkorlátját a feladatokból, az ismétlésekből és a próbálkozási korlátból kell kiszámolnia | Lassú modellek | test | ✅ |
+| FA-59 | A core-nak a feladatfájlt be kell másolnia a futás mappájába | Későbbi újraértékelés | test | ✅ |
+| FA-60 | Minden eredménysornak tartalmaznia kell a taxonómia verzióját | Eltérő verziók kategóriái nem hasonlíthatók össze | test | ✅ |
+| FA-43 | A `bench agent report` parancsnak a trace-ekből kell újraszámolnia a kategóriákat | Az újabb taxonómia a korábbi futásokra is alkalmazható | test | ✅ |
+| FA-61 | A `bench agent report` parancsnak a riportot Markdownban és JSON-ban is meg kell írnia | Egyik olvasásra, másik a felületeknek | test | ✅ |
+| FA-62 | A riportnak modellenként meg kell adnia a sikerarányt Wilson-intervallummal, a kategóriákat, a medián körszámot és időt, feladatonként pedig a sikeres és értékelt próbálkozásokat | Kis mintához intervallum kell | test | ✅ |
+| FA-63 | A riportnak modellenként meg kell adnia a pass^k értéket | Egy számban mutatja a megbízhatóságot | test | ✅ |
+| FA-64 | A riportnak modellenként meg kell adnia a csendes bukások arányát | A riport vezető száma (FA-35) | test | ✅ |
+| FA-65 | A riportnak szövegesen meg kell adnia a modell × kategória mátrixot és az elsődleges → másodlagos kategóriapárok darabszámát | Modellek és oksági láncok összehasonlítása | test | ✅ |
+| FA-66 | A riportnak modellenként és feladatonként meg kell adnia a sikerarányt Wilson-intervallummal, a medián körszámot és a medián időt | A korábbi FA-43 része, amelyet a riport még nem ad meg | test | ⚪ |
+| FA-44 | A riportnak meg kell adnia a leghosszabb megbízható lánchosszt: hosszonként a feladatok próbálkozásait össze kell vonni (hosszonként két feladat, egyenként tíz próbálkozás), és egy hossz akkor számít, ha legalább 80%-uk sikeres, és minden rövidebb hossz is számít | Egy feladat × 5 zajos és nem monoton (a ≥4/5 egy 60%-os modellt kb. minden harmadik esetben átenged) | test | 🟡 a 2 hosszhoz csak egy feladat van a `tasks/m1.json` fájlban (2026-12-12-én talált eltérés) |
+| FA-45 | A `bench agent run` parancsnak minden feladatot ötször kell futtatnia, ha nincs megadva ismétlésszám | Az 5/5 Wilson-intervalluma 0,57–1,00 | test | ✅ |
+| FA-67 | A publikált összehasonlító táblázatnak tíz ismétléssel kell készülnie | Az 5/5 Wilson-intervalluma 0,57–1,00 | review | ✅ |
+| FA-46 | Amíg a 19. feladat nem méri az ellenintézkedéseket, a riportnak mindegyiket „lehetséges ellenintézkedés (nem mért)” jelöléssel kell mutatnia | Mérés nélkül nincs állítás | test | ✅ |
+| FA-47 | A `bench agent show <run> <feladat-próbálkozás>` parancsnak sorszámmal kell kiírnia a próbálkozás lépéseit (predikciók, tool-hívások argumentumokkal, eredmények hibafajtával, korlátok), és meg kell jelölnie a kategóriája bizonyíték-eseményét | A FA-37 kézi átnézéséhez olvasható trace-nézet kell; ugyanez az adat táplálja később a grafikus lépésnézetet | test | ✅ |
 | FA-48 | Ha egy modellnek nincs értékelt próbálkozása, a `bench agent report` akkor is írja meg a riportot, a modell sikerarányát és mediánjait `n/a`-ként jelölve, a többi modell eredményét változatlanul | Egy be nem töltött modell miatt a futás teljes riportja összeomlott, így a futás egyetlen eredménye sem volt olvasható (tulajdonos, 2026-12-12) | test | ✅ (2026-12-12; offline teszt `tests/test_agent_m1.py`; élőben 2026-12-12-én egy friss klónban: a korábban összeomlott futás Kiértékelés nézete betölt) |
 
 **Az 5a állapota (2026-11-26).** Megvalósítva, offline tesztekkel lefedve: FA-01–FA-07, FA-10–FA-14, FA-20,
@@ -246,7 +265,7 @@ modell jelezte a hibát ahelyett, hogy újrapróbálta volna, a besorolás `wron
 verziója erre a `wrong_result/gave_up` alkódot vezeti be. Eredmények az újraértékelés után, sikerarány 95%-os
 Wilson-intervallummal: 8B-s gondolkodó modell 90% (83–94%), 4B-s modell MTP-vel 92% (85–96%), 9B-s finomhangolt
 modell MTP-vel 96% (90–98%), 7B-s kódmodell 17% (11–26%; a 83 bukásból 74 szöveges tool-hívás, így a többi
-képessége nem volt mérhető). Az első három intervalluma átfed; rangsoroláshoz tíz ismétlés kell (FA-45).
+képessége nem volt mérhető). Az első három intervalluma átfed; rangsoroláshoz tíz ismétlés kell (FA-67).
 
 **Az M1 készlet tíz ismétléses futása (2026-11-27)**, ugyanaz a négy modell, 800 próbálkozás, mind lefutott,
 infra-hiba nélkül. A toolt hívó három modell minden bukásának és a kódmodell szöveges tool-hívástól eltérő

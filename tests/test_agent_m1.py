@@ -88,7 +88,7 @@ class TaskSetTest(unittest.TestCase):
 
 @needs_harness()
 class ScriptedM1Test(unittest.TestCase):
-    def test_reference_solutions_pass(self):
+    def test_reference_solutions_pass(self):  # FA-08
         rows, run_id, _ = run_scripted(REFERENCE)
         try:
             failed = [(r["task"], r["primary"], r["checks"]) for r in rows if not r["passed"]]
@@ -96,7 +96,7 @@ class ScriptedM1Test(unittest.TestCase):
         finally:
             cleanup(run_id)
 
-    def test_failing_replies_get_the_expected_category(self):
+    def test_failing_replies_get_the_expected_category(self):  # FA-53
         f = json.loads(FAILURES.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as d:
             replies = Path(d) / "replies.json"
@@ -106,6 +106,9 @@ class ScriptedM1Test(unittest.TestCase):
             got = {r["task"]: r["primary"] + (f"/{r['subcode']}" if r["subcode"] else "") for r in rows
                    if not r["passed"]}
             self.assertEqual(got, f["expected"])
+            # the run folder keeps the task file, every row carries the taxonomy version (FA-59, FA-60)
+            self.assertEqual((ROOT / "results" / "agent" / run_id / "tasks.json").read_bytes(), TASKS.read_bytes())
+            self.assertEqual({r["taxonomy_version"] for r in rows}, {failures.TAXONOMY_VERSION})
             # report and show on the same run (FA-43, FA-47)
             out = io.StringIO()
             with redirect_stdout(out):
@@ -113,6 +116,11 @@ class ScriptedM1Test(unittest.TestCase):
                 self.assertEqual(cli.main(["agent", "show", run_id, "chain-3b-1"]), 0)
             text = out.getvalue()
             self.assertIn("| scripted | 20 | 0 |", text)
+            # Markdown beside the JSON, with the matrix, the pairs and the marked mitigations (FA-61, FA-65, FA-46)
+            markdown = (ROOT / "report" / f"agent_{run_id}.md").read_text(encoding="utf-8")
+            for heading in ("## Failure categories (primary)", "## Primary → secondary categories",
+                            "## Possible mitigations (not measured)"):
+                self.assertIn(heading, markdown)
             self.assertIn("re-judged with", text)
             self.assertRegex(text, r">>\s+5 tool_call\s+call #1 get_order_status")
             # IF-61, IF-62: the rule with its description, the expected calls and the forbidden tools
@@ -140,6 +148,24 @@ class ReportTest(unittest.TestCase):
         self.assertIn("| n/a | n/a | 0 | 1 |", text)
         self.assertIn("| good | 1 | 1 | 100% ", text)
 
+    def test_the_values_of_a_model(self):  # FA-62, FA-64
+        rows = [{"model": "m", "task": "a", "attempt": i, "passed": i < 2, "primary": None if i < 2 else "wrong_result",
+                 "silent": i == 2, "rounds": i, "seconds": 2 * i, "secondary": [], "flags": []} for i in range(4)]
+        s = agent_report.summarize(rows, {}, k=1)["m"]
+        self.assertEqual((s["pass_rate"], s["wilson95"]), (0.5, list(agent_report.wilson(2, 4))))
+        self.assertEqual((s["categories"], s["median_rounds"], s["median_seconds"]), ({"wrong_result": 2}, 1.5, 3.0))
+        self.assertEqual(s["per_task"], {"a": {"passed": 2, "attempts": 4}})
+        self.assertEqual((s["silent"], s["silent_share_of_attempts"]), (1, 0.25))
+
+    def test_five_repeats_without_a_number(self):  # FA-45
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(cli.main(["commands", "--json"]), 0)
+        node = json.loads(out.getvalue())
+        for name in ("agent", "run"):
+            node = next(c for c in node["commands"] if c["name"] == name)
+        self.assertEqual(next(o for o in node["options"] if o["name"] == "--repeats")["default"], 5)
+
     def test_wilson(self):
         lo, hi = agent_report.wilson(5, 5)
         self.assertAlmostEqual(lo, 0.566, places=2)
@@ -149,7 +175,7 @@ class ReportTest(unittest.TestCase):
         self.assertAlmostEqual(hi, 0.94, places=2)
         self.assertEqual(agent_report.wilson(0, 0), (None, None))
 
-    def test_pass_hat_k(self):
+    def test_pass_hat_k(self):  # FA-63
         self.assertAlmostEqual(agent_report.pass_hat_k([(4, 5)], 2), 6 / 10)
         self.assertEqual(agent_report.pass_hat_k([(5, 5), (0, 5)], 5), 0.5)
         self.assertIsNone(agent_report.pass_hat_k([(1, 2)], 3))

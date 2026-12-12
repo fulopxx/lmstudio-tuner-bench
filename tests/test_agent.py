@@ -70,7 +70,7 @@ def categorize(task, trace, status="done", answer=None):
 
 
 class EvaluateTest(unittest.TestCase):
-    def test_pass_with_expected_calls_and_extra_call(self):  # FA-04
+    def test_pass_with_expected_calls_and_extra_call(self):  # FA-04, FA-51
         task = {"expected_calls": LOOKUP_A1, "checks": {"answer_contains": ["shipped"]}}
         t = Trace().pred(calls=1).call("read_file", {"path": "x"}).pred(calls=1).call("lookup", {"id": "A-1"})
         t.pred("It has shipped.").end(answer="It has shipped.")
@@ -86,7 +86,7 @@ class EvaluateTest(unittest.TestCase):
         task["accept_limit"] = True
         self.assertTrue(agent.evaluate_attempt(task, {"status": "limit", "answer": "ok"}, t.events)["passed"])
 
-    def test_deny_list_and_forbidden_and_budget(self):  # FA-04, FA-06
+    def test_deny_list_and_forbidden_and_budget(self):  # FA-04, FA-06, FA-52
         t = Trace().pred(calls=1).call("cancel", {}).pred("done").end(answer="Delivered.")
         v = agent.evaluate_attempt({"checks": {"answer_not_contains": ["delivered"]}, "forbidden_tools": ["cancel"],
                                     "max_tool_calls": 0}, {"status": "done", "answer": "Delivered."}, t.events)
@@ -332,12 +332,14 @@ class RecordedTraceTest(unittest.TestCase):
 
 
 class SamplingTest(unittest.TestCase):
-    def test_profiles(self):  # FA-20
+    def test_profiles(self):  # FA-20, FA-56, FA-57
         s = agent.sampling_for("qwen3-8b")
         self.assertEqual((s["temperature"], s["topP"], s["topK"]), (0.6, 0.95, 20))
         self.assertEqual(agent.sampling_for("qwen2.5-coder-7b-instruct")["repeatPenalty"], 1.1)
         self.assertEqual(agent.sampling_for("qwen3.5-4b-mtp")["topK"], 20)
-        self.assertTrue(agent.sampling_for("llama-3.2-1b-instruct")["source"].startswith("fallback"))
+        fallback = agent.sampling_for("llama-3.2-1b-instruct")
+        self.assertTrue(fallback["source"].startswith("fallback"))
+        self.assertEqual(fallback["temperature"], 0.7)
 
     def test_model_keys_get_the_profile_of_their_model_card(self):
         expected = {"qwen3-8b": "qwen3-thinking", "qwen3-1.7b": "qwen3-thinking", "qwen3-0.6b": "qwen3-thinking",

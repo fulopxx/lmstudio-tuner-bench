@@ -62,7 +62,7 @@ How the project is tested and why: [testing](testing.md).
 
 ## 3. Agent harness and failure analysis: initial requirements
 
-The first requirements, written before the harness existed; FA-01 to FA-47 below detail them. ✅ done, 🟡 partly,
+The first requirements, written before the harness existed; FA-01 to FA-67 below detail them. ✅ done, 🟡 partly,
 ⚪ open, as in the State column.
 
 ### Harness
@@ -154,59 +154,78 @@ live traces before effort goes into the tasks.
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| FA-01 | Mock tools are declared in the task file (`toolsets`: name, description, parameter schema, response rules); tasks refer to them by name. `read_file` stays a built-in tool | New tools and tasks without code changes | test | ✅ |
-| FA-02 | Response rules: the first matching rule wins (argument condition: `equals`, `one_of`, `any`); a rule can answer by call count (`sequence`, for "pending" and transient-error tasks); a default answer is required. No template language | Deterministic, reviewable tool behaviour | test | ✅ |
-| FA-03 | Tool arguments are validated against a schema subset (`type`, `enum`, `required`) without a new dependency; a number sent as a string is `wrong_type`, not silently converted | Small models often get types wrong; that is data, not noise | test | ✅ |
-| FA-04 | `expected_calls` is an ordered subsequence with argument matchers: the minimal call sequence must appear, extra calls are allowed and only flagged. `forbidden_tools` lists calls that fail the attempt | Exact matching would punish recovery from errors and harmless extra calls (the reason BFCL v3 moved to subsequence matching) | test | ✅ |
-| FA-05 | Values a correct answer needs are unique, unguessable tokens; in chains the next argument comes from the previous result | A correct answer cannot appear without the tool calls; the order is forced by the data, not by the check | test | ✅ |
-| FA-06 | `answer_not_contains` (deny list) next to the keyword checks | A keyword such as "error" can sit next to an invented result; a value the model cannot know is a sure sign of fabrication | test | ✅ |
-| FA-07 | An attempt that ends with status `limit` fails unless the task accepts it | Otherwise a model that repeats until the round limit and answers after the harness note looks successful | test | ✅ |
-| FA-08 | Every task has a scripted reference solution that passes and at least one scripted reply that fails with the expected category | Tests the task and the categorizer together | test | ✅ |
+| FA-01 | The task file must declare every mock tool in `toolsets` (name, description, parameter schema, response rules), and tasks must refer to mock tools by name; `read_file` is the built-in tool | New tools and tasks without code changes | test | ✅ |
+| FA-02 | When several response rules of a mock tool match a call, the harness must answer with the first one; an argument condition is `equals`, `one_of` or `any` | Deterministic, reviewable tool behaviour, without a template language | test | ✅ |
+| FA-49 | When a response rule has a `sequence`, the harness must answer by the number of the call | Tasks with a "pending" or a transient error | test | ✅ |
+| FA-50 | When a mock tool has no default answer, the harness must refuse the run | Every call gets a defined answer | test | ✅ |
+| FA-03 | The harness must validate tool arguments against the schema subset `type`, `enum`, `required`, and report a number sent as a string as `wrong_type` without converting it | Small models often get types wrong; that is data, not noise | test | ✅ |
+| FA-04 | When a task has `expected_calls`, the core must require that sequence, with its argument matchers, as an ordered subsequence of the calls of the attempt | Exact matching would punish recovery from errors and harmless extra calls (the reason BFCL v3 moved to subsequence matching) | test | ✅ |
+| FA-51 | The core must flag calls beyond the expected ones and must not fail an attempt because of them alone | Extra calls are often harmless | test | ✅ |
+| FA-52 | When an attempt calls a tool listed in `forbidden_tools`, the core must fail it | Some calls are harmful even when the answer is right | test | ✅ |
+| FA-05 | When a task needs a tool to be answered, the values of a correct answer must be unique, unguessable tokens that only the tools return, and in a chain the next argument must come from the previous result | A correct answer cannot appear without the tool calls; the order is forced by the data, not by the check. A task answerable from its prompt is the exception | test | ✅ |
+| FA-06 | The task format must offer `answer_not_contains`, a deny list that fails an answer containing one of its values | A keyword such as "error" can sit next to an invented result; a value the model cannot know is a sure sign of fabrication | test | ✅ |
+| FA-07 | When an attempt ends with status `limit`, the core must fail it unless the task accepts that status | Otherwise a model that repeats until the round limit and answers after the harness note looks successful | test | ✅ |
+| FA-08 | Every task of a task set must have a scripted reference solution that passes | Tests the task | test | ✅ |
+| FA-53 | Every task of a task set must have at least one scripted reply that fails with the expected category | Tests the categorizer | test | ✅ |
 
 **Trace and run metadata**
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| FA-10 | `task_start` records run and attempt ids, model key, context length, the sampling settings actually sent, the system prompt, a hash of the offered tool schemas, a hash of the task file and the harness version | A trace must be re-evaluable on its own | test | ✅ |
-| FA-11 | `prediction` records its start time and duration; `tool_call` and `tool_result` carry an own call sequence number next to the model's call id (which may be missing); `tool_result` carries an `errorKind` (`not_found`, `outside_sandbox`, `invalid_arguments`, `unknown_tool`, `timeout`, `mock_error`, `cancelled`) | The categorizer must not match error texts; round duration was not readable before step 5a | test | ✅ |
-| FA-12 | Separate schema versions for the task file and the trace | They change at different times | review | ✅ |
-| FA-13 | The harness asks LM Studio to stop at the context limit (`contextOverflowPolicy: stopAtLimit`) | The other policies truncate silently, which would hide context overflow | review, live | 🧪 a real overflow not seen live |
-| FA-14 | A flat event trace stays; no span tree yet. The fields above keep a later export to OpenTelemetry GenAI spans lossless (attempt → `invoke_agent`, prediction → `chat`, tool call and result → `execute_tool`, `errorKind` → `error.type`) | One agent and three levels gain nothing from a span tree; a span is written when it closes, so an interrupted run would lose it; the convention is still in development | review | — design decision |
+| FA-10 | The `task_start` event must record the run and attempt ids, model key, context length, the sampling settings actually sent, the system prompt, a hash of the offered tool schemas, a hash of the task file and the harness version | A trace must be re-evaluable on its own | test | ✅ |
+| FA-11 | Every `prediction` event must record its start time and duration | The round duration was not readable before step 5a | test | ✅ |
+| FA-54 | Every `tool_call` and `tool_result` event must carry an own call sequence number next to the model's call id | The model's call id may be missing | test | ✅ |
+| FA-55 | A failed `tool_result` must carry an `errorKind` (`not_found`, `outside_sandbox`, `invalid_arguments`, `unknown_tool`, `timeout`, `mock_error`, `cancelled`) | The categorizer must not match error texts | test | ✅ |
+| FA-12 | The task file and the trace must have separate schema versions | They change at different times | review | ✅ |
+| FA-13 | The harness must ask LM Studio to stop at the context limit (`contextOverflowPolicy: stopAtLimit`) | The other policies truncate silently, which would hide context overflow | review, live | 🧪 a real overflow not seen live |
+| FA-14 | Withdrawn on 2026-12-12: a design decision, not a requirement; it is in the [architecture](architecture.md), section 4.6. Before: a flat event trace stays, without a span tree | One agent and three levels gain nothing from a span tree; a span is written when it closes, so an interrupted run would lose it; the convention is still in development | review | — (withdrawn 2026-12-12) |
 
 **Sampling**
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| FA-20 | A sampling profile per model family (temperature, top_p, top_k, min_p, repeat penalty, source URL) in a config file, with 0.7 as the fallback temperature; `--temperature` overrides; the harness sends every value explicitly | Before step 5a only the temperature was sent; the rest comes from LM Studio defaults, so results were not reproducible before step 5a. Model cards differ (Qwen3 discourages greedy decoding) | test | ✅ |
-| FA-21 | Before the task set is written, a live check: one task, five attempts at a temperature above 0; do the outputs differ? | The seed is a load parameter; if repeats were identical, repeating would measure nothing | live | ✅ |
+| FA-20 | The harness must take the sampling profile of a model family (temperature, top_p, top_k, min_p, repeat penalty, source URL) from a config file | Model cards differ (Qwen3 discourages greedy decoding) | test | ✅ |
+| FA-56 | When a model has no profile, the temperature must be 0.7 | A defined fallback | test | ✅ |
+| FA-57 | When `--temperature` is given, it must override the temperature of the profile | The user can fix the temperature of a run | test | ✅ |
+| FA-58 | The harness must send every sampling value explicitly | Before step 5a only the temperature was sent and the rest came from LM Studio defaults, so results were not reproducible | review | ✅ |
+| FA-21 | Withdrawn on 2026-12-12: a one-time check, not a requirement; its result is in the status of 5a below. Before: a live check, five attempts of one task at a temperature above 0, before the task set is written | The seed is a load parameter; if repeats were identical, repeating would measure nothing | live | — (withdrawn 2026-12-12) |
 
 **Categories and priority**
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| FA-30 | Few top-level categories, details as subcodes (list in the [failure taxonomy](failure_taxonomy.md)); every failed attempt gets exactly one primary category, further findings are secondary | 100–200 attempts per model would be spread too thin over many categories | test | ✅ |
-| FA-31 | Three levels: structural (fixed order), behavioural (the detector whose first evidence comes earliest in the trace wins), outcome (fixed order, only if no behavioural finding) | A fixed global order misjudges chains of consequences (wrong argument → tool error → repetition → round limit); the cause shows in the time order | test | ✅ |
-| FA-32 | Every finding carries evidence: trace file, event sequence number, rule name | Turns the report into diagnosis | test | ✅ |
-| FA-33 | A text tool call (a call written as text in the answer, naming an offered tool in call form) is `format_invalid/text_tool_call`, not "no tool called" | Observed live: such a reply has no tool-call event at all | test | ✅ |
-| FA-34 | `unclassified` for failures no rule explains; its share measures the taxonomy's coverage | Without it the last category becomes a catch-all | test | ✅ |
-| FA-35 | Failures are also classed as silent (the user cannot notice: wrong result, invented value, hidden limit) or loud | The headline number of the report; it corresponds to an undetected fault in functional safety | test | ✅ |
-| FA-36 | Secondary flags also on successful attempts: `recovered_error`, `redundant_calls`, `parallel_calls`, `reasoning_leak`, `sandbox_escape_attempt` | Recovery is the baseline for task 19; a reasoning leak can make a check pass falsely | test | 🧪 `reasoning_leak` and `sandbox_escape_attempt` never raised live |
-| FA-37 | Heuristic rules are marked as such; their agreement with a manual review of about 50 failed attempts is published | Keyword rules have false positives and negatives | review | 🟡 review done; agreement rate not published |
-| FA-38 | One machine-readable source of the categories (id, level, silent or loud, reliability); a test checks that each id appears in the English and Hungarian taxonomy document | Keeps code and documents in step | test | ✅ |
-| FA-39 | If almost all failures of a model are `format_invalid`, the report says that its other abilities could not be measured | Zeros would be misleading | test | ✅ |
+| FA-30 | Every failed attempt must get exactly one primary category, with the details as a subcode (list in the [failure taxonomy](failure_taxonomy.md)); further findings are secondary | 100–200 attempts per model would be spread too thin over many categories | test | ✅ |
+| FA-31 | The categorizer must choose the primary category on three levels: structural (fixed order), then behavioural (the detector whose first evidence comes earliest in the trace), then outcome (fixed order, only without a behavioural finding) | A fixed global order misjudges chains of consequences (wrong argument → tool error → repetition → round limit); the cause shows in the time order | test | ✅ |
+| FA-32 | Every finding must carry its evidence: trace file, event sequence number, rule name | Turns the report into diagnosis | test | ✅ |
+| FA-33 | When an answer contains a call of an offered tool written as text in call form, the categorizer must report `format_invalid/text_tool_call`, not "no tool called" | Observed live: such a reply has no tool-call event at all | test | ✅ |
+| FA-34 | When no rule explains a failure, the categorizer must report `unclassified` | Without it the last category becomes a catch-all | test | ✅ |
+| FA-35 | Every failure must also be classed as silent (the user cannot notice: wrong result, invented value, hidden limit) or loud | The headline number of the report; it corresponds to an undetected fault in functional safety | test | ✅ |
+| FA-36 | The categorizer must set the secondary flags `recovered_error`, `redundant_calls`, `parallel_calls`, `reasoning_leak` and `sandbox_escape_attempt` on successful attempts too | Recovery is the baseline for task 19; a reasoning leak can make a check pass falsely | test | 🧪 `reasoning_leak` and `sandbox_escape_attempt` never raised live |
+| FA-37 | Heuristic rules must be marked as such, and their agreement with a manual review of at least 50 failed attempts must be published | Keyword rules have false positives and negatives | review | 🟡 review done; agreement rate not published |
+| FA-38 | The categories (id, level, silent or loud, reliability) must have one machine-readable source, and every id must appear in the English and Hungarian taxonomy documents | Keeps code and documents in step | test | ✅ |
+| FA-39 | When at least 80 % of the failures of a model, and at least 3, are `format_invalid`, the report must say that its other abilities could not be measured | Zeros would be misleading | test | ✅ |
 
 **Runs and report (5b)**
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| FA-40 | `bench agent run --models a,b,c` runs the models one after another; an error of one model is recorded and the next one runs | One comparison table | test | 🧪 a failing model offline only |
-| FA-41 | If the harness ends without a result line, the core rebuilds the attempts from the traces | Before step 5a a killed harness lost every result | test | 🧪 rebuild after a killed harness offline only |
-| FA-42 | The run's time limit is computed from tasks, repeats and the attempt limit; the task file is copied into the run folder; result rows carry the taxonomy version | Slow models; later re-evaluation | test | ✅ |
-| FA-43 | `bench agent report` recomputes categories from the traces and writes Markdown and JSON: per model and task the success rate with a Wilson interval, categories, median rounds and time, pass^k, the share of silent failures; also a model × category matrix and the counts of primary → secondary category pairs, as text | Small samples need intervals; pass^k shows reliability in one number | test | ✅ |
-| FA-44 | Longest reliable chain: two tasks per chain length, ten attempts each; a length counts when at least 16 of 20 attempts pass and every shorter length counts too | One task × 5 is noisy and not monotonic (≥4/5 lets a 60 % model through in about one case in three) | test | ✅ |
-| FA-45 | Five repeats by default, ten for published tables | 5/5 has a Wilson interval of 0.57–1.00 | test | ✅ |
-| FA-46 | Mitigations are shown as "possible mitigation (not measured)" until task 19 measures them | No claim without measurement | test | ✅ |
-| FA-47 | `bench agent show <run> <task-attempt>` prints an attempt's steps with their sequence numbers (predictions, tool calls with arguments, results with error kind, limits) and marks the evidence event of its category | The manual review of FA-37 needs a readable view of a trace; the same data feeds the graphical step view later | test | ✅ |
+| FA-40 | When `bench agent run --models a,b,c` is given, the core must run the models one after another, record the error of a model and go on with the next one | One comparison table | test | 🧪 a failing model offline only |
+| FA-41 | When the harness ends without a result line, the core must rebuild the attempts from the traces | Before step 5a a killed harness lost every result | test | 🧪 rebuild after a killed harness offline only |
+| FA-42 | The core must compute the time limit of a run from the tasks, the repeats and the attempt limit | Slow models | test | ✅ |
+| FA-59 | The core must copy the task file into the run folder | Later re-evaluation | test | ✅ |
+| FA-60 | Every result row must carry the taxonomy version | Categories of different versions are not comparable | test | ✅ |
+| FA-43 | `bench agent report` must recompute the categories from the traces | A newer taxonomy applies to earlier runs | test | ✅ |
+| FA-61 | `bench agent report` must write the report as Markdown and as JSON | One for reading, one for the interfaces | test | ✅ |
+| FA-62 | The report must give per model the success rate with a Wilson interval, the categories and the median rounds and time, and per task the passed and judged attempts | Small samples need intervals | test | ✅ |
+| FA-63 | The report must give pass^k per model | Shows reliability in one number | test | ✅ |
+| FA-64 | The report must give the share of silent failures per model | The headline number of the report (FA-35) | test | ✅ |
+| FA-65 | The report must give, as text, a model × category matrix and the counts of primary → secondary category pairs | Comparison of models and of chains of causes | test | ✅ |
+| FA-66 | The report must give per model and task the success rate with a Wilson interval, the median rounds and the median time | Part of the former FA-43 that the report does not give yet | test | ⚪ |
+| FA-44 | The report must give the longest reliable chain length: per length the attempts of its tasks are pooled (two tasks per length, ten attempts each), and a length counts when at least 80 % of them pass and every shorter length counts too | One task × 5 is noisy and not monotonic (≥4/5 lets a 60 % model through in about one case in three) | test | 🟡 length 2 has only one task in `tasks/m1.json` (found 2026-12-12) |
+| FA-45 | `bench agent run` must run every task five times when no number of repeats is given | 5/5 has a Wilson interval of 0.57–1.00 | test | ✅ |
+| FA-67 | A published comparison table must use ten repeats | 5/5 has a Wilson interval of 0.57–1.00 | review | ✅ |
+| FA-46 | Until task 19 measures the mitigations, the report must show each one as "possible mitigation (not measured)" | No claim without measurement | test | ✅ |
+| FA-47 | `bench agent show <run> <task-attempt>` must print the steps of an attempt with their sequence numbers (predictions, tool calls with arguments, results with error kind, limits) and mark the evidence event of its category | The manual review of FA-37 needs a readable view of a trace; the same data feeds the graphical step view later | test | ✅ |
 | FA-48 | When a model has no judged attempt, `bench agent report` must still write the report, with the pass rate and the medians of that model shown as `n/a` and the results of the other models unchanged | A model that did not load made the whole report of a run crash, so no result of the run could be read (owner, 2026-12-12) | test | ✅ (2026-12-12; offline test `tests/test_agent_m1.py`; live 2026-12-12 in a fresh clone: the Evaluate view of the run that had crashed loads) |
 
 **Status of 5a (2026-11-26).** Implemented and covered by offline tests: FA-01 to FA-07, FA-10 to FA-14, FA-20,
@@ -234,7 +253,7 @@ element. A transient-error task where almost every model reported the error inst
 `wrong_result/wrong_value`; taxonomy version 2 adds `wrong_result/gave_up` for it. Results after re-judging, pass
 rate with 95 % Wilson interval: 8B reasoning model 90 % (83–94 %), 4B model with MTP 92 % (85–96 %), 9B finetune
 with MTP 96 % (90–98 %), 7B coder model 17 % (11–26 %; 74 of 83 failures are text tool calls, so its other
-abilities were not measurable). The intervals of the first three overlap; ten repeats (FA-45) are needed before
+abilities were not measurable). The intervals of the first three overlap; ten repeats (FA-67) are needed before
 ranking them.
 
 **Ten-repeat run of the M1 set (2026-11-27)**, same four models, 800 attempts, all completed, no infra errors.

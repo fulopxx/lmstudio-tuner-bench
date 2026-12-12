@@ -260,6 +260,11 @@ Egyetlen források a `bench/core/failures.py`-ban: `CATEGORIES` (azonosítók, s
 velük szemben. A teljes táblázat (hibamód, hatás, detektálás, lehetséges ellenintézkedés) és az alkódok:
 [failure_taxonomy.hu.md](failure_taxonomy.hu.md).
 
+**A trace alakja.** Lapos eseménysor, span-fa egyelőre nincs: egy ügynök és három szint mellett a span-fa nem ad
+semmit; a span lezáráskor íródik, így megszakított futásnál elveszne; a konvenció még fejlesztés alatt áll. Az
+események mezői miatt a későbbi export OpenTelemetry GenAI spanekbe veszteségmentes (próbálkozás → `invoke_agent`,
+predikció → `chat`, tool-hívás és eredmény → `execute_tool`, `errorKind` → `error.type`).
+
 ## 5. Futási állapotok (jelenlegi)
 
 ![Futási állapotgráf](img/run_states.hu.svg)

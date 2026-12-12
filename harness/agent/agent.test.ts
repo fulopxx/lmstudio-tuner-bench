@@ -49,7 +49,7 @@ async function attempt(replies: ScriptedReply[], task: Partial<TaskSpec> = {}, l
 
 const results = (events: Record<string, unknown>[]) => events.filter((e) => e.event === "tool_result");
 
-// FA-10, FA-11
+// FA-10, FA-11, FA-54
 test("tool call, result back to the model, final answer; run metadata in task_start", async () => {
   const { out, events, kinds } = await attempt([
     { toolCalls: [{ name: "read_file", arguments: { path: "notes.txt" } }] },
@@ -62,6 +62,7 @@ test("tool call, result back to the model, final answer; run metadata in task_st
   assert.equal(start.model, "m");
   assert.deepEqual(start.sampling, { temperature: 0.7, topP: 0.8 });
   assert.equal(typeof start.toolSchemaHash, "string");
+  assert.equal(typeof events[1].t_start, "string");
   assert.equal(typeof events[1].duration_s, "number");
   assert.equal(events[2].call_seq, 0);
   assert.equal(events[3].call_seq, 0);
@@ -69,7 +70,7 @@ test("tool call, result back to the model, final answer; run metadata in task_st
   assert.equal(events[4].reasoningChars, "the file says so".length);
 });
 
-// FA-11
+// FA-55
 test("unknown tool and invalid arguments go back as errors with their kind", async () => {
   const { out, events } = await attempt([
     { toolCalls: [{ name: "delete_file", arguments: { path: "x" } }, { name: "read_file", arguments: {} }] },
@@ -165,7 +166,7 @@ test("read_file stays inside the sandbox and truncates", async () => {
   }
 });
 
-// FA-02
+// FA-02, FA-49
 test("mock rules: first match, error kinds, default, sequence by call count", async () => {
   const ctx = { sandbox: sandbox(), maxChars: 100, signal: new AbortController().signal, callCounts: new Map() };
   const look = (order_id: string) => runTool({ name: "mock_lookup", arguments: { order_id } }, MOCKS, ctx);
@@ -192,7 +193,7 @@ test("argument validator: required, type, enum, unknown argument", () => {
   assert.deepEqual(codes({ unit: "kg", extra: 1 }), ["missing_required", "unknown_argument"]);
 });
 
-// FA-01
+// FA-01, FA-50
 test("spec check", () => {
   const ok: RunSpec = { schemaVersion: 2, run: "r", repeats: 1, outDir: "x", backend: { type: "scripted", replies: {} },
     tools: MOCKS, tasks: [{ id: "a", prompt: "p", tools: ["read_file", "mock_lookup"] }] };
@@ -200,6 +201,8 @@ test("spec check", () => {
   assert.ok(checkSpec({ ...ok, tasks: [{ id: "a b", prompt: "", tools: ["shell"] }] }).length >= 3);
   assert.equal(checkSpec({ ...ok, tasks: [{ id: "a", prompt: "p", tools: [], fixtures: "../up" }] }).length, 1);
   assert.equal(checkSpec({ ...ok, repeats: 0 }).length, 1);
+  const noDefault = { description: "d", parameters: COUNT.parameters } as unknown as MockToolSpec;
+  assert.deepEqual(checkSpec({ ...ok, tools: { ...MOCKS, count: noDefault } }), ["tool count: default answer missing"]);
   assert.equal(checkSpec({ ...ok, schemaVersion: 1 }).length, 1);
   assert.equal(checkSpec({ ...ok, tools: { ...MOCKS, read_file: COUNT } }).length, 1);
 });
