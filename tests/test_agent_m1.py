@@ -129,6 +129,14 @@ class ScriptedM1Test(unittest.TestCase):
 
 
 class ReportTest(unittest.TestCase):
+    def test_a_model_without_a_judged_attempt_is_written_as_not_available(self):
+        rows = [{"model": "broken", "task": "*", "attempt": 0, "passed": False, "primary": "infra_error"}]
+        models = agent_report.summarize(rows, {})
+        self.assertIsNone(models["broken"]["median_seconds"])
+        text = agent_report.markdown(["r"], models, {})
+        self.assertIn("| broken | 0 | 0 | n/a (n/a) |", text)
+        self.assertIn("| n/a | n/a | 0 | 1 |", text)
+
     def test_wilson(self):
         lo, hi = agent_report.wilson(5, 5)
         self.assertAlmostEqual(lo, 0.566, places=2)

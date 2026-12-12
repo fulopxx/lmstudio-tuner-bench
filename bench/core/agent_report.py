@@ -176,10 +176,12 @@ def markdown(run_ids, models, meta):
         s = models[m]
         chain = s["longest_reliable_chain"]
         phk = "n/a" if s["pass_hat_k"] is None else f"{s['pass_hat_k']:.2f}"
+        rounds = "n/a" if s["median_rounds"] is None else s["median_rounds"]  # None: no attempt could be judged
+        seconds = "n/a" if s["median_seconds"] is None else f"{s['median_seconds']:.1f}"
         lines.append(f"| {m} | {s['attempts']} | {s['passed']} | {pct(s['pass_rate'])} ({ci(s['wilson95'])}) | "
                      f"{phk} (k={s['k']}) | "
-                     f"{s['silent']} ({pct(s['silent_share_of_attempts'])} of attempts) | {s['median_rounds']} | "
-                     f"{s['median_seconds']:.1f} | {chain['length']} | {s['infra']} |")
+                     f"{s['silent']} ({pct(s['silent_share_of_attempts'])} of attempts) | {rounds} | "
+                     f"{seconds} | {chain['length']} | {s['infra']} |")
     notes = [(m, n) for m in names for n in models[m]["notes"]]
     if notes:
         lines += ["", "## Notes", ""] + [f"- {m}: {n}" for m, n in notes]
