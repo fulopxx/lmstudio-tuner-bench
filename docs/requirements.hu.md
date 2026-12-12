@@ -424,7 +424,7 @@ modellkártyáját előbb elolvassuk a használati megjegyzések miatt.
 | P3 | Draft modell predikciónként (`draftModel`) baseline loadon: statisztika és sebesség | igen |
 | P4 | Ugyanez a REST chat végponton: a nyers válaszmezők mentése, vannak-e draft számlálók | igen |
 | P5 | MTP be- és kikapcsolva; a betöltési hiba indokolt "skipped" eredmény | igen |
-| P6 | Beragadás: újratöltés a spekulációs mezők elhagyásával és visszaolvasás; váltás draftról MTP-re; a config mappa hash-ének összevetése; nem kompatibilis pár a hibaüzenetért (SD-01) | igen |
+| P6 | Beragadás: újratöltés a spekulációs mezők elhagyásával és visszaolvasás; váltás draftról MTP-re; a config mappa hash-ének összevetése; nem kompatibilis pár a hibaüzenetért (SD-01). 2026-12-12 óta a nem kompatibilis párt a fő modell önálló kontrollbetöltése előzi meg, mindkettőt a P2-höz hasonlóan mérjük, és az eset LM Studio runtime- és szervernaplója nyersen mentésre kerül; a `--steps P6 --only incompatible` csak ezt az esetet futtatja | igen |
 | P7 | Képességtábla ebbe a pontba; a megállapítások és a load paraméterek dokumentumának frissítése | nem |
 
 Elfogadás: a P1–P6 minden kérdésének van állapota (igazolt, nem működik, blokkolt); minden eredmény rögzíti az

@@ -407,7 +407,7 @@ notes.
 | P3 | Draft model set per prediction (`draftModel`) on a baseline load: statistics and speed | yes |
 | P4 | The same through the REST chat endpoint: raw response fields stored, are draft counters present | yes |
 | P5 | MTP on and off; a load failure is a reasoned "skipped" result | yes |
-| P6 | Persistence: reload with the speculative fields omitted and read back; switch from draft to MTP; config folder hash compared; an incompatible pair to see the error (SD-01) | yes |
+| P6 | Persistence: reload with the speculative fields omitted and read back; switch from draft to MTP; config folder hash compared; an incompatible pair to see the error (SD-01). Since 2026-12-12 the incompatible pair has a control load of its target alone, both are measured like P2, and the LM Studio runtime and server logs of the case are stored raw; `--steps P6 --only incompatible` runs only this case | yes |
 | P7 | Capability table into this section; findings and load parameter notes updated | no |
 
 Acceptance: every question of P1–P6 has a status (verified, does not work, blocked); every result records the

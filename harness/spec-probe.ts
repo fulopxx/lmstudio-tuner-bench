@@ -3,13 +3,16 @@
 //   cd harness
 //   node spec-probe.ts --plan ..\configs\spec-probe.local.json --dry-run        (no GPU: plan, cases, config hash)
 //   node spec-probe.ts --plan ..\configs\spec-probe.local.json --steps P1,P2    (GPU)
+//   node spec-probe.ts --plan ..\configs\spec-probe.local.json --steps P6 --only incompatible
+//       (GPU: only the incompatible pair of P6 with its control load, and the LM Studio runtime and server logs)
 //
 // P1 baseline, speculation off | P2 draft model set at load | P3 draft model per prediction (`draftModel`)
 // P4 REST chat endpoint with a draft model loaded | P5 MTP on and off | P6 persistence and an incompatible pair.
 // Each load reads the applied config back; each prediction records speed and draft counters. Every step has a
 // timeout, nothing is retried, a timeout stops the run. Only models loaded by this script are unloaded. The
-// LM Studio per-model config folder is hashed before and after. Results: results/spec_probe_<time>.json.
-import { execFileSync } from "node:child_process";
+// LM Studio per-model config folder is hashed before and after. Results: results/spec_probe_<time>.json; the logs
+// streamed during the incompatible pair case: spec_probe_<time>_runtime.log and _server.log (raw lines).
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -17,8 +20,9 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { LMStudioClient, type LLM } from "@lmstudio/sdk";
 import {
-  draftRatios, firstDifference, loadConfig, median, parseSteps, PROMPTS, speculativeFields,
-  speculativeMismatches, validatePlan, type DraftStats, type ProbePlan, type PromptKind, type SpecMode, type Step,
+  draftRatios, firstDifference, loadConfig, median, parseOnly, parseSteps, PROMPTS, speculativeFields,
+  speculativeMismatches, validatePlan, type DraftStats, type OnlyCase, type ProbePlan, type PromptKind, type SpecMode,
+  type Step,
 } from "./spec-probe-lib.ts";
 
 const IDENTIFIER = "bench-spec";
@@ -27,7 +31,9 @@ const APP_DIR = join(homedir(), ".lmstudio", "apps", "bionic", ".internal");
 const CONFIG_DIR = join(APP_DIR, "user-concrete-model-default-config");
 
 const { values: args } = parseArgs({
-  options: { plan: { type: "string" }, steps: { type: "string" }, "dry-run": { type: "boolean" } },
+  options: {
+    plan: { type: "string" }, steps: { type: "string" }, only: { type: "string" }, "dry-run": { type: "boolean" },
+  },
 });
 
 function apiBaseUrl(): string {
@@ -82,6 +88,39 @@ async function serverBase(): Promise<{ base: string | null; started: boolean }> 
   return { base: s.running && s.port ? `http://127.0.0.1:${s.port}` : null, started };
 }
 
+/** Raw lines of `lms log stream --source <source> --json`, collected while a case runs; never parsed. */
+const LOG_SOURCES = ["runtime", "server"] as const;
+const MAX_LOG_LINES = 20_000;
+const logs: Record<string, string[]> = {};
+const logProcesses: ChildProcess[] = [];
+
+function startLogStreams() {
+  for (const source of LOG_SOURCES) {
+    const lines: string[] = (logs[source] = []);
+    try {
+      const child = spawn(LMS, ["log", "stream", "--source", source, "--json"], { stdio: ["ignore", "pipe", "pipe"] });
+      let rest = "";
+      const take = (chunk: Buffer) => {
+        const parts = (rest + chunk.toString("utf8")).split(/\r?\n/);
+        rest = parts.pop() ?? "";
+        for (const line of parts) if (line.trim() && lines.length < MAX_LOG_LINES) lines.push(line);
+      };
+      child.stdout!.on("data", take);
+      child.stderr!.on("data", (c: Buffer) => lines.length < MAX_LOG_LINES && lines.push(`[stderr] ${c.toString("utf8").trim()}`));
+      child.on("error", (e) => lines.push(`[log stream error] ${msg(e)}`));
+      logProcesses.push(child);
+    } catch (e) {
+      lines.push(`[log stream not started] ${msg(e)}`);
+    }
+  }
+}
+
+async function stopLogStreams() {
+  if (!logProcesses.length) return;
+  await sleep(2000); // the last lines of the case may still be on the way
+  for (const child of logProcesses.splice(0)) if (child.exitCode === null) child.kill();
+}
+
 // ---------------------------------------------------------------------------------------------------------
 
 const result: Record<string, unknown> = { started: new Date().toISOString(), cases: [] as unknown[] };
@@ -98,6 +137,7 @@ process.on("unhandledRejection", (e) => {
 });
 
 async function cleanup() {
+  await stopLogStreams();
   try {
     await client?.[Symbol.asyncDispose]();
   } catch { /* closing a broken connection is not a result */ }
@@ -247,7 +287,12 @@ async function restCase() {
   });
 }
 
-async function persistenceCases() {
+async function persistenceCases(only?: OnlyCase) {
+  if (only !== "incompatible") await reloadCases();
+  if (plan.incompatible) await incompatibleCases(plan.incompatible);
+}
+
+async function reloadCases() {
   // after a draft load: does a later load that omits the speculative fields inherit anything?
   await runCase("P6", "draft load, then reload with the speculative fields omitted", async (row) => {
     row.model = plan.target;
@@ -274,39 +319,66 @@ async function persistenceCases() {
       row.second = second;
     });
   }
-  if (plan.incompatible) {
-    const pair = plan.incompatible;
+}
+
+/**
+ * SD-01: a target with a draft model of another family. A control load of the target alone comes first, so the extra
+ * VRAM of the pair shows whether the draft model was loaded at all; both are measured like P2 (counters over
+ * `maxTokens` tokens). The LM Studio runtime and server logs are streamed meanwhile.
+ */
+async function incompatibleCases(pair: { target: string; draft: string }) {
+  startLogStreams();
+  try {
+    const control = await runCase("P6", `incompatible pair control: ${pair.target} alone`, async (row) => {
+      row.model = pair.target;
+      row.mode = "off";
+      const model = await load(pair.target, loadConfig(plan.contextLength, "off"), row);
+      await measure(model, row);
+    });
     await runCase("P6", `incompatible pair ${pair.target} + ${pair.draft}`, async (row) => {
       row.model = pair.target;
-      const config = { ...loadConfig(plan.contextLength, "draft", pair.draft) };
-      ownedKeys.add(pair.draft);
+      row.mode = "draft";
+      const config = loadConfig(plan.contextLength, "draft", pair.draft);
+      row.requestedSpeculative = speculativeFields(config);
+      let model: LLM;
       try {
-        const model = await load(pair.target, config, row);
-        row.loadAccepted = true;
-        const answer = await model.respond([{ role: "user", content: "Say OK." }],
-          { maxTokens: 8, temperature: 0, signal: AbortSignal.timeout(plan.predictTimeoutMs) });
-        row.stats = answer.stats;
+        model = await load(pair.target, config, row);
       } catch (e) {
         row.loadAccepted = false;
         row.rejection = msg(e); // the expected outcome; recorded, not a failure
         if (/abort|timeout/i.test(row.rejection as string)) throw e;
+        return;
       }
+      row.loadAccepted = true;
+      if (typeof control.vramDeltaMiB === "number" && typeof row.vramDeltaMiB === "number") {
+        row.vramOverControlMiB = row.vramDeltaMiB - control.vramDeltaMiB;
+      }
+      await measure(model, row);
+      compareWith(control, row);
     });
+  } finally {
+    await stopLogStreams();
   }
 }
 
 try {
+  result.configFolderBefore = digest(snapshot(CONFIG_DIR)); // first, so an early abort still compares correctly
   if (!args.plan) throw new Error("--plan <file> is required");
   const checked = validatePlan(JSON.parse(readFileSync(args.plan, "utf8")));
   plan = checked.plan;
   const steps = parseSteps(args.steps);
+  const only = parseOnly(args.only, steps, plan);
   result.plan = plan;
   result.steps = steps;
-  result.configFolderBefore = digest(snapshot(CONFIG_DIR));
+  if (only) result.only = only;
   if (checked.problems.length) throw new Error("plan problems: " + checked.problems.join("; "));
 
   if (args["dry-run"]) {
-    console.log("plan ok; steps:", steps.length ? steps.join(",") : "(none given)");
+    console.log("plan ok; steps:", steps.length ? steps.join(",") : "(none given)", only ? `(only ${only})` : "");
+    if (plan.incompatible) {
+      console.log("  incompatible pair:", JSON.stringify(speculativeFields(
+        loadConfig(plan.contextLength, "draft", plan.incompatible.draft))), "target", plan.incompatible.target);
+    }
     for (const mode of ["off", "draft", "mtp", "omit"] as SpecMode[]) {
       console.log(`  ${mode}:`, JSON.stringify(speculativeFields(loadConfig(plan.contextLength, mode, plan.draft))));
     }
@@ -346,7 +418,7 @@ try {
         await measuredCase("P5", `MTP on: ${mtp}`, mtp, "mtp", { baseline: off });
       }
     }
-    if (steps.includes("P6")) await persistenceCases();
+    if (steps.includes("P6")) await persistenceCases(only);
     exitCode = cases.every((c) => c.status === "ok" || c.status === "unsupported") ? 0 : 2;
   }
 } catch (e) {
@@ -360,9 +432,13 @@ try {
   if (!args["dry-run"]) {
     const dir = join(import.meta.dirname, "..", "results");
     mkdirSync(dir, { recursive: true });
-    const file = join(dir, `spec_probe_${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}.json`);
-    writeFileSync(file, JSON.stringify(result, null, 1));
-    console.log("result file:", file);
+    const stem = join(dir, `spec_probe_${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}`);
+    for (const [source, lines] of Object.entries(logs)) {
+      writeFileSync(`${stem}_${source}.log`, lines.join("\n") + "\n");
+      result[`${source}LogLines`] = lines.length;
+    }
+    writeFileSync(`${stem}.json`, JSON.stringify(result, null, 1));
+    console.log("result file:", `${stem}.json`);
   }
   process.exit(exitCode);
 }

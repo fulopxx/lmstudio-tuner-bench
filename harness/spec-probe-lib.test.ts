@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  draftRatios, firstDifference, loadConfig, median, parseSteps, speculativeFields, speculativeMismatches,
+  draftRatios, firstDifference, loadConfig, median, parseOnly, parseSteps, speculativeFields, speculativeMismatches,
   validatePlan,
 } from "./spec-probe-lib.ts";
 
@@ -20,6 +20,24 @@ test("steps are validated and kept in order", () => {
   assert.deepEqual(parseSteps("p3,P1"), ["P1", "P3"]);
   assert.deepEqual(parseSteps(undefined), []);
   assert.throws(() => parseSteps("P1,P9"));
+});
+
+test("incompatible pair of the plan is checked when given", () => {
+  assert.deepEqual(validatePlan({ target: "a", draft: "b", incompatible: { target: "c", draft: "d" } }).problems, []);
+  assert.ok(validatePlan({ target: "a", draft: "b", incompatible: { target: "<x>", draft: "d" } }).problems.length);
+  assert.ok(validatePlan({ target: "a", draft: "b", incompatible: { target: "c" } }).problems.length);
+  assert.ok(validatePlan({ target: "a", draft: "b", incompatible: { target: "c", draft: "c" } }).problems.length);
+});
+
+test("--only picks one case of one step", () => {
+  const plan = validatePlan({ target: "a", draft: "b", incompatible: { target: "c", draft: "d" } }).plan;
+  assert.equal(parseOnly(undefined, ["P6"], plan), undefined);
+  assert.equal(parseOnly("Incompatible", ["P6"], plan), "incompatible");
+  assert.throws(() => parseOnly("persistence", ["P6"], plan), /unknown --only case/);
+  assert.throws(() => parseOnly("incompatible", ["P5", "P6"], plan), /needs --steps P6/);
+  assert.throws(() => parseOnly("incompatible", [], plan), /needs --steps P6/);
+  assert.throws(() => parseOnly("incompatible", ["P6"], validatePlan({ target: "a", draft: "b" }).plan),
+    /needs "incompatible"/);
 });
 
 test("load config per mode", () => {

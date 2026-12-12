@@ -37,6 +37,12 @@ export function validatePlan(raw: Record<string, unknown>): { plan: ProbePlan; p
     problems.push("mtp: must be a list of model keys");
   }
   if (plan.target === plan.draft) problems.push("draft must differ from target");
+  if (plan.incompatible !== undefined) {
+    const pair = plan.incompatible as Partial<ProbePlan["incompatible"] & object>;
+    const bad = (v: unknown) => typeof v !== "string" || v.trim() === "" || v.includes("<");
+    if (bad(pair?.target) || bad(pair?.draft)) problems.push("incompatible: target and draft model keys expected");
+    else if (pair.target === pair.draft) problems.push("incompatible: draft must differ from target");
+  }
   for (const key of ["contextLength", "repeats", "maxTokens", "loadTimeoutMs", "predictTimeoutMs"] as const) {
     if (!Number.isInteger(plan[key]) || plan[key] <= 0) problems.push(`${key}: positive integer expected`);
   }
@@ -49,6 +55,22 @@ export function parseSteps(arg: string | undefined): Step[] {
   const bad = steps.filter((s) => !(STEPS as readonly string[]).includes(s));
   if (bad.length) throw new Error(`unknown step(s): ${bad.join(", ")}; known: ${STEPS.join(", ")}`);
   return STEPS.filter((s) => steps.includes(s));
+}
+
+/** Cases of a step that `--only` can pick; the rest of the step is skipped. */
+export const ONLY_CASES = { incompatible: "P6" } as const;
+export type OnlyCase = keyof typeof ONLY_CASES;
+
+/** `--only <case>`: the case must exist, its step must be the only step given and the plan must define it. */
+export function parseOnly(arg: string | undefined, steps: Step[], plan: ProbePlan): OnlyCase | undefined {
+  if (arg === undefined) return undefined;
+  const name = arg.trim().toLowerCase();
+  if (!(name in ONLY_CASES)) throw new Error(`unknown --only case: ${arg}; known: ${Object.keys(ONLY_CASES).join(", ")}`);
+  const only = name as OnlyCase;
+  const step = ONLY_CASES[only];
+  if (steps.length !== 1 || steps[0] !== step) throw new Error(`--only ${only} needs --steps ${step} and no other step`);
+  if (only === "incompatible" && !plan.incompatible) throw new Error("--only incompatible needs \"incompatible\" in the plan");
+  return only;
 }
 
 /** Load settings shared by every case: full offload, f16 KV, one parallel prediction. */
