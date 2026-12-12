@@ -280,7 +280,7 @@ kvantálás, maximális context, méret); a saját címkék, például `mtp`, a 
 | `tasks\` | Agent-feladatok az ellenőrzéseikkel, és a feladatonkénti sandboxba másolt fixture-fájlok |
 | `tests\` | Offline tesztek (GPU nélkül) és egy GPU-t használó live vezérlési teszt |
 | `tools\` | A dokumentumok PDF-exportja, az ábragenerátor és a parancsreferencia generátora |
-| `docs\` | [Roadmap](docs/roadmap.hu.md), [követelmények](docs/requirements.hu.md), [architektúra](docs/architecture.hu.md), [tesztelés](docs/testing.hu.md), [megállapítások](docs/findings.hu.md), [hibataxonómia](docs/failure_taxonomy.hu.md), [load paraméterek](docs/lmstudio_load_parameters.hu.md) és [parancsreferencia](docs/cli.hu.md), angolul és magyarul |
+| `docs\` | [Roadmap](docs/roadmap.hu.md), [követelmények](docs/requirements.hu.md), [architektúra](docs/architecture.hu.md), [tesztelés](docs/testing.hu.md), [követelmény-traceability](docs/traceability.hu.md), [megállapítások](docs/findings.hu.md), [hibataxonómia](docs/failure_taxonomy.hu.md), [load paraméterek](docs/lmstudio_load_parameters.hu.md) és [parancsreferencia](docs/cli.hu.md), angolul és magyarul |
 
 Futás közben keletkeznek, a git nem követi őket:
 

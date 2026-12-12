@@ -1148,3 +1148,22 @@ locale); a live check of the overview and the advisor on the runs of the develop
 during a run (to be checked before RA-03 gets an automatic suggestion); exclusion of single sweep jobs; the thresholds
 of MO-07; how several profiles are combined (one ranking or one ranking per profile side by side); the file format of
 an LM Studio preset; the first set of task profiles.
+
+## 14. Requirement traceability check (task 25)
+
+Agreed on 2026-12-12. The design, with the rules and commands, is in [traceability](traceability.md).
+
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| TR-01 | The check must report an identifier that two rows of one requirements document carry | An identifier names exactly one requirement | test | ⚪ |
+| TR-02 | The check must report an identifier, verification or state that differs between the two languages | The two documents are one set of requirements | test | ⚪ |
+| TR-03 | The check must report a table row whose number of cells differs from its header | WEB-170 has shifted cells that nobody noticed | test | ⚪ |
+| TR-04 | The check must report a verification or state outside the defined values | A mistyped value would silently drop a row from the other rules | test | ⚪ |
+| TR-05 | The check must report an identifier named in a test that no requirement row has | A link to nothing looks like coverage | test | ⚪ |
+| TR-06 | The check must report a test that names a withdrawn requirement | The test or the withdrawal is outdated | test | ⚪ |
+| TR-07 | When a requirement with verification `test` has the state ✅ or 🧪 and no test names it, the check must report it | Every requirement verified by test is traceable to a test | test | ⚪ |
+| TR-08 | When a git ref is given, the check must report an identifier of that ref that the working copy no longer has | A deleted row would free its number for reuse | test | ⚪ |
+| TR-09 | The check must give the next free identifier of a given prefix | Numbers are not picked by hand | test | ⚪ |
+| TR-10 | The check must list, for every requirement, its verification, state and the test files that name it | The traceability matrix of roadmap task 25 | test | ⚪ |
+| TR-11 | The offline unit tests must fail when the check reports an error | An error must not reach the main branch unnoticed | test | ⚪ |
+| TR-12 | A test must fail when the version of the script differs from the design version of [traceability](traceability.md) | The documentation describes the script that runs | test | ⚪ |

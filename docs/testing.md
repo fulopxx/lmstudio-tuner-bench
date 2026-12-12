@@ -247,6 +247,6 @@ the status of a roadmap task:
 
 ### 6.3 Not built yet
 
-Roadmap task 25 plans a script that builds the traceability matrix (requirement → tests → offline, live, not covered)
+Roadmap task 25 plans a script ([design](traceability.md)) that builds the traceability matrix (requirement → tests → offline, live, not covered)
 and fails on unknown IDs or on IDs that differ between the two languages. Until it exists, the IDs in the tests are
 kept by hand.

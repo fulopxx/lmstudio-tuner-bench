@@ -1172,3 +1172,22 @@ területi beállítással); élő ellenőrzés a modellismertetőn és az ajánl
 program használta a GPU-t (ellenőrizendő, mielőtt az RA-03 automatikus javaslatot kap); egyes sweep-jobok kizárása; az
 MO-07 küszöbei; több profil kombinálása (egy rangsor vagy profilonként egy rangsor egymás mellett); az LM Studio preset
 fájlformátuma; a feladatprofilok első készlete.
+
+## 14. Követelmény-traceability ellenőrzés (25. feladat)
+
+Elfogadva 2026-12-12-én. A terv a szabályokkal és parancsokkal a [traceability](traceability.hu.md) dokumentumban van.
+
+| Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| TR-01 | A kétnyelvű dokumentumok egyikében két sorban szereplő azonosítót az ellenőrzésnek jeleznie kell | Egy azonosító pontosan egy követelményt nevez meg | teszt | ⚪ |
+| TR-02 | Az ellenőrzésnek jeleznie kell a két nyelv között eltérő azonosítót, ellenőrzést vagy állapotot | A két dokumentum egy követelményhalmaz | teszt | ⚪ |
+| TR-03 | Az ellenőrzésnek jeleznie kell azt a táblasort, amelyben a cellák száma eltér a fejlécétől | A WEB-170 elcsúszott celláit senki nem vette észre | teszt | ⚪ |
+| TR-04 | Az ellenőrzésnek jeleznie kell a definiált értékeken kívüli ellenőrzést vagy állapotot | Egy elgépelt érték észrevétlenül kivenné a sort a többi szabály alól | teszt | ⚪ |
+| TR-05 | Az ellenőrzésnek jeleznie kell a tesztben megnevezett, egyik követelménysorban sem szereplő azonosítót | A semmire mutató kapcsolat lefedettségnek látszik | teszt | ⚪ |
+| TR-06 | Az ellenőrzésnek jeleznie kell a visszavont követelményt megnevező tesztet | Vagy a teszt, vagy a visszavonás elavult | teszt | ⚪ |
+| TR-07 | Ha egy `test` ellenőrzésű, ✅ vagy 🧪 állapotú követelményt egyetlen teszt sem nevez meg, az ellenőrzésnek jeleznie kell | Minden teszttel igazolt követelmény visszavezethető egy tesztre | teszt | ⚪ |
+| TR-08 | Megadott git ref esetén az ellenőrzésnek jeleznie kell a ref azon azonosítóját, amely a munkapéldányból hiányzik | Egy törölt sor száma újra kioszthatóvá válna | teszt | ⚪ |
+| TR-09 | Az ellenőrzésnek meg kell adnia egy adott prefix következő szabad azonosítóját | A számokat nem kézzel választjuk | teszt | ⚪ |
+| TR-10 | Az ellenőrzésnek minden követelményhez fel kell sorolnia az ellenőrzést, az állapotot és az azt megnevező tesztfájlokat | A roadmap 25. feladat traceability mátrixa | teszt | ⚪ |
+| TR-11 | Az offline unit teszteknek el kell bukniuk, ha az ellenőrzés hibát jelez | Hiba nem juthat észrevétlenül a main branchre | teszt | ⚪ |
+| TR-12 | Egy tesztnek el kell buknia, ha a szkript verziója eltér a [traceability](traceability.hu.md) tervverziójától | A dokumentáció a ténylegesen futó szkriptet írja le | teszt | ⚪ |

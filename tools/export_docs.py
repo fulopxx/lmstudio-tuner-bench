@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_DOCS = ("roadmap", "requirements", "findings", "architecture", "failure_taxonomy", "failure_taxonomy_in_the_ui", "cli", "testing",
-               "interface_coverage", "lmstudio_load_parameters")
+               "interface_coverage", "lmstudio_load_parameters", "traceability")
 LOCAL_SETTINGS = ROOT / "tools" / "export_docs.local.json"
 LANGS = {"": "en", ".hu": "hu"}  # file suffix -> language; English is primary
 STATES = {"done": "done", "partial": "partial", "in progress": "running", "open": "open",

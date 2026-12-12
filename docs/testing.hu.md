@@ -248,6 +248,6 @@ roadmap-feladat állapotával:
 
 ### 6.3 Még nincs megépítve
 
-A roadmap 25. feladata egy szkriptet tervez, amely felépíti a nyomonkövethetőségi mátrixot (követelmény → tesztek →
+A roadmap 25. feladata egy szkriptet tervez ([terv](traceability.hu.md)), amely felépíti a nyomonkövethetőségi mátrixot (követelmény → tesztek →
 offline, élő, nem fedett), és elbukik ismeretlen azonosítónál vagy olyannál, amely a két nyelvben eltér. Amíg nincs
 meg, a tesztekben lévő azonosítókat kézzel tartjuk karban.
