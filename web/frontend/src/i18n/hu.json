@@ -424,6 +424,8 @@
   "plan.opt.max-util": "GPU-terhelés korlátja (%)",
   "plan.opt.busy-retry": "Foglalt gép újraellenőrzése (s)",
   "plan.opt.context": "Kontextushossz",
+  "plan.opt.offload": "GPU offload (0–1)",
+  "plan.opt.threads": "CPU thread",
   "plan.opt.temperature": "Temperature",
   "plan.opt.run-timeout": "Időkorlát modellenként (s)",
   "plan.preview": "Előnézet",

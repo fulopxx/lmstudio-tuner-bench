@@ -1,4 +1,5 @@
 """Offline tests of the M1 task set, the report and the multi-model run (FA-08, FA-39 to FA-47)."""
+import argparse
 import io
 import json
 import shutil
@@ -199,6 +200,38 @@ class ReportTest(unittest.TestCase):
 
 
 class MultiModelTest(unittest.TestCase):
+    def test_the_load_options_reach_the_loader(self):  # FA-68, FA-69, FA-70
+        loaded = []
+
+        def fake_load(path, settings, *rest):
+            loaded.append(settings)
+            raise agent.StepError("fail", "stop here")
+
+        data, task_hash = agent.load_tasks(TASKS)
+        for offload, threads, want in ((None, None, (1.0, 8)), (0.0, 6, (0.0, 6))):
+            options = {} if offload is None else {"offload": offload, "threads": threads}
+            a = argparse.Namespace(scripted=None, temperature=None, context=4096, load_timeout=1, tasks=TASKS,
+                                   repeats=1, **options)
+            with tempfile.TemporaryDirectory() as d, \
+                    mock.patch.object(agent.sweep, "model_catalog", lambda: {"m": {"path": "p"}}), \
+                    mock.patch.object(agent.sweep, "sdk_load", fake_load), \
+                    mock.patch.object(agent, "log", lambda *x: None), \
+                    mock.patch.object(agent, "sh", lambda *x, **k: None):
+                meta = {}
+                try:
+                    meta = agent.run_model(a, "m", data, task_hash, data["tasks"][:1], "r", Path(d), 10)[2]
+                except agent.StepError:
+                    pass
+            self.assertEqual((loaded[-1]["offload_ratio"], loaded[-1]["threads"]), want)
+            if meta:
+                self.assertEqual((meta["offload_ratio"], meta["threads"]), want)
+
+    def test_an_offload_outside_0_to_1_is_refused(self):  # FA-71
+        out = io.StringIO()
+        with redirect_stdout(out), mock.patch.object(agent, "harness_problem", lambda: None):
+            code = cli.main(["agent", "run", "--tasks", str(TASKS), "--model", "m", "--offload", "1.5", "--dry-run"])
+        self.assertNotEqual(code, 0)
+
     def test_computed_time_limit(self):
         data, _ = agent.load_tasks(TASKS)
         a = mock.Mock(run_timeout=None, repeats=2)

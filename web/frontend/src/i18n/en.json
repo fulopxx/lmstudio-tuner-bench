@@ -424,6 +424,8 @@
   "plan.opt.max-util": "GPU load limit (%)",
   "plan.opt.busy-retry": "Re-check of a busy machine (s)",
   "plan.opt.context": "Context length",
+  "plan.opt.offload": "GPU offload (0 to 1)",
+  "plan.opt.threads": "CPU threads",
   "plan.opt.temperature": "Temperature",
   "plan.opt.run-timeout": "Time limit per model (s)",
   "plan.preview": "Preview",

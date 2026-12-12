@@ -64,11 +64,12 @@ def stop_requested(run_id):
     return None
 
 
-def load_settings(context):
-    """Settings that measured well on the development machine: full offload, f16 KV, flash attention."""
-    return {"context_length": context, "offload_ratio": 1, "flash_attention": True, "eval_batch_size": 2048,
+def load_settings(context, offload=1.0, threads=8):
+    """The load settings of an agent run. The defaults measured well on the development machine: full offload, 8
+    threads; f16 KV and flash attention are fixed. A model larger than the VRAM needs a lower `offload` (FA-68)."""
+    return {"context_length": context, "offload_ratio": offload, "flash_attention": True, "eval_batch_size": 2048,
             "physical_batch_size": 512, "parallel": 1, "offload_kv_cache_to_gpu": True, "unified_kv": True,
-            "threads": 8, "kv_quant": None}
+            "threads": threads, "kv_quant": None}
 
 
 # ---------------------------------------------------------------- task file and sampling profile
@@ -369,6 +370,12 @@ def model_slug(model):
     return re.sub(r"[^A-Za-z0-9._-]+", "_", model)
 
 
+def load_options(a):
+    """(GPU offload ratio, CPU threads) of an options object; the plan of a sequence saved before these options
+    existed has neither, so the defaults apply."""
+    return getattr(a, "offload", 1.0), getattr(a, "threads", 8)
+
+
 def run_timeout(a, data, tasks):
     """FA-42: unless given, the time for the whole task set follows from tasks, repeats and the attempt limit."""
     if a.run_timeout:
@@ -393,6 +400,8 @@ def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s, on_a
                      "taskFile": str(a.tasks), "taskFileHash": task_hash}}
     meta = {"run": run_id, "model": model, "tasks_file": str(a.tasks), "tasks_hash": task_hash, "repeats": a.repeats,
             "sampling": sampling, "taxonomy_version": failures.TAXONOMY_VERSION}
+    if not a.scripted:  # FA-70: results of different load settings must be told apart
+        meta["offload_ratio"], meta["threads"] = load_options(a)
     loaded = False
     try:
         if a.scripted:
@@ -405,7 +414,7 @@ def run_model(a, model, data, task_hash, tasks, run_id, run_dir, timeout_s, on_a
                 raise StepError("fail", f"unknown model key '{model}' (see `lms ls`)")
             log(f"loading {model} (context {a.context})")
             loaded = True  # a failed load may still leave the instance behind
-            info = sweep.sdk_load(catalog[model]["path"], load_settings(a.context), a.load_timeout, IDENTIFIER)
+            info = sweep.sdk_load(catalog[model]["path"], load_settings(a.context, *load_options(a)), a.load_timeout, IDENTIFIER)
             if info.get("mismatches"):
                 raise StepError("fail", "load settings not applied: " + "; ".join(info["mismatches"]))
             spec["backend"] = {"type": "lmstudio", "identifier": IDENTIFIER}
@@ -432,6 +441,9 @@ def resolve(a):
     if problem:
         raise StepError("fail", problem)
     tasks = data["tasks"]
+    offload = load_options(a)[0]
+    if not 0 <= offload <= 1:  # FA-71
+        raise StepError("fail", f"--offload must be from 0 to 1, not {offload:g}")
     if a.only:
         wanted = set(a.only.split(","))
         tasks = [t for t in tasks if t["id"] in wanted]
@@ -460,6 +472,8 @@ def plan_tasks(a):
     return {"dry_run": True, "scripted": bool(a.scripted), "tasks_file": str(a.tasks), "tasks_hash": r["task_hash"],
             "tasks": [t["id"] for t in r["tasks"]], "repeats": a.repeats,
             "context": None if a.scripted else a.context,
+            "offload_ratio": None if a.scripted else load_options(a)[0],
+            "threads": None if a.scripted else load_options(a)[1],
             "attempts_per_model": per_model, "attempts_total": per_model * len(r["models"]),
             "models": [{"model": m, "sampling": sampling_for(m, a.temperature), "time_limit_s": r["timeout_s"]}
                        for m in r["models"]]}

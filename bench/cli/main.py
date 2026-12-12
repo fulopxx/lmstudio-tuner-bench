@@ -695,7 +695,9 @@ def agent_plan_text(plan):
     """The readable form of agent.plan_tasks()."""
     out = [f"task file: {plan['tasks_file']} (hash {plan['tasks_hash']})",
            f"tasks ({len(plan['tasks'])}): {', '.join(plan['tasks'])}",
-           f"repeats: {plan['repeats']}   context: {plan['context'] or '- (scripted)'}",
+           f"repeats: {plan['repeats']}   context: {plan['context'] or '- (scripted)'}"
+           + ("" if plan["offload_ratio"] is None else f"   GPU offload: {plan['offload_ratio']:g}   "
+              f"threads: {plan['threads']}"),
            f"attempts: {plan['attempts_per_model']} per model, {plan['attempts_total']} in total",
            "", f"{'model':<44} {'time limit':>10}  sampling"]
     for m in plan["models"]:
@@ -812,6 +814,9 @@ def add_agent_commands(sub):
     option(r, "--only", help="comma separated task ids", rule="every task of the set")
     r.add_argument("--repeats", type=int, default=5, help="attempts per task")
     r.add_argument("--context", type=int, default=8192, help="context length the model is loaded with")
+    r.add_argument("--offload", type=float, default=1.0,
+                   help="GPU offload ratio the model is loaded with, from 0 (CPU only) to 1 (everything on the GPU)")
+    r.add_argument("--threads", type=at_least_one, default=8, help="CPU threads the model is loaded with")
     option(r, "--temperature", type=float, help="overrides the temperature of the model's sampling profile",
            rule="the temperature of the sampling profile")
     r.add_argument("--load-timeout", type=int, default=240, help="seconds allowed for loading a model")

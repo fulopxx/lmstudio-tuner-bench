@@ -4,7 +4,7 @@
 
 A `bench` 0.3.0 parancsai és opciói közül melyiket használják az egyes grafikus felületek. A `python -m web.coverage` írja a `bench commands --json` kimenetéből, a `web/server/routes.py` útvonaltáblából és a `web/coverage.py` besorolásából (WEB-54–WEB-56 követelmények); kézzel ne szerkeszd. A „használja” azt jelenti, hogy a szervernek van rá útvonala; az útvonalat olvasó nézetek lépésenként készülnek el (roadmap E és F).
 
-Webes felület: 107 használt, 2 még nem használt, 5 szándékosan nem használt.
+Webes felület: 111 használt, 2 még nem használt, 5 szándékosan nem használt.
 
 ## bench
 
@@ -160,6 +160,8 @@ Webes felület: 107 használt, 2 még nem használt, 5 szándékosan nem haszná
 | `--agent-only` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
 | `--agent-repeats` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
 | `--agent-context` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-offload` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
+| `--agent-threads` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
 | `--agent-temperature` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
 | `--agent-load-timeout` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
 | `--agent-run-timeout` | használja | `POST /api/v1/sequence-plans`, `POST /api/v1/sequences` |
@@ -181,6 +183,8 @@ Webes felület: 107 használt, 2 még nem használt, 5 szándékosan nem haszná
 | `--only` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
 | `--repeats` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
 | `--context` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--offload` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
+| `--threads` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
 | `--temperature` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
 | `--load-timeout` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |
 | `--run-timeout` | használja | `POST /api/v1/agent-plans`, `POST /api/v1/agent-runs` |

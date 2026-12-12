@@ -175,6 +175,8 @@ start a sweep and, when it is done, an agent run, with one start; one process ho
 | `--agent-only` | `ONLY` (str) | every task of the set | agent part: comma separated task ids |
 | `--agent-repeats` | `REPEATS` (int) | `5` | agent part: attempts per task |
 | `--agent-context` | `CONTEXT` (int) | `8192` | agent part: context length the model is loaded with |
+| `--agent-offload` | `OFFLOAD` (float) | `1.0` | agent part: GPU offload ratio the model is loaded with, from 0 (CPU only) to 1 (everything on the GPU) |
+| `--agent-threads` | `THREADS` (at_least_one) | `8` | agent part: CPU threads the model is loaded with |
 | `--agent-temperature` | `TEMPERATURE` (float) | the temperature of the sampling profile | agent part: overrides the temperature of the model's sampling profile |
 | `--agent-load-timeout` | `LOAD_TIMEOUT` (int) | `240` | agent part: seconds allowed for loading a model |
 | `--agent-run-timeout` | `RUN_TIMEOUT` (int) | computed: per attempt the wall time limit of its task + 5 s, times --agent-repeats, plus 120 s | agent part: seconds per model for the whole task set |
@@ -203,6 +205,8 @@ run a task set on one or more models through the harness
 | `--only` | `ONLY` (str) | every task of the set | comma separated task ids |
 | `--repeats` | `REPEATS` (int) | `5` | attempts per task |
 | `--context` | `CONTEXT` (int) | `8192` | context length the model is loaded with |
+| `--offload` | `OFFLOAD` (float) | `1.0` | GPU offload ratio the model is loaded with, from 0 (CPU only) to 1 (everything on the GPU) |
+| `--threads` | `THREADS` (at_least_one) | `8` | CPU threads the model is loaded with |
 | `--temperature` | `TEMPERATURE` (float) | the temperature of the sampling profile | overrides the temperature of the model's sampling profile |
 | `--load-timeout` | `LOAD_TIMEOUT` (int) | `240` | seconds allowed for loading a model |
 | `--run-timeout` | `RUN_TIMEOUT` (int) | computed: per attempt the wall time limit of its task + 5 s, times --repeats, plus 120 s | seconds per model for the whole task set |
