@@ -1,6 +1,6 @@
 // The Machine view of step E7 against a mocked server: every finding with its level in words (WEB-92), the check on
 // opening only without an active run (WEB-93), the thresholds passed to the check (WEB-94), the environment of IF-64
-// (WEB-118, with the older answer of WEB-95) and the links to the Models view (WEB-99).
+// (WEB-118, an answer of an older core included) and the links to the Models view (WEB-99).
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";

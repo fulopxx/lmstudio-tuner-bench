@@ -246,8 +246,9 @@ roadmap-feladat állapotával:
 - 🟡 részben megvalósítva;
 - ⚪ nincs megvalósítva.
 
-### 6.3 Még nincs megépítve
+### 6.3 Traceability ellenőrzés
 
-A roadmap 25. feladata egy szkriptet tervez ([terv](traceability.hu.md)), amely felépíti a nyomonkövethetőségi mátrixot (követelmény → tesztek →
-offline, élő, nem fedett), és elbukik ismeretlen azonosítónál vagy olyannál, amely a két nyelvben eltér. Amíg nincs
-meg, a tesztekben lévő azonosítókat kézzel tartjuk karban.
+A `python tools/check_requirements.py` összeveti a követelményeket a tesztekkel: duplikált vagy ismeretlen azonosítók,
+a két nyelv eltérései, és a teszttel igazolandó követelmények, amelyeket egy teszt sem nevez meg. A unit tesztekkel
+együtt fut (`tests/test_requirements.py`); a szabályok és parancsok a [traceability](traceability.hu.md)
+dokumentumban vannak.

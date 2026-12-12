@@ -502,7 +502,7 @@ oszlop).
 | CR-01 | A Python-kódnak egy csomagban kell lennie, `core` és `cli` résszel | Egy API-nak vagy dashboardnak a parancssori kód nélkül kell importálnia a core-t (architektúra, 3. pont) | átnézés | ✅ |
 | CR-02 | A `cli` rész nem tartalmazhat mérési, kiértékelési vagy állapotkezelési logikát, csak argumentumfeldolgozást és kimenetformázást | A felületek vékonyak maradnak; a CLI-paritás ellenőrizhető | átnézés | ✅ az önálló smoke teszt (`bench/core/smoke.py`) saját kimenete megmarad |
 | CR-03 | Minden CLI-parancsnak egy olyan core függvénytől kell kapnia az eredményét, amely adatot ad vissza (dict vagy lista), és semmit nem nyomtat | Ugyanaz az adat szolgálja ki a CLI-t, egy későbbi API-t és a dashboardot | teszt | ✅ |
-| CR-04 | A csomagszerkezet változásakor (C1) minden parancs kimenetének és minden írt eredményfájlnak változatlannak kell maradnia, az üzenetekben szereplő fájlútvonalak kivételével | A kód mozgatása nem változtathat a viselkedésen; a refaktorálás elkülönül a funkcióbővítéstől | teszt | ✅ C1 és C2: minden parancs kimenete összevetve előtte és utána |
+| CR-04 | A csomagszerkezet változásakor (C1) minden parancs kimenetének és minden írt eredményfájlnak változatlannak kell maradnia, az üzenetekben szereplő fájlútvonalak kivételével | A kód mozgatása nem változtathat a viselkedésen; a refaktorálás elkülönül a funkcióbővítéstől | átnézés | ✅ C1 és C2: minden parancs kimenete összevetve előtte és utána; A teszt ellenőrzés 2026-12-12-én átnézésre módosítva: egyszeri refaktorálás, automatikus teszt nincs |
 
 **Eredményformátum és gépfüggő beállítások (C3)**
 
@@ -969,7 +969,7 @@ Az F0 lépésben készült, az F lépés minden kódja előtt; az állapotok és
 | WEB-167 | Ha a 8770-es port már ennek a szervernek a válaszát adja, az indítónak csak a böngészőt kell megnyitnia; ha egy másik program használja a portot, meg kell neveznie a problémát, és le kell állnia | A második indítás nem indíthat második szervert; egy másik program nem kaphatja meg a kéréseket | teszt | 🧪 (2026-12-09; offline tesztek `web/tests/test_launcher.py`; élőben nem kipróbált) |
 | WEB-168 | Az indítónak a 127.0.0.1:8770 címen kell indítania a szervert, és a böngészőt csak azután nyithatja meg, hogy a szerver válaszol | A böngésző hibaoldalt mutatna, mielőtt a szerver elindul; a szerver csak a 127.0.0.1 címen figyel (IF-03) | teszt | ✅ (2026-12-09; offline tesztek `web/tests/test_launcher.py`; élőben 2026-12-10: friss klón a fejlesztői gépen) |
 | WEB-169 | Amikor a szerver elindult, az indítónak ki kell írnia, hogy az ablaka bezárása leállítja a szervert, és mérés közben az ablaknak nyitva kell maradnia | A webről indított futás leállhat a szerver ablakával („Élőben nem próbált (webes vezérlés)” roadmap-sor) | teszt | 🧪 (2026-12-09; offline tesztek `web/tests/test_launcher.py`; élőben nem kipróbált) |
-| WEB-170 | Az indító minden üzenetének angolul és magyarul is meg kell lennie, a `--lang en|hu` szerint, alapértelmezés szerint angolul | A projekt kétnyelvű (projektszabály) | teszt | 🧪 (2026-12-09; offline tesztek `web/tests/test_launcher.py`; élőben nem kipróbált) |
+| WEB-170 | Az indító minden üzenetének angolul és magyarul is meg kell lennie, a `--lang en\|hu` szerint, alapértelmezés szerint angolul | A projekt kétnyelvű (projektszabály) | teszt | 🧪 (2026-12-09; offline tesztek `web/tests/test_launcher.py`; élőben nem kipróbált) |
 
 **F lépés: végponttól végpontig tartó tesztek (2026-12-06)**
 
@@ -1179,15 +1179,15 @@ Elfogadva 2026-12-12-én. A terv a szabályokkal és parancsokkal a [traceabilit
 
 | Azonosító | Követelmény | Indok | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| TR-01 | A kétnyelvű dokumentumok egyikében két sorban szereplő azonosítót az ellenőrzésnek jeleznie kell | Egy azonosító pontosan egy követelményt nevez meg | teszt | ⚪ |
-| TR-02 | Az ellenőrzésnek jeleznie kell a két nyelv között eltérő azonosítót, ellenőrzést vagy állapotot | A két dokumentum egy követelményhalmaz | teszt | ⚪ |
-| TR-03 | Az ellenőrzésnek jeleznie kell azt a táblasort, amelyben a cellák száma eltér a fejlécétől | A WEB-170 elcsúszott celláit senki nem vette észre | teszt | ⚪ |
-| TR-04 | Az ellenőrzésnek jeleznie kell a definiált értékeken kívüli ellenőrzést vagy állapotot | Egy elgépelt érték észrevétlenül kivenné a sort a többi szabály alól | teszt | ⚪ |
-| TR-05 | Az ellenőrzésnek jeleznie kell a tesztben megnevezett, egyik követelménysorban sem szereplő azonosítót | A semmire mutató kapcsolat lefedettségnek látszik | teszt | ⚪ |
-| TR-06 | Az ellenőrzésnek jeleznie kell a visszavont követelményt megnevező tesztet | Vagy a teszt, vagy a visszavonás elavult | teszt | ⚪ |
-| TR-07 | Ha egy `test` ellenőrzésű, ✅ vagy 🧪 állapotú követelményt egyetlen teszt sem nevez meg, az ellenőrzésnek jeleznie kell | Minden teszttel igazolt követelmény visszavezethető egy tesztre | teszt | ⚪ |
-| TR-08 | Megadott git ref esetén az ellenőrzésnek jeleznie kell a ref azon azonosítóját, amely a munkapéldányból hiányzik | Egy törölt sor száma újra kioszthatóvá válna | teszt | ⚪ |
-| TR-09 | Az ellenőrzésnek meg kell adnia egy adott prefix következő szabad azonosítóját | A számokat nem kézzel választjuk | teszt | ⚪ |
-| TR-10 | Az ellenőrzésnek minden követelményhez fel kell sorolnia az ellenőrzést, az állapotot és az azt megnevező tesztfájlokat | A roadmap 25. feladat traceability mátrixa | teszt | ⚪ |
-| TR-11 | Az offline unit teszteknek el kell bukniuk, ha az ellenőrzés hibát jelez | Hiba nem juthat észrevétlenül a main branchre | teszt | ⚪ |
-| TR-12 | Egy tesztnek el kell buknia, ha a szkript verziója eltér a [traceability](traceability.hu.md) tervverziójától | A dokumentáció a ténylegesen futó szkriptet írja le | teszt | ⚪ |
+| TR-01 | A kétnyelvű dokumentumok egyikében két sorban szereplő azonosítót az ellenőrzésnek jeleznie kell | Egy azonosító pontosan egy követelményt nevez meg | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-02 | Az ellenőrzésnek jeleznie kell a két nyelv között eltérő azonosítót, ellenőrzést vagy állapotot | A két dokumentum egy követelményhalmaz | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-03 | Az ellenőrzésnek jeleznie kell azt a táblasort, amelyben a cellák száma eltér a fejlécétől | A WEB-170 elcsúszott celláit senki nem vette észre | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-04 | Az ellenőrzésnek jeleznie kell a definiált értékeken kívüli ellenőrzést vagy állapotot | Egy elgépelt érték észrevétlenül kivenné a sort a többi szabály alól | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-05 | Az ellenőrzésnek jeleznie kell a tesztben megnevezett, egyik követelménysorban sem szereplő azonosítót | A semmire mutató kapcsolat lefedettségnek látszik | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-06 | Az ellenőrzésnek jeleznie kell a visszavont követelményt megnevező tesztet | Vagy a teszt, vagy a visszavonás elavult | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-07 | Ha egy `test` ellenőrzésű, ✅ vagy 🧪 állapotú követelményt egyetlen teszt sem nevez meg, az ellenőrzésnek jeleznie kell | Minden teszttel igazolt követelmény visszavezethető egy tesztre | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-08 | Megadott git ref esetén az ellenőrzésnek jeleznie kell a ref azon azonosítóját, amely a munkapéldányból hiányzik | Egy törölt sor száma újra kioszthatóvá válna | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-09 | Az ellenőrzésnek meg kell adnia egy adott prefix következő szabad azonosítóját | A számokat nem kézzel választjuk | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-10 | Az ellenőrzésnek minden követelményhez fel kell sorolnia az ellenőrzést, az állapotot és az azt megnevező tesztfájlokat | A roadmap 25. feladat traceability mátrixa | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-11 | Az offline unit teszteknek el kell bukniuk, ha az ellenőrzés hibát jelez | Hiba nem juthat észrevétlenül a main branchre | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |
+| TR-12 | Egy tesztnek el kell buknia, ha a szkript verziója eltér a [traceability](traceability.hu.md) tervverziójától | A dokumentáció a ténylegesen futó szkriptet írja le | teszt | ✅ (2026-12-12; offline teszt `tests/test_requirements.py`) |

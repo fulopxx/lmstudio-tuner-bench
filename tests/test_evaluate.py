@@ -49,7 +49,7 @@ class EvaluateTest(unittest.TestCase):
         self.assertIn("1 failed job(s)", text)
         self.assertIn("| bad | 4096 | None | None | timeout |", text)
 
-    def test_pareto_front_per_model(self):  # IF-60
+    def test_pareto_front_per_model(self):  # IF-60, WEB-33
         rows = [row("fast-big", 2000, 50, vram=8000), row("slow-small", 500, 10, vram=3000),
                 row("dominated", 1000, 20, vram=9000), row("twin", 2000, 50, vram=8000),
                 row("no-vram", 3000, 80), row("failed", None, None, status="timeout", vram=100),

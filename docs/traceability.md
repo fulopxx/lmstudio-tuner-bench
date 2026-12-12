@@ -5,7 +5,7 @@
 Design of the script that checks the [requirements](requirements.md) and their links to the tests (roadmap task 25).
 Its requirements are TR-01 to TR-12 in section 14 of the requirements.
 
-**Design version:** 0.1 (2026-12-12). **State:** designed, not built.
+**Design version:** 0.2 (2026-12-12). **State:** built: `tools/check_requirements.py`.
 
 ## 1. What is checked
 
@@ -16,14 +16,16 @@ The requirements document stays the only source. There is no database and no sec
 |---|---|---|
 | Identifier | column ID | prefix and number, for example WEB-12; never reused |
 | Lifecycle | start of the requirement text | active (no mark) or withdrawn ("Withdrawn on <date>: <reason>", in Hungarian "Visszavonva <date>") |
-| Verification | column Verification | `test`, `live`, `review`, `measurement`; several separated by commas. The Hungarian document also uses `teszt`, `élő` and `mérés` |
+| Verification | column Verification | `test`, `live`, `review`, `measurement`; several separated by commas. The Hungarian document also uses `teszt`, `átnézés`, `élő` and `mérés` |
 | Implementation | column State | ✅ 🧪 🟡 ⚪ —, defined in the requirements |
-| Test link | a test file names the identifier | one identifier, or a range such as "WEB-54 to WEB-56" |
+| Test link | a test file names the identifier | one identifier, a range such as "WEB-54 to WEB-56", or a test name such as `test_web_64_...` |
 
 A row is never deleted. A requirement that is no longer needed is withdrawn and keeps its identifier.
 
 Test files are the Python files under `tests/` and `web/tests/`, and the `*.test.*`, `*.spec.*` and `e2e/` files under
-`web/frontend/`. A mention in a source file does not count.
+`web/frontend/`. A mention in a source file does not count. Only the prefixes that the requirements use are read, so
+"SHA-256" is not a reference, and a mistyped prefix is not noticed. A range covers the numbers inside it; only its two
+ends are checked as references.
 
 ## 2. When a test is required
 
@@ -58,7 +60,7 @@ An error makes the exit code 1; a warning is listed and does not.
 
 ## 4. Commands
 
-The script will be `tools/check_requirements.py`, standard library only.
+The script is `tools/check_requirements.py`, standard library only.
 
 | Command | Result |
 |---|---|
@@ -72,23 +74,22 @@ The script will be `tools/check_requirements.py`, standard library only.
 
 Two branches can take the same next identifier. The duplicate rule finds it when the branches meet.
 
-## 5. State of the documents on 2026-12-12
+## 5. First run, 2026-12-12
 
-Counted by a one-off script with the reading rules of section 1; the real script may find slightly different numbers.
+The first run of the script found, and the same change fixed:
 
-- 365 requirement rows; no duplicate identifier.
-- 285 rows with verification `test`, 242 of them ✅ or 🧪. Without a test link: CR-04, WEB-33, WEB-64, WEB-71, WEB-152,
-  WEB-153, WEB-158 and WEB-172.
-- 47 rows without a Verification column.
-- One broken row: WEB-170 has an unescaped `|` in its text, which shifts its cells.
+- WEB-170: an unescaped `|` shifted the cells of its row (escaped);
+- a test comment named the withdrawn WEB-95 (reworded);
+- WEB-33, WEB-152 and WEB-153: covered by a test that did not name them (identifier added);
+- CR-04: verification `test` without an automated test (changed to `review`).
 
-Before the unit test can be switched on, the broken row and the eight missing links have to be settled: add the test or
-the identifier, or change the verification with a reason.
+No error is left. The rows without a Verification column stay as warnings until roadmap task 26.
 
 ## 6. Changes of this design
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-12 | First design |
+| 0.2 | 2026-12-12 | A test name is a link; the Hungarian `átnézés` is `review`; how prefixes and ranges are read |
 
 A change of a rule, a value or a command raises the version here and in the script, in the same commit.

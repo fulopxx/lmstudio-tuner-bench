@@ -245,8 +245,8 @@ the status of a roadmap task:
 - 🟡 partly implemented;
 - ⚪ not implemented.
 
-### 6.3 Not built yet
+### 6.3 Traceability check
 
-Roadmap task 25 plans a script ([design](traceability.md)) that builds the traceability matrix (requirement → tests → offline, live, not covered)
-and fails on unknown IDs or on IDs that differ between the two languages. Until it exists, the IDs in the tests are
-kept by hand.
+`python tools/check_requirements.py` compares the requirements with the tests: duplicate or unknown identifiers,
+differences between the languages, and requirements verified by test that no test names. It runs with the unit tests
+(`tests/test_requirements.py`); rules and commands are in [traceability](traceability.md).

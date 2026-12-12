@@ -483,7 +483,7 @@ verified for the Python code only (the State column).
 | CR-01 | The Python code must live in one package with a `core` part and a `cli` part | An API or dashboard must import the core without the command line code (architecture, section 3) | review | ✅ |
 | CR-02 | The `cli` part must contain no measurement, evaluation or state logic, only argument parsing and output formatting | Interfaces stay thin; CLI parity is checkable | review | ✅ the standalone smoke test (`bench/core/smoke.py`) keeps its own output |
 | CR-03 | Every CLI command must get its result from one core function that returns data (dict or list) and prints nothing | The same data serves the CLI, a later API and the dashboard | test | ✅ |
-| CR-04 | When the package layout changes (C1), the output of every command and every written result file must stay the same, apart from file paths in messages | Moving code must not change behaviour; refactoring is kept apart from feature work | test | ✅ C1 and C2: outputs of every command compared before and after |
+| CR-04 | When the package layout changes (C1), the output of every command and every written result file must stay the same, apart from file paths in messages | Moving code must not change behaviour; refactoring is kept apart from feature work | review | ✅ C1 and C2: outputs of every command compared before and after; verification changed from test to review on 2026-12-12: a one-time refactoring, there is no automated test |
 
 **Result format and machine settings (C3)**
 
@@ -946,7 +946,7 @@ Written in step F0 before any code of step F; the states and actions are in [arc
 | WEB-167 | When port 8770 already answers as this server, the launcher must only open the browser; when another program uses the port, it must name the problem and stop | A second start must not start a second server; another program must not get the requests | test | 🧪 (2026-12-09; offline tests `web/tests/test_launcher.py`; not tried live) |
 | WEB-168 | The launcher must start the server on 127.0.0.1:8770 and open the browser only after the server answers | The browser would show an error page before the server is up; the server listens on 127.0.0.1 only (IF-03) | test | ✅ (2026-12-09; offline tests `web/tests/test_launcher.py`; live 2026-12-10: a fresh clone on the development machine) |
 | WEB-169 | When the server is up, the launcher must say that closing its window stops the server and that the window must stay open during a measurement | A run started from the web may stop with the server's window (roadmap "Not tried live (web control)") | test | 🧪 (2026-12-09; offline tests `web/tests/test_launcher.py`; not tried live) |
-| WEB-170 | Every message of the launcher must exist in English and Hungarian, chosen by `--lang en|hu`, English by default | The project is bilingual (project rule) | test | 🧪 (2026-12-09; offline tests `web/tests/test_launcher.py`; not tried live) |
+| WEB-170 | Every message of the launcher must exist in English and Hungarian, chosen by `--lang en\|hu`, English by default | The project is bilingual (project rule) | test | 🧪 (2026-12-09; offline tests `web/tests/test_launcher.py`; not tried live) |
 
 **Step F: end-to-end tests (2026-12-06)**
 
@@ -1155,15 +1155,15 @@ Agreed on 2026-12-12. The design, with the rules and commands, is in [traceabili
 
 | ID | Requirement | Reason | Verification | State |
 |---|---|---|---|---|
-| TR-01 | The check must report an identifier that two rows of one requirements document carry | An identifier names exactly one requirement | test | ⚪ |
-| TR-02 | The check must report an identifier, verification or state that differs between the two languages | The two documents are one set of requirements | test | ⚪ |
-| TR-03 | The check must report a table row whose number of cells differs from its header | WEB-170 has shifted cells that nobody noticed | test | ⚪ |
-| TR-04 | The check must report a verification or state outside the defined values | A mistyped value would silently drop a row from the other rules | test | ⚪ |
-| TR-05 | The check must report an identifier named in a test that no requirement row has | A link to nothing looks like coverage | test | ⚪ |
-| TR-06 | The check must report a test that names a withdrawn requirement | The test or the withdrawal is outdated | test | ⚪ |
-| TR-07 | When a requirement with verification `test` has the state ✅ or 🧪 and no test names it, the check must report it | Every requirement verified by test is traceable to a test | test | ⚪ |
-| TR-08 | When a git ref is given, the check must report an identifier of that ref that the working copy no longer has | A deleted row would free its number for reuse | test | ⚪ |
-| TR-09 | The check must give the next free identifier of a given prefix | Numbers are not picked by hand | test | ⚪ |
-| TR-10 | The check must list, for every requirement, its verification, state and the test files that name it | The traceability matrix of roadmap task 25 | test | ⚪ |
-| TR-11 | The offline unit tests must fail when the check reports an error | An error must not reach the main branch unnoticed | test | ⚪ |
-| TR-12 | A test must fail when the version of the script differs from the design version of [traceability](traceability.md) | The documentation describes the script that runs | test | ⚪ |
+| TR-01 | The check must report an identifier that two rows of one requirements document carry | An identifier names exactly one requirement | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-02 | The check must report an identifier, verification or state that differs between the two languages | The two documents are one set of requirements | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-03 | The check must report a table row whose number of cells differs from its header | WEB-170 has shifted cells that nobody noticed | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-04 | The check must report a verification or state outside the defined values | A mistyped value would silently drop a row from the other rules | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-05 | The check must report an identifier named in a test that no requirement row has | A link to nothing looks like coverage | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-06 | The check must report a test that names a withdrawn requirement | The test or the withdrawal is outdated | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-07 | When a requirement with verification `test` has the state ✅ or 🧪 and no test names it, the check must report it | Every requirement verified by test is traceable to a test | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-08 | When a git ref is given, the check must report an identifier of that ref that the working copy no longer has | A deleted row would free its number for reuse | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-09 | The check must give the next free identifier of a given prefix | Numbers are not picked by hand | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-10 | The check must list, for every requirement, its verification, state and the test files that name it | The traceability matrix of roadmap task 25 | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-11 | The offline unit tests must fail when the check reports an error | An error must not reach the main branch unnoticed | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |
+| TR-12 | A test must fail when the version of the script differs from the design version of [traceability](traceability.md) | The documentation describes the script that runs | test | ✅ (2026-12-12; offline test `tests/test_requirements.py`) |

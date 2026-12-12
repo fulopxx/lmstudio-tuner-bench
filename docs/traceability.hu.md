@@ -5,7 +5,7 @@
 Annak a szkriptnek a terve, amely a [követelményeket](requirements.hu.md) és a tesztekhez vezető kapcsolataikat
 ellenőrzi (roadmap 25. feladat). A szkript követelményei a követelmények 14. pontjában a TR-01 – TR-12.
 
-**Tervverzió:** 0.1 (2026-12-12). **Állapot:** megtervezve, nincs elkészítve.
+**Tervverzió:** 0.2 (2026-12-12). **Állapot:** elkészült: `tools/check_requirements.py`.
 
 ## 1. Mit ellenőriz
 
@@ -16,14 +16,16 @@ Az egyetlen forrás a követelménydokumentum marad. Nincs adatbázis és nincs 
 |---|---|---|
 | Azonosító | ID vagy Azonosító oszlop | prefix és szám, például WEB-12; soha nem használható újra |
 | Életciklus | a követelmény szövegének eleje | él (nincs jelölés) vagy visszavont ("Visszavonva <dátum>", az angolban "Withdrawn on <date>: <reason>") |
-| Ellenőrzés | Ellenőrzés oszlop | `test`, `live`, `review`, `measurement`, magyarul `teszt`, `élő`, `mérés` is; több érték vesszővel |
+| Ellenőrzés | Ellenőrzés oszlop | `test`, `live`, `review`, `measurement`, magyarul `teszt`, `átnézés`, `élő`, `mérés` is; több érték vesszővel |
 | Megvalósítás | Állapot oszlop | ✅ 🧪 🟡 ⚪ —, a követelmények szerinti jelentéssel |
-| Tesztkapcsolat | egy tesztfájl megnevezi az azonosítót | egy azonosító, vagy tartomány, például "WEB-54 to WEB-56" |
+| Tesztkapcsolat | egy tesztfájl megnevezi az azonosítót | egy azonosító, tartomány, például "WEB-54 to WEB-56", vagy tesztnév, például `test_web_64_...` |
 
 Sort soha nem törlünk. A már nem szükséges követelmény visszavont lesz, és megtartja az azonosítóját.
 
 Tesztfájlnak a `tests/` és a `web/tests/` Python fájljai, valamint a `web/frontend/` alatti `*.test.*`, `*.spec.*` és
-`e2e/` fájlok számítanak. A forrásfájlban lévő említés nem számít.
+`e2e/` fájlok számítanak. A forrásfájlban lévő említés nem számít. Csak a követelményekben használt prefixeket
+olvassa, így a "SHA-256" nem hivatkozás, az elgépelt prefixet viszont nem veszi észre. A tartomány lefedi a benne lévő
+számokat; hivatkozásként csak a két végét ellenőrzi.
 
 ## 2. Mikor kötelező a teszt
 
@@ -59,7 +61,7 @@ Hiba esetén a kilépési kód 1; a figyelmeztetés csak megjelenik.
 
 ## 4. Parancsok
 
-A szkript a `tools/check_requirements.py` lesz, csak standard libraryvel.
+A szkript a `tools/check_requirements.py`, csak standard libraryvel.
 
 | Parancs | Eredmény |
 |---|---|
@@ -73,23 +75,22 @@ A `tests/test_requirements.py` a többi unit teszttel együtt futtatja a szabál
 
 Két branch kioszthatja ugyanazt a következő azonosítót. Ezt a duplikátum-szabály a branchek összeérésekor találja meg.
 
-## 5. A dokumentumok állapota 2026-12-12-én
+## 5. Első futás, 2026-12-12
 
-Egyszeri szkripttel számolva, az 1. pont olvasási szabályaival; a valódi szkript kissé eltérő számokat is adhat.
+A szkript első futása ezeket találta, és ugyanez a változtatás javította őket:
 
-- 365 követelménysor; nincs duplikált azonosító.
-- 285 sor `test` ellenőrzésű, közülük 242 ✅ vagy 🧪. Tesztkapcsolat nélkül: CR-04, WEB-33, WEB-64, WEB-71, WEB-152,
-  WEB-153, WEB-158 és WEB-172.
-- 47 sorhoz nincs Ellenőrzés oszlop.
-- Egy hibás sor: a WEB-170 szövegében escape nélküli `|` van, ami elcsúsztatja a cellákat.
+- WEB-170: egy escape nélküli `|` elcsúsztatta a sor celláit (escape-elve);
+- egy tesztkomment a visszavont WEB-95-öt nevezte meg (átfogalmazva);
+- WEB-33, WEB-152 és WEB-153: lefedte őket egy teszt, amely nem nevezte meg őket (azonosító pótolva);
+- CR-04: `test` ellenőrzés automatikus teszt nélkül (átnézésre módosítva).
 
-A unit teszt bekapcsolása előtt rendezni kell a hibás sort és a nyolc hiányzó kapcsolatot: teszt vagy azonosító
-pótlásával, vagy az ellenőrzés indokolt módosításával.
+Hiba nem maradt. Az Ellenőrzés oszlop nélküli sorok a roadmap 26. feladatáig figyelmeztetések maradnak.
 
 ## 6. A terv változásai
 
 | Verzió | Dátum | Változás |
 |---|---|---|
 | 0.1 | 2026-12-12 | Első terv |
+| 0.2 | 2026-12-12 | A tesztnév is kapcsolat; a magyar `átnézés` a `review`; a prefixek és tartományok olvasása |
 
 Egy szabály, érték vagy parancs változása itt és a szkriptben is emeli a verziót, ugyanabban a commitban.

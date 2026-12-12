@@ -169,7 +169,7 @@ describe("beginner start (WEB-141 to WEB-144)", () => {
     fireEvent.click(screen.getByRole("button", { name: "None" }));
     expect(screen.getByText("Start disabled: tick at least one model.")).toBeTruthy();
   });
-  it("opens the Measure view of an active run instead, without checking the machine (web concept K1 to K2)", async () => {
+  it("opens the Measure view of an active run instead, without checking the machine (web concept K1 to K2, WEB-152)", async () => {
     const active = { ...SV, run: RUN, kind: "sweep", state: "running", alive: true, finished: false, total: 9,
       finished_jobs: 3 };
     const calls = mockServer({ ...START_GETS(READY), "/runs/current": active, [`/runs/${RUN}/status`]: active }, PLANS);
@@ -177,7 +177,7 @@ describe("beginner start (WEB-141 to WEB-144)", () => {
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/runs/${RUN}/measure`));
     expect(calls.some((c) => c.path === "/machine/check")).toBe(false);
   });
-  it("lists only the beginner's own unfinished sweeps and counts the other ones", async () => {
+  it("lists only the beginner's own unfinished sweeps and counts the other ones (WEB-153)", async () => {
     const row = (run: string, kind: string, state: string, parent: string | null = null) => ({ run, kind, state,
       alive: false, started: "2026-12-06T18:44:29", done: 1, total: 3, closed_from: null, parent, phase: null });
     const list = [row(RUN, "sweep", "stopped"), row("20261126_011344", "sweep", "unknown"),
