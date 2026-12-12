@@ -49,6 +49,7 @@ Status: ✅ **done** (verified by running), 🟡 **partial**, 🔵 **in progress
 | 33 | Advisor: for a task profile chosen from a list (several profiles later), the recommended models from the installed ones, every measured one or a given subset, with settings, reasons, advantages and disadvantages, weaknesses, and whether each measure was measured, indirect or from the model card; built on the model overview (task 29). Core and CLI first, then a web page reached directly from the Overview ([requirements](requirements.md), section 13, AD-01 to AD-10) | ⚪ open (requirements written 2026-12-05) |
 | 34 | More load settings in the grid: Keep Model in Memory, mmap, number of experts, context checkpoints and the share of MoE layers forced to the CPU (`keepModelInMemory`, `tryMmap`, `numExperts`, `contextCheckpoints`, `numCpuExpertLayersRatio` in the types of the SDK 2.1.0), so that a sweep can measure the configuration used in LM Studio. First a live probe (applied and with a measurable effect; the MoE fields on a MoE model), then the grid fields with requirements and tests; grids without the fields behave as before. No field was found for the MoE expert cache | ⚪ open (needs a live probe with the GPU) |
 | 35 | Suggested GPU offload for a sweep: from the size of each selected model and the VRAM, offload steps per model from the smallest to the largest that should still load, so that models of different sizes (for example 20 and 37 GB) do not get the same ratios. Core and CLI first; sources to examine are the estimate without loading (`lms load --estimate-only`) and the VRAM of earlier results; the resolved ratios are recorded in the plan of the run | ⚪ open (together with task 34) |
+| 36 | Clear warning when a job is at or over the VRAM limit: (1) `near_vram_limit` also among the flags of the evaluation; (2) `spill?` for a partial GPU offload too, not only from the prompt speed; (3) measure the shared GPU memory during a job and flag its growth (to try: the Windows performance counters). See "Spill into shared GPU memory" in section 4 | ⚪ open |
 | K | **Separate task:** porting agent skills (e.g. session export) so that they work compatibly in LM Studio | ⚪ open (not examined yet) |
 
 ### Planned improvements
@@ -158,7 +159,7 @@ package has been reviewed.
 
 | Item | Current knowledge | Status |
 |---|---|---|
-| Spill into shared GPU memory | The `near_vram_limit` flag is not enough (in the clean sweep a slow configuration stayed below its threshold). The `spill?` flag of the evaluation infers it from speed; shared GPU memory is not measured | ⚪ open |
+| Spill into shared GPU memory | The `near_vram_limit` flag is not enough (in the clean sweep a slow configuration stayed below its threshold). The `spill?` flag of the evaluation infers it from speed; shared GPU memory is not measured. Task 36. | ⚪ open |
 | Filled context | The sweeps have no prompts that actually fill the context | ⚪ open |
 | Background VRAM use | Speed measurements are only valid on an idle GPU. A way to hold or record the background use when comparing configurations near the VRAM limit is missing | ⚪ open |
 | CLI `lms load` | Its relation to the per-model default config values has not been measured | ⚪ open |

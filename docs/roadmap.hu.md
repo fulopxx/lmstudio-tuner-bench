@@ -49,6 +49,7 @@ bias-vizsgálat, feladatkészletek, core és eredményformátum, vezérlő inter
 | 33 | Ajánló: egy listából választott feladatprofilhoz (később több profilhoz) az ajánlott modellek a telepítettek, az összes mért vagy egy megadott részhalmaz közül, beállításokkal, indokokkal, előnyökkel és hátrányokkal, gyengeségekkel, és mutatónként jelölve, hogy mért, közvetett vagy a modellkártyából való; a modellismertetőre épül (29. feladat). Előbb a core és a CLI, utána webes oldal, közvetlenül az Áttekintésből elérhetően ([követelmények](requirements.hu.md), 13. pont, AD-01–AD-10) | ⚪ nyitott (követelmények megírva 2026-12-05-én) |
 | 34 | További betöltési beállítások a gridben: Keep Model in Memory, mmap, number of experts, context checkpoints és a CPU-ra kényszerített MoE rétegek aránya (`keepModelInMemory`, `tryMmap`, `numExperts`, `contextCheckpoints`, `numCpuExpertLayersRatio` az SDK 2.1.0 típusaiban), hogy a sweep a LM Studióban használt konfigurációt tudja mérni. Először élő próba (alkalmazódik-e, és van-e mérhető hatása; a MoE mezők MoE modellen), utána a grid mezői követelménnyel és teszttel; a mezőket meg nem adó gridek a korábbi módon működnek. A MoE expert cache-hez nem találtunk mezőt | ⚪ nyitott (GPU-s élő próbát igényel) |
 | 35 | GPU offload javaslat a sweephez: a kiválasztott modellek mérete és a VRAM alapján modellenként ajánlott offload lépések a legkisebbtől az elméletileg még betölthető legnagyobbig, hogy eltérő méretű modellek (például 20 és 37 GB) ne ugyanazokat az arányokat kapják. Először a core és a CLI; vizsgálandó forrás a betöltés nélküli becslés (`lms load --estimate-only`) és a korábbi mérések VRAM-adata; a feloldott arányok a futás tervében rögzülnek | ⚪ nyitott (a 34. feladattal együtt) |
+| 36 | Egyértelmű jelzés, ha egy job a VRAM-limiten van vagy túllépi: (1) a `near_vram_limit` a kiértékelés flagjei között is; (2) `spill?` részleges GPU offloadnál is, ne csak a prompt sebességből; (3) a megosztott GPU memória mérése job közben, és a növekedés jelzése (kipróbálandó: a Windows teljesítményszámlálói). Lásd a 4. pont megosztott GPU memóriáról szóló sorát | ⚪ nyitott |
 | K | **Külön feladat:** agent skillek (pl. session-export) átvitele úgy, hogy LM Studióban kompatibilisen működjenek | ⚪ nyitott (még nem vizsgált) |
 
 ### Tervezett fejlesztések
@@ -158,7 +159,7 @@ minden követelménycsomag átnézése kész.
 
 | Pont | Jelenlegi ismeret | Állapot |
 |---|---|---|
-| Megosztott GPU-memóriába csordulás | A `near_vram_limit` jelző nem elég (a tiszta sweepben egy lassú konfiguráció a küszöbe alatt maradt). A kiértékelés `spill?` jelzője a sebességből következtet; a megosztott GPU-memóriát nem mérjük | ⚪ nyitott |
+| Megosztott GPU-memóriába csordulás | A `near_vram_limit` jelző nem elég (a tiszta sweepben egy lassú konfiguráció a küszöbe alatt maradt). A kiértékelés `spill?` jelzője a sebességből következtet; a megosztott GPU-memóriát nem mérjük. 36. feladat. | ⚪ nyitott |
 | Kitöltött context | A sweepekben nincsenek a contextet ténylegesen kitöltő promptok | ⚪ nyitott |
 | Háttér VRAM-foglalás | A sebességmérés csak szabad GPU-n érvényes. Hiányzik a mód arra, hogy a VRAM határán lévő konfigurációk összehasonlításakor a háttérfoglalás rögzített vagy kontrollált legyen | ⚪ nyitott |
 | CLI `lms load` | A per-modell default config értékekhez való viszonya nem mért | ⚪ nyitott |
