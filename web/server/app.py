@@ -191,6 +191,21 @@ def _log_handler(state_dir: Path):
     return log
 
 
+# WEB-172: the types of the served interface from a fixed table, not from mimetypes, which reads the Windows registry
+# (a machine with HKCR\.js set to text/plain got a white page: the browser refuses a module script of that type)
+DIST_TYPES = {
+    ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json",
+    ".svg": "image/svg+xml", ".wasm": "application/wasm", ".woff2": "font/woff2", ".woff": "font/woff",
+    ".ttf": "font/ttf", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8",
+    ".map": "application/json",
+}
+
+
+def dist_type(path: Path) -> str:
+    return DIST_TYPES.get(path.suffix.lower(), "application/octet-stream")
+
+
 def _serve_dist(app: FastAPI, dist: Path) -> None:
     """WEB-46: the built interface; every other address gets index.html, so the interface's own routes work.
 
@@ -203,5 +218,5 @@ def _serve_dist(app: FastAPI, dist: Path) -> None:
     async def interface(path: str):
         target = (dist / path).resolve()
         if path and target.is_file() and target.is_relative_to(dist) and target != index:
-            return FileResponse(target)
-        return FileResponse(index, headers=no_cache)
+            return FileResponse(target, media_type=dist_type(target))
+        return FileResponse(index, headers=no_cache, media_type=dist_type(index))

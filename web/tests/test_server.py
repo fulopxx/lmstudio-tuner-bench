@@ -215,6 +215,34 @@ class ServerTest(unittest.TestCase):
 
 
 @unittest.skipIf(TestClient is None, "server dependencies missing: install web/server/requirements.txt (web/README.md)")
+class DistTypeTest(unittest.TestCase):
+    def test_web_172_interface_types_do_not_depend_on_the_machine(self):
+        """A machine whose registry says text/plain for .js (and everything else) still gets the right types."""
+        import mimetypes
+        from unittest import mock
+        from web.server.app import create_app
+        from web.server.bench_cli import BenchCli
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp) / "dist"
+            (dist / "assets").mkdir(parents=True)
+            files = {"index.html": "text/html", "assets/app.js": "text/javascript", "assets/m.mjs": "text/javascript",
+                     "assets/app.css": "text/css", "assets/a.svg": "image/svg+xml", "assets/a.json": "application/json",
+                     "assets/a.wasm": "application/wasm", "assets/f.woff2": "font/woff2"}
+            for rel in files:
+                (dist / rel).write_bytes(b"x")
+            plain = lambda *a, **k: ("text/plain", None)
+            with mock.patch.object(mimetypes, "guess_type", plain), \
+                    mock.patch.object(mimetypes.MimeTypes, "guess_type", plain), \
+                    TestClient(create_app(cli=BenchCli([sys.executable, str(FAKE)]), state_dir=Path(tmp) / "state",
+                                          dist=dist), base_url=BASE) as c:
+                for rel, want in files.items():
+                    with self.subTest(rel=rel):
+                        got = c.get("/" + rel).headers["content-type"].split(";")[0]
+                        self.assertEqual(got, want)
+                self.assertEqual(c.get("/runs/x").headers["content-type"].split(";")[0], "text/html")  # index.html
+
+
+@unittest.skipIf(TestClient is None, "server dependencies missing: install web/server/requirements.txt (web/README.md)")
 class StartTest(unittest.TestCase):
     def run_main(self, argv):
         from unittest import mock
