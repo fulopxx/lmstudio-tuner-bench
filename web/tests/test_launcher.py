@@ -1,4 +1,4 @@
-"""The launcher of a clone (WEB-161 to WEB-170) on fake folders and fake programs: the prerequisite checks, the
+"""The launcher of a clone (WEB-161 to WEB-171) on fake folders and fake programs: the prerequisite checks, the
 install and build decisions, the port and the options. Nothing is installed, built or started. Standard library only."""
 import io
 import json
@@ -139,6 +139,69 @@ class InstallTest(unittest.TestCase):
             ask.assert_not_called()
             self.assertEqual(run.call_count, 4)  # venv, pip, two npm ci
             self.assertEqual([launcher.needs_install(p) for p in launcher.parts(root)], [False, False, False])
+
+
+class ExistingInstallTest(unittest.TestCase):
+    LOCK = {"packages": {"": {"name": "x"}, "node_modules/a": {"version": "1.0.0"},
+                         "node_modules/@esbuild/linux-x64": {"version": "0.1.0", "optional": True}}}
+
+    def npm_part(self, tmp, record):
+        root = clone(tmp)
+        part = launcher.parts(root)[1]
+        part["pinned"].write_text(json.dumps(self.LOCK), encoding="utf-8")
+        if record is not None:
+            part["folder"].mkdir(parents=True)
+            (part["folder"] / ".package-lock.json").write_text(json.dumps({"packages": record}), encoding="utf-8")
+        return part
+
+    def test_web_171_npm_install_matching_the_lock_counts_as_installed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertTrue(launcher.npm_matches(self.npm_part(tmp, {"node_modules/a": {"version": "1.0.0"}})))
+
+    def test_web_171_npm_install_with_another_version_or_without_a_record_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertFalse(launcher.npm_matches(self.npm_part(tmp, {"node_modules/a": {"version": "2.0.0"}})))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertFalse(launcher.npm_matches(self.npm_part(tmp, {})))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(launcher.npm_matches(self.npm_part(tmp, None)))
+
+    def test_web_171_venv_compares_the_pinned_versions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = clone(tmp)
+            part = launcher.parts(root)[0]
+            part["pinned"].write_text("# pinned\nFastAPI==1.2\npydantic_core==2.0 ; python_version>'3'\n", encoding="utf-8")
+            self.assertEqual(launcher.pinned_requirements(part["pinned"]), {"fastapi": "1.2", "pydantic-core": "2.0"})
+            self.assertIsNone(launcher.venv_matches(part, root))  # no web\.venv yet
+            py = launcher.venv_python(root)
+            py.parent.mkdir(parents=True)
+            py.write_bytes(b"")
+            listed = lambda out: (lambda cmd, **kw: done(json.dumps(out)))
+            self.assertTrue(launcher.venv_matches(part, root, listed({"fastapi": "1.2", "pydantic-core": "2.0", "pip": "26"})))
+            self.assertFalse(launcher.venv_matches(part, root, listed({"fastapi": "1.1", "pydantic-core": "2.0"})))
+
+    def test_web_171_a_matching_install_is_recorded_without_installing(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(launcher, "node_problem", return_value=None), \
+                mock.patch.object(launcher, "lms_problem", return_value=None), \
+                mock.patch.object(launcher, "installed_matches", return_value=True), \
+                mock.patch.object(launcher, "needs_build", return_value=False), \
+                mock.patch.object(launcher, "port_state", return_value="ours"), \
+                mock.patch("builtins.input") as ask, \
+                mock.patch.object(launcher.subprocess, "run") as run, redirect_stdout(io.StringIO()):
+            root = clone(tmp)
+            for p in launcher.parts(root):
+                p["folder"].mkdir(parents=True, exist_ok=True)
+            self.assertEqual(launcher.main(["--no-browser"], root=root), 0)
+            self.assertEqual([launcher.needs_install(p) for p in launcher.parts(root)], [False, False, False])
+        ask.assert_not_called()
+        run.assert_not_called()
+
+    def test_web_163_enter_answers_yes(self):
+        self.assertIn("", launcher.YES["en"])
+        self.assertIn("", launcher.YES["hu"])
+        self.assertIn("[Y/n]", launcher.TEXT["en"]["install.ask"])
+        self.assertIn("[I/n]", launcher.TEXT["hu"]["install.ask"])
 
 
 class BuildTest(unittest.TestCase):

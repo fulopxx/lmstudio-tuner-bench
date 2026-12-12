@@ -3,13 +3,14 @@
 Checks the prerequisites and installs none of them (Python, Node.js 24 or newer, the `lms` of LM Studio); on the first
 start it lists the packages it will install into the project's own folders and asks (--yes does not ask); it builds the
 interface when its build is missing or older than its sources; then it starts the server on 127.0.0.1 and opens the
-browser. A second start installs and builds nothing. Standard library only (WEB-161 to WEB-170)."""
+browser. A second start installs and builds nothing. Standard library only (WEB-161 to WEB-171)."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,11 +33,11 @@ TEXT = {
         "warn.python": "Note: tested with Python {want}; this is Python {found}. The server packages may not install.",
         "missing.node": "Node.js {want} or newer is needed (found: {found}). Install it from https://nodejs.org/ and start again.",
         "missing.lms": "The lms command of LM Studio does not answer ({detail}). Install LM Studio, start it once, and start again.",
-        "install.list": "The first start installs into the project folder only (pinned versions, nothing system-wide):",
+        "install.list": "These are missing or differ from the pinned versions; they are installed into the project folder only (nothing system-wide):",
         "install.venv": "  - web\\.venv: a Python environment with web\\server\\requirements.txt",
         "install.harness": "  - harness\\node_modules: npm ci --ignore-scripts",
         "install.frontend": "  - web\\frontend\\node_modules: npm ci --ignore-scripts",
-        "install.ask": "Install them now? [y/N] ",
+        "install.ask": "Install them now? [Y/n] ",
         "install.no": "Nothing installed. Start again when you want to install them.",
         "install.failed": "This step failed: {cmd}",
         "build": "Building the interface (web\\frontend\\dist)...",
@@ -52,11 +53,11 @@ TEXT = {
         "warn.python": "Megjegyzés: Python {want} verzióval teszteltük; ez Python {found}. A szerver csomagjai lehet, hogy nem települnek.",
         "missing.node": "Node.js {want} vagy újabb kell (talált: {found}). Telepítsd a https://nodejs.org/ oldalról, és indítsd újra.",
         "missing.lms": "Az LM Studio lms parancsa nem válaszol ({detail}). Telepítsd az LM Studiót, indítsd el egyszer, és indítsd újra.",
-        "install.list": "Az első indítás csak a projektmappába telepít (rögzített verziók, semmi rendszerszintűt):",
+        "install.list": "Ezek hiányoznak, vagy eltérnek a rögzített verzióktól; csak a projektmappába települnek (semmi rendszerszintű):",
         "install.venv": "  - web\\.venv: Python-környezet a web\\server\\requirements.txt csomagjaival",
         "install.harness": "  - harness\\node_modules: npm ci --ignore-scripts",
         "install.frontend": "  - web\\frontend\\node_modules: npm ci --ignore-scripts",
-        "install.ask": "Telepítsem most? [i/N] ",
+        "install.ask": "Telepítsem most? [I/n] ",
         "install.no": "Nem telepítettem semmit. Indítsd újra, ha telepíteni szeretnéd.",
         "install.failed": "Ez a lépés nem sikerült: {cmd}",
         "build": "A felület buildelése (web\\frontend\\dist)...",
@@ -68,7 +69,7 @@ TEXT = {
         "server.window": "Az ablak bezárása leállítja a szervert. A webről indított mérés is leállhat vele: mérés közben ne zárd be ezt az ablakot. A Ctrl+C leállítja a szervert.",
     },
 }
-YES = {"en": ("y", "yes"), "hu": ("i", "igen", "y", "yes")}
+YES = {"en": ("", "y", "yes"), "hu": ("", "i", "igen", "y", "yes")}  # Enter installs (WEB-163)
 
 
 def say(lang: str, key: str, **kw) -> str:
@@ -146,6 +147,67 @@ def needs_install(part: dict) -> bool:
 
 def venv_python(root: Path) -> Path:
     return root / "web" / ".venv" / "Scripts" / "python.exe"
+
+
+def _norm(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def pinned_requirements(path: Path) -> dict[str, str]:
+    """`name==version` lines of a requirements file; comments and environment markers left out."""
+    pins = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.split("#", 1)[0].split(";", 1)[0].strip()
+        if "==" in line:
+            name, version = line.split("==", 1)
+            pins[_norm(name.split("[", 1)[0])] = version.strip()
+    return pins
+
+
+def npm_matches(part: dict) -> bool | None:
+    """An install made without the launcher matches when npm's own record of node_modules (.package-lock.json) has
+    every package of the lock file with its version; a package marked optional may be missing (another platform).
+    None when there is no record to compare with."""
+    record = part["folder"] / ".package-lock.json"
+    if not record.is_file():
+        return None
+    try:
+        have = json.loads(record.read_text(encoding="utf-8")).get("packages", {})
+        want = json.loads(part["pinned"].read_text(encoding="utf-8")).get("packages", {})
+    except ValueError:
+        return None
+    for path, meta in want.items():
+        if not path.startswith("node_modules/"):
+            continue
+        got = have.get(path)
+        if got is None:
+            if not meta.get("optional"):
+                return False
+        elif got.get("version") != meta.get("version"):
+            return False
+    return True
+
+
+VENV_LIST = ("import importlib.metadata as m, json; "
+             "print(json.dumps({d.metadata['Name']: d.version for d in m.distributions()}))")
+
+
+def venv_matches(part: dict, root: Path, run=subprocess.run) -> bool | None:
+    """The packages of web\\.venv against the pinned versions; None when the environment cannot be asked."""
+    py = venv_python(root)
+    if not py.is_file():
+        return None
+    try:
+        out = run([str(py), "-c", VENV_LIST], capture_output=True, text=True, timeout=120).stdout
+        have = {_norm(k): v for k, v in json.loads(out).items()}
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    return all(have.get(name) == version for name, version in pinned_requirements(part["pinned"]).items())
+
+
+def installed_matches(part: dict, root: Path, run=subprocess.run) -> bool | None:
+    """WEB-171: an existing install that matches the pinned file counts as installed."""
+    return venv_matches(part, root, run) if part["key"] == "install.venv" else npm_matches(part)
 
 
 def install_commands(part: dict, root: Path, npm: str) -> list[tuple[list[str], Path]]:
@@ -227,7 +289,14 @@ def main(argv=None, root: Path = ROOT) -> int:
         print(say(lang, "missing.lms", detail=problem))
         return 1
 
-    todo = [p for p in parts(root) if needs_install(p)]
+    todo = []
+    for p in parts(root):
+        if not needs_install(p):
+            continue
+        if installed_matches(p, root):  # installed before the launcher, the same versions: only record it
+            p["stamp"].write_text(file_hash(p["pinned"]), encoding="utf-8")
+        else:
+            todo.append(p)
     if todo:
         print(say(lang, "install.list"))
         for p in todo:
