@@ -446,7 +446,7 @@ kimeneti tokennel. A próba nyers eredményei helyben maradnak.
 | Draft modell az `lms ps` listában | Nem szerepel; csak a fő modell látszik, a költség csak a VRAM-ban jelenik meg | igazolt |
 | VRAM-többlet | Draft modell (1.5B, Q8_0): kb. +1,2 GiB. MTP be és ki: nincs különbség (a fejek valószínűleg mindkét esetben betöltődnek; következtetés) | igazolt, egy-egy méréssel |
 | Beragadás | Egy későbbi load, amely elhagyja a spekulációs mezőket, kikapcsolt állapotot kap; draft load után MTP load nem hagy draft modellt; a per-modell config mappa változatlan | igazolt |
-| Nem kompatibilis pár | Egy 1B-s Llama fő modell 1.5B-s Qwen drafttal betölt és válaszol, a `usedDraftModelKey` ki van töltve, számlálók nincsenek. A LM Studio nem utasítja el | igazolt; az SD-01-hez saját kompatibilitás-ellenőrzés kell |
+| Nem kompatibilis pár | Egy 1B-s Llama fő modell 1.5B-s Qwen drafttal betölt és válaszol, a `usedDraftModelKey` ki van töltve, számlálók nincsenek. A LM Studio nem utasítja el. Újrafuttatás 2026-12-12-én (1.2.4, runtime 2.86.1, kontrollbetöltés és 200 token): a llama.cpp runtime-naplója betöltéskor ezt írja: "the target and draft vocabs are not compatible" és "failed to initialize speculative decoding context", a betöltés mégis sikeres, a `usedDraftModelKey` minden predikciónál ki van töltve, számlálók nincsenek, a kimenetek szóról szóra egyeznek a kontrolléval, és a VRAM csak 68 MiB-tal több annál | igazolt; az SD-01-hez saját kompatibilitás-ellenőrzés kell |
 | Greedy kimenet a baseline-hoz képest | Bekapcsolt spekulációval a futások többsége 20–800 karakter után eltér; az okot nem vizsgáltuk | megfigyelt |
 
 Decode-sebesség, 3 futás mediánja (kódprompt / szintetikus prompt), mindegyik az alapértelmezett 3 maximális draft

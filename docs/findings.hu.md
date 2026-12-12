@@ -33,6 +33,11 @@ Ugyanaz a gép, 4k context, egyszeri próbafutások a LM Studio alapértelmezett
   megtakarít.
 - A beépített MTP-fejek három modellen gyorsítottak (+4% és +33% között), VRAM-többlet nélkül.
 - A spekuláció csak a loadnál kapcsolható; a REST chat végpont visszaadja a draft számlálókat.
+- Más családba tartozó draft modellt (1B-s Llama fő modell, 1.5B-s Qwen draft) nem utasít el: a runtime betöltéskor
+  nem kompatibilisnek találja a szókincseket és eldobja a draftot (a naplósora csak debug szintű), a betöltés mégis
+  sikeres, és a predikció statisztikája továbbra is megnevezi a draft modellt a `usedDraftModelKey` mezőben
+  (2026-12-12, Bionic 1.2.4). Egy eszköz nem tekintheti a `usedDraftModelKey` mezőt annak bizonyítékának, hogy a
+  spekuláció fut; ezt csak a draft számlálók mutatják.
 
 ## Agent-feladatok, az M1 készlet első élő futása, 2026-11-27
 
