@@ -5,7 +5,7 @@
 Annak a szkriptnek a terve, amely a [követelményeket](requirements.hu.md) és a tesztekhez vezető kapcsolataikat
 ellenőrzi (roadmap 25. feladat). A szkript követelményei a követelmények 14. pontjában a TR-01 – TR-12.
 
-**Tervverzió:** 0.3 (2026-12-12). **Állapot:** elkészült: `tools/check_requirements.py`.
+**Tervverzió:** 0.5 (2026-12-12). **Állapot:** elkészült: `tools/check_requirements.py`.
 
 ## 1. Mit ellenőriz
 
@@ -16,13 +16,13 @@ Az egyetlen forrás a követelménydokumentum marad. Nincs adatbázis és nincs 
 |---|---|---|
 | Azonosító | ID vagy Azonosító oszlop | prefix és szám, például WEB-12; soha nem használható újra |
 | Életciklus | a követelmény szövegének eleje | él (nincs jelölés) vagy visszavont ("Visszavonva <dátum>", az angolban "Withdrawn on <date>: <reason>") |
-| Ellenőrzés | Ellenőrzés oszlop | `test`, `live`, `review`, `measurement`, magyarul `teszt`, `átnézés`, `élő`, `mérés` is; több érték vesszővel |
+| Ellenőrzés | Ellenőrzés oszlop | `test`, `live`, `review`, `measurement`, a magyar dokumentumban is ezek; több érték vesszővel |
 | Megvalósítás | Állapot oszlop | ✅ 🧪 🟡 ⚪ —, a követelmények szerinti jelentéssel |
 | Tesztkapcsolat | egy tesztfájl megnevezi az azonosítót | egy azonosító, tartomány, például "WEB-54 to WEB-56", vagy tesztnév, például `test_web_64_...` |
 
 Sort soha nem törlünk. A már nem szükséges követelmény visszavont lesz, és megtartja az azonosítóját.
 
-Tesztfájlnak a `tests/` és a `web/tests/` Python fájljai, valamint a `web/frontend/` alatti `*.test.*`, `*.spec.*` és
+Tesztfájlnak a `tests/` és a `web/tests/` Python fájljai, valamint a `web/frontend/` és a `harness/` alatti `*.test.*`, `*.spec.*` és
 `e2e/` fájlok számítanak. A forrásfájlban lévő említés nem számít. Csak a követelményekben használt prefixeket
 olvassa, így a "SHA-256" nem hivatkozás, az elgépelt prefixet viszont nem veszi észre. A tartomány lefedi a benne lévő
 számokat; hivatkozásként csak a két végét ellenőrzi.
@@ -95,7 +95,7 @@ A szkript első futása ezeket találta, és ugyanez a változtatás javította 
 - WEB-170: egy escape nélküli `|` elcsúsztatta a sor celláit (escape-elve);
 - egy tesztkomment a visszavont WEB-95-öt nevezte meg (átfogalmazva);
 - WEB-33, WEB-152 és WEB-153: lefedte őket egy teszt, amely nem nevezte meg őket (azonosító pótolva);
-- CR-04: `test` ellenőrzés automatikus teszt nélkül (átnézésre módosítva).
+- CR-04: `test` ellenőrzés automatikus teszt nélkül (`review`-ra módosítva).
 
 Hiba nem maradt. Az Ellenőrzés oszlop nélküli sorok a roadmap 26. feladatáig figyelmeztetések maradnak.
 
@@ -106,5 +106,7 @@ Hiba nem maradt. Az Ellenőrzés oszlop nélküli sorok a roadmap 26. feladatái
 | 0.1 | 2026-12-12 | Első terv |
 | 0.2 | 2026-12-12 | A tesztnév is kapcsolat; a magyar `átnézés` a `review`; a prefixek és tartományok olvasása |
 | 0.3 | 2026-12-12 | Mikor kell futtatni az ellenőrzést |
+| 0.4 | 2026-12-12 | A harness tesztjeit is olvassa |
+| 0.5 | 2026-12-12 | Az ellenőrzés értékei mindkét nyelven angolok |
 
 Egy szabály, érték vagy parancs változása itt és a szkriptben is emeli a verziót, ugyanabban a commitban.

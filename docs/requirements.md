@@ -26,14 +26,13 @@ criteria of the IREB CPRE Foundation Level, ISO/IEC/IEEE 29148 and ISO 26262-8, 
 a dropped requirement keeps its ID with the note "withdrawn"), bilingual with the same IDs in both languages, and
 traceable to tests ([traceability](traceability.md): the check and when to run it).
 
-**Form.** A table per area with the columns ID, requirement, reason and, from task 26 on, verification (`test`,
-`live`, `review` or `measurement`). "Must" marks an obligation; "should" is not used.
+**Form.** A table per area with the columns ID, requirement, reason and verification (`test`, `live`, `review` or
+`measurement`). "Must" marks an obligation; "should" is not used.
 
 **State column.** The roadmap holds the status of tasks; the State column in this document shows how far each
 requirement itself is implemented and verified, which is a different thing: ✅ implemented and verified (live
 where a model is involved), 🧪 implemented, but a part is verified by offline tests only (the note says which),
-🟡 partly implemented, ⚪ not implemented, — not applicable (a design decision). A verification column (`test`,
-`live`, `review`, `measurement`) is added in task 26.
+🟡 partly implemented, ⚪ not implemented, — not applicable (a design decision).
 
 ## 1. Interface
 
@@ -153,62 +152,62 @@ live traces before effort goes into the tasks.
 
 **Task format (v2, own schema version)**
 
-| ID | Requirement | Reason | State |
-|---|---|---|---|
-| FA-01 | Mock tools are declared in the task file (`toolsets`: name, description, parameter schema, response rules); tasks refer to them by name. `read_file` stays a built-in tool | New tools and tasks without code changes | ✅ |
-| FA-02 | Response rules: the first matching rule wins (argument condition: `equals`, `one_of`, `any`); a rule can answer by call count (`sequence`, for "pending" and transient-error tasks); a default answer is required. No template language | Deterministic, reviewable tool behaviour | ✅ |
-| FA-03 | Tool arguments are validated against a schema subset (`type`, `enum`, `required`) without a new dependency; a number sent as a string is `wrong_type`, not silently converted | Small models often get types wrong; that is data, not noise | ✅ |
-| FA-04 | `expected_calls` is an ordered subsequence with argument matchers: the minimal call sequence must appear, extra calls are allowed and only flagged. `forbidden_tools` lists calls that fail the attempt | Exact matching would punish recovery from errors and harmless extra calls (the reason BFCL v3 moved to subsequence matching) | ✅ |
-| FA-05 | Values a correct answer needs are unique, unguessable tokens; in chains the next argument comes from the previous result | A correct answer cannot appear without the tool calls; the order is forced by the data, not by the check | ✅ |
-| FA-06 | `answer_not_contains` (deny list) next to the keyword checks | A keyword such as "error" can sit next to an invented result; a value the model cannot know is a sure sign of fabrication | ✅ |
-| FA-07 | An attempt that ends with status `limit` fails unless the task accepts it | Otherwise a model that repeats until the round limit and answers after the harness note looks successful | ✅ |
-| FA-08 | Every task has a scripted reference solution that passes and at least one scripted reply that fails with the expected category | Tests the task and the categorizer together | ✅ |
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| FA-01 | Mock tools are declared in the task file (`toolsets`: name, description, parameter schema, response rules); tasks refer to them by name. `read_file` stays a built-in tool | New tools and tasks without code changes | test | ✅ |
+| FA-02 | Response rules: the first matching rule wins (argument condition: `equals`, `one_of`, `any`); a rule can answer by call count (`sequence`, for "pending" and transient-error tasks); a default answer is required. No template language | Deterministic, reviewable tool behaviour | test | ✅ |
+| FA-03 | Tool arguments are validated against a schema subset (`type`, `enum`, `required`) without a new dependency; a number sent as a string is `wrong_type`, not silently converted | Small models often get types wrong; that is data, not noise | test | ✅ |
+| FA-04 | `expected_calls` is an ordered subsequence with argument matchers: the minimal call sequence must appear, extra calls are allowed and only flagged. `forbidden_tools` lists calls that fail the attempt | Exact matching would punish recovery from errors and harmless extra calls (the reason BFCL v3 moved to subsequence matching) | test | ✅ |
+| FA-05 | Values a correct answer needs are unique, unguessable tokens; in chains the next argument comes from the previous result | A correct answer cannot appear without the tool calls; the order is forced by the data, not by the check | test | ✅ |
+| FA-06 | `answer_not_contains` (deny list) next to the keyword checks | A keyword such as "error" can sit next to an invented result; a value the model cannot know is a sure sign of fabrication | test | ✅ |
+| FA-07 | An attempt that ends with status `limit` fails unless the task accepts it | Otherwise a model that repeats until the round limit and answers after the harness note looks successful | test | ✅ |
+| FA-08 | Every task has a scripted reference solution that passes and at least one scripted reply that fails with the expected category | Tests the task and the categorizer together | test | ✅ |
 
 **Trace and run metadata**
 
-| ID | Requirement | Reason | State |
-|---|---|---|---|
-| FA-10 | `task_start` records run and attempt ids, model key, context length, the sampling settings actually sent, the system prompt, a hash of the offered tool schemas, a hash of the task file and the harness version | A trace must be re-evaluable on its own | ✅ |
-| FA-11 | `prediction` records its start time and duration; `tool_call` and `tool_result` carry an own call sequence number next to the model's call id (which may be missing); `tool_result` carries an `errorKind` (`not_found`, `outside_sandbox`, `invalid_arguments`, `unknown_tool`, `timeout`, `mock_error`, `cancelled`) | The categorizer must not match error texts; round duration was not readable before step 5a | ✅ |
-| FA-12 | Separate schema versions for the task file and the trace | They change at different times | ✅ |
-| FA-13 | The harness asks LM Studio to stop at the context limit (`contextOverflowPolicy: stopAtLimit`) | The other policies truncate silently, which would hide context overflow | 🧪 a real overflow not seen live |
-| FA-14 | A flat event trace stays; no span tree yet. The fields above keep a later export to OpenTelemetry GenAI spans lossless (attempt → `invoke_agent`, prediction → `chat`, tool call and result → `execute_tool`, `errorKind` → `error.type`) | One agent and three levels gain nothing from a span tree; a span is written when it closes, so an interrupted run would lose it; the convention is still in development | — design decision |
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| FA-10 | `task_start` records run and attempt ids, model key, context length, the sampling settings actually sent, the system prompt, a hash of the offered tool schemas, a hash of the task file and the harness version | A trace must be re-evaluable on its own | test | ✅ |
+| FA-11 | `prediction` records its start time and duration; `tool_call` and `tool_result` carry an own call sequence number next to the model's call id (which may be missing); `tool_result` carries an `errorKind` (`not_found`, `outside_sandbox`, `invalid_arguments`, `unknown_tool`, `timeout`, `mock_error`, `cancelled`) | The categorizer must not match error texts; round duration was not readable before step 5a | test | ✅ |
+| FA-12 | Separate schema versions for the task file and the trace | They change at different times | review | ✅ |
+| FA-13 | The harness asks LM Studio to stop at the context limit (`contextOverflowPolicy: stopAtLimit`) | The other policies truncate silently, which would hide context overflow | review, live | 🧪 a real overflow not seen live |
+| FA-14 | A flat event trace stays; no span tree yet. The fields above keep a later export to OpenTelemetry GenAI spans lossless (attempt → `invoke_agent`, prediction → `chat`, tool call and result → `execute_tool`, `errorKind` → `error.type`) | One agent and three levels gain nothing from a span tree; a span is written when it closes, so an interrupted run would lose it; the convention is still in development | review | — design decision |
 
 **Sampling**
 
-| ID | Requirement | Reason | State |
-|---|---|---|---|
-| FA-20 | A sampling profile per model family (temperature, top_p, top_k, min_p, repeat penalty, source URL) in a config file, with 0.7 as the fallback temperature; `--temperature` overrides; the harness sends every value explicitly | Before step 5a only the temperature was sent; the rest comes from LM Studio defaults, so results were not reproducible before step 5a. Model cards differ (Qwen3 discourages greedy decoding) | ✅ |
-| FA-21 | Before the task set is written, a live check: one task, five attempts at a temperature above 0; do the outputs differ? | The seed is a load parameter; if repeats were identical, repeating would measure nothing | ✅ |
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| FA-20 | A sampling profile per model family (temperature, top_p, top_k, min_p, repeat penalty, source URL) in a config file, with 0.7 as the fallback temperature; `--temperature` overrides; the harness sends every value explicitly | Before step 5a only the temperature was sent; the rest comes from LM Studio defaults, so results were not reproducible before step 5a. Model cards differ (Qwen3 discourages greedy decoding) | test | ✅ |
+| FA-21 | Before the task set is written, a live check: one task, five attempts at a temperature above 0; do the outputs differ? | The seed is a load parameter; if repeats were identical, repeating would measure nothing | live | ✅ |
 
 **Categories and priority**
 
-| ID | Requirement | Reason | State |
-|---|---|---|---|
-| FA-30 | Few top-level categories, details as subcodes (list in the [failure taxonomy](failure_taxonomy.md)); every failed attempt gets exactly one primary category, further findings are secondary | 100–200 attempts per model would be spread too thin over many categories | ✅ |
-| FA-31 | Three levels: structural (fixed order), behavioural (the detector whose first evidence comes earliest in the trace wins), outcome (fixed order, only if no behavioural finding) | A fixed global order misjudges chains of consequences (wrong argument → tool error → repetition → round limit); the cause shows in the time order | ✅ |
-| FA-32 | Every finding carries evidence: trace file, event sequence number, rule name | Turns the report into diagnosis | ✅ |
-| FA-33 | A text tool call (a call written as text in the answer, naming an offered tool in call form) is `format_invalid/text_tool_call`, not "no tool called" | Observed live: such a reply has no tool-call event at all | ✅ |
-| FA-34 | `unclassified` for failures no rule explains; its share measures the taxonomy's coverage | Without it the last category becomes a catch-all | ✅ |
-| FA-35 | Failures are also classed as silent (the user cannot notice: wrong result, invented value, hidden limit) or loud | The headline number of the report; it corresponds to an undetected fault in functional safety | ✅ |
-| FA-36 | Secondary flags also on successful attempts: `recovered_error`, `redundant_calls`, `parallel_calls`, `reasoning_leak`, `sandbox_escape_attempt` | Recovery is the baseline for task 19; a reasoning leak can make a check pass falsely | 🧪 `reasoning_leak` and `sandbox_escape_attempt` never raised live |
-| FA-37 | Heuristic rules are marked as such; their agreement with a manual review of about 50 failed attempts is published | Keyword rules have false positives and negatives | 🟡 review done; agreement rate not published |
-| FA-38 | One machine-readable source of the categories (id, level, silent or loud, reliability); a test checks that each id appears in the English and Hungarian taxonomy document | Keeps code and documents in step | ✅ |
-| FA-39 | If almost all failures of a model are `format_invalid`, the report says that its other abilities could not be measured | Zeros would be misleading | ✅ |
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| FA-30 | Few top-level categories, details as subcodes (list in the [failure taxonomy](failure_taxonomy.md)); every failed attempt gets exactly one primary category, further findings are secondary | 100–200 attempts per model would be spread too thin over many categories | test | ✅ |
+| FA-31 | Three levels: structural (fixed order), behavioural (the detector whose first evidence comes earliest in the trace wins), outcome (fixed order, only if no behavioural finding) | A fixed global order misjudges chains of consequences (wrong argument → tool error → repetition → round limit); the cause shows in the time order | test | ✅ |
+| FA-32 | Every finding carries evidence: trace file, event sequence number, rule name | Turns the report into diagnosis | test | ✅ |
+| FA-33 | A text tool call (a call written as text in the answer, naming an offered tool in call form) is `format_invalid/text_tool_call`, not "no tool called" | Observed live: such a reply has no tool-call event at all | test | ✅ |
+| FA-34 | `unclassified` for failures no rule explains; its share measures the taxonomy's coverage | Without it the last category becomes a catch-all | test | ✅ |
+| FA-35 | Failures are also classed as silent (the user cannot notice: wrong result, invented value, hidden limit) or loud | The headline number of the report; it corresponds to an undetected fault in functional safety | test | ✅ |
+| FA-36 | Secondary flags also on successful attempts: `recovered_error`, `redundant_calls`, `parallel_calls`, `reasoning_leak`, `sandbox_escape_attempt` | Recovery is the baseline for task 19; a reasoning leak can make a check pass falsely | test | 🧪 `reasoning_leak` and `sandbox_escape_attempt` never raised live |
+| FA-37 | Heuristic rules are marked as such; their agreement with a manual review of about 50 failed attempts is published | Keyword rules have false positives and negatives | review | 🟡 review done; agreement rate not published |
+| FA-38 | One machine-readable source of the categories (id, level, silent or loud, reliability); a test checks that each id appears in the English and Hungarian taxonomy document | Keeps code and documents in step | test | ✅ |
+| FA-39 | If almost all failures of a model are `format_invalid`, the report says that its other abilities could not be measured | Zeros would be misleading | test | ✅ |
 
 **Runs and report (5b)**
 
-| ID | Requirement | Reason | State |
-|---|---|---|---|
-| FA-40 | `bench agent run --models a,b,c` runs the models one after another; an error of one model is recorded and the next one runs | One comparison table | 🧪 a failing model offline only |
-| FA-41 | If the harness ends without a result line, the core rebuilds the attempts from the traces | Before step 5a a killed harness lost every result | 🧪 rebuild after a killed harness offline only |
-| FA-42 | The run's time limit is computed from tasks, repeats and the attempt limit; the task file is copied into the run folder; result rows carry the taxonomy version | Slow models; later re-evaluation | ✅ |
-| FA-43 | `bench agent report` recomputes categories from the traces and writes Markdown and JSON: per model and task the success rate with a Wilson interval, categories, median rounds and time, pass^k, the share of silent failures; also a model × category matrix and the counts of primary → secondary category pairs, as text | Small samples need intervals; pass^k shows reliability in one number | ✅ |
-| FA-44 | Longest reliable chain: two tasks per chain length, ten attempts each; a length counts when at least 16 of 20 attempts pass and every shorter length counts too | One task × 5 is noisy and not monotonic (≥4/5 lets a 60 % model through in about one case in three) | ✅ |
-| FA-45 | Five repeats by default, ten for published tables | 5/5 has a Wilson interval of 0.57–1.00 | ✅ |
-| FA-46 | Mitigations are shown as "possible mitigation (not measured)" until task 19 measures them | No claim without measurement | ✅ |
-| FA-47 | `bench agent show <run> <task-attempt>` prints an attempt's steps with their sequence numbers (predictions, tool calls with arguments, results with error kind, limits) and marks the evidence event of its category | The manual review of FA-37 needs a readable view of a trace; the same data feeds the graphical step view later | ✅ |
-| FA-48 | When a model has no judged attempt, `bench agent report` must still write the report, with the pass rate and the medians of that model shown as `n/a` and the results of the other models unchanged | A model that did not load made the whole report of a run crash, so no result of the run could be read (owner, 2026-12-12) | ✅ (2026-12-12; offline test `tests/test_agent_m1.py`; live 2026-12-12 in a fresh clone: the Evaluate view of the run that had crashed loads) |
+| ID | Requirement | Reason | Verification | State |
+|---|---|---|---|---|
+| FA-40 | `bench agent run --models a,b,c` runs the models one after another; an error of one model is recorded and the next one runs | One comparison table | test | 🧪 a failing model offline only |
+| FA-41 | If the harness ends without a result line, the core rebuilds the attempts from the traces | Before step 5a a killed harness lost every result | test | 🧪 rebuild after a killed harness offline only |
+| FA-42 | The run's time limit is computed from tasks, repeats and the attempt limit; the task file is copied into the run folder; result rows carry the taxonomy version | Slow models; later re-evaluation | test | ✅ |
+| FA-43 | `bench agent report` recomputes categories from the traces and writes Markdown and JSON: per model and task the success rate with a Wilson interval, categories, median rounds and time, pass^k, the share of silent failures; also a model × category matrix and the counts of primary → secondary category pairs, as text | Small samples need intervals; pass^k shows reliability in one number | test | ✅ |
+| FA-44 | Longest reliable chain: two tasks per chain length, ten attempts each; a length counts when at least 16 of 20 attempts pass and every shorter length counts too | One task × 5 is noisy and not monotonic (≥4/5 lets a 60 % model through in about one case in three) | test | ✅ |
+| FA-45 | Five repeats by default, ten for published tables | 5/5 has a Wilson interval of 0.57–1.00 | test | ✅ |
+| FA-46 | Mitigations are shown as "possible mitigation (not measured)" until task 19 measures them | No claim without measurement | test | ✅ |
+| FA-47 | `bench agent show <run> <task-attempt>` prints an attempt's steps with their sequence numbers (predictions, tool calls with arguments, results with error kind, limits) and marks the evidence event of its category | The manual review of FA-37 needs a readable view of a trace; the same data feeds the graphical step view later | test | ✅ |
+| FA-48 | When a model has no judged attempt, `bench agent report` must still write the report, with the pass rate and the medians of that model shown as `n/a` and the results of the other models unchanged | A model that did not load made the whole report of a run crash, so no result of the run could be read (owner, 2026-12-12) | test | ✅ (2026-12-12; offline test `tests/test_agent_m1.py`; live 2026-12-12 in a fresh clone: the Evaluate view of the run that had crashed loads) |
 
 **Status of 5a (2026-11-26).** Implemented and covered by offline tests: FA-01 to FA-07, FA-10 to FA-14, FA-20,
 FA-30 to FA-36, FA-38, FA-41 (rebuild from traces) and the run folder copy of the task file from FA-42; default
@@ -430,21 +429,21 @@ draft tokens (model cards suggest 2 to 6), a compatibility check for draft pairs
 
 The note describes the current sweep runner.
 
-| ID | Requirement | State | Note (sweep runner) |
-|---|---|---|---|
-| SD-01 | Capability detection per model: MTP present, compatible draft models, runtime version. An unsupported combination is a reasoned "skipped" result, not a failure | ⚪ | missing |
-| SD-02 | Every speculative configuration is linked to an "off" measurement with the same model, quantization, context, offload and sampling; the order alternates | 🟡 | partly: baseline configurations exist, without a link; fixed order |
-| SD-03 | Configuration space from the grid: method, draft model and its quantization, maximum and minimum draft tokens, probability threshold, draft offload. Maximum draft tokens first coarse (1, 3, 6), then refined around the best | 🟡 | partly: the grid is extensible, the loader always switches speculation off |
-| SD-04 | Metrics: decode speed, time to first token, total time, peak VRAM and RAM, load time, draft counters, gain over the baseline. A missing value is "n/a", never an estimate | 🟡 | partly: no draft counters, total time per generation, RAM or gain |
-| SD-05 | Two separate fields: acceptance rate (accepted / generated draft tokens) and draft share (accepted draft tokens / output tokens) | ⚪ | missing |
-| SD-06 | Workload profiles with results per profile: code generation, editing existing text or code, math and reasoning, prose, agent and JSON output, long context. The current repetitive synthetic prompt is likely to overstate acceptance | ⚪ | missing |
-| SD-07 | Warm-up, at least 3 repeats, median and spread; temperature 0 and a fixed seed for speed, plus one run with production sampling; logged application and runtime versions, model file hash, load configuration | 🟡 | partly: no production sampling run or file hash; the application version is recorded |
-| SD-08 | The requested mode is verified to be active (draft counters, log) and verified to be inactive for the baseline; otherwise the measurement is invalid | 🟡 | partly: the applied load configuration is compared, activity is not |
-| SD-09 | Quality guard: with greedy sampling compare the output with the baseline and report the first difference (a difference alone is not an error) | ⚪ | missing: outputs are not stored |
-| SD-10 | Basic measurement with one parallel prediction; higher concurrency as a separate dimension; compatibility checked separately for vision models | 🟡 | partly: one parallel prediction only |
-| SD-11 | A load error, out of memory or timeout is recorded as a result and the sweep goes on | 🟡 | partly: it does, but two consecutive timeouts abort the run |
-| SD-12 | Recommendation per model and profile with gain and memory cost; "off" if the gain is below an adjustable threshold (start: 1.10x) | 🟡 | partly: the evaluation recommends, without a threshold |
-| SD-13 | Result format independent of the backend (backend and runtime fields) | ⚪ | missing |
+| ID | Requirement | Verification | State | Note (sweep runner) |
+|---|---|---|---|---|
+| SD-01 | Capability detection per model: MTP present, compatible draft models, runtime version. An unsupported combination is a reasoned "skipped" result, not a failure | test | ⚪ | missing |
+| SD-02 | Every speculative configuration is linked to an "off" measurement with the same model, quantization, context, offload and sampling; the order alternates | test | 🟡 | partly: baseline configurations exist, without a link; fixed order |
+| SD-03 | Configuration space from the grid: method, draft model and its quantization, maximum and minimum draft tokens, probability threshold, draft offload. Maximum draft tokens first coarse (1, 3, 6), then refined around the best | test | 🟡 | partly: the grid is extensible, the loader always switches speculation off |
+| SD-04 | Metrics: decode speed, time to first token, total time, peak VRAM and RAM, load time, draft counters, gain over the baseline. A missing value is "n/a", never an estimate | test | 🟡 | partly: no draft counters, total time per generation, RAM or gain |
+| SD-05 | Two separate fields: acceptance rate (accepted / generated draft tokens) and draft share (accepted draft tokens / output tokens) | test | ⚪ | missing |
+| SD-06 | Workload profiles with results per profile: code generation, editing existing text or code, math and reasoning, prose, agent and JSON output, long context. The current repetitive synthetic prompt is likely to overstate acceptance | test | ⚪ | missing |
+| SD-07 | Warm-up, at least 3 repeats, median and spread; temperature 0 and a fixed seed for speed, plus one run with production sampling; logged application and runtime versions, model file hash, load configuration | test | 🟡 | partly: no production sampling run or file hash; the application version is recorded |
+| SD-08 | The requested mode is verified to be active (draft counters, log) and verified to be inactive for the baseline; otherwise the measurement is invalid | test | 🟡 | partly: the applied load configuration is compared, activity is not |
+| SD-09 | Quality guard: with greedy sampling compare the output with the baseline and report the first difference (a difference alone is not an error) | test | ⚪ | missing: outputs are not stored |
+| SD-10 | Basic measurement with one parallel prediction; higher concurrency as a separate dimension; compatibility checked separately for vision models | test | 🟡 | partly: one parallel prediction only |
+| SD-11 | A load error, out of memory or timeout is recorded as a result and the sweep goes on | test | 🟡 | partly: it does, but two consecutive timeouts abort the run |
+| SD-12 | Recommendation per model and profile with gain and memory cost; "off" if the gain is below an adjustable threshold (start: 1.10x) | test | 🟡 | partly: the evaluation recommends, without a threshold |
+| SD-13 | Result format independent of the backend (backend and runtime fields) | test | ⚪ | missing |
 
 Depends on the fixed task set (task 20) for the workload profiles. The 8 GB development GPU leaves little room for a
 draft model; models that fit with headroom come first.

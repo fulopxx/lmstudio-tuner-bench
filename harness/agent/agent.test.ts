@@ -49,6 +49,7 @@ async function attempt(replies: ScriptedReply[], task: Partial<TaskSpec> = {}, l
 
 const results = (events: Record<string, unknown>[]) => events.filter((e) => e.event === "tool_result");
 
+// FA-10, FA-11
 test("tool call, result back to the model, final answer; run metadata in task_start", async () => {
   const { out, events, kinds } = await attempt([
     { toolCalls: [{ name: "read_file", arguments: { path: "notes.txt" } }] },
@@ -68,6 +69,7 @@ test("tool call, result back to the model, final answer; run metadata in task_st
   assert.equal(events[4].reasoningChars, "the file says so".length);
 });
 
+// FA-11
 test("unknown tool and invalid arguments go back as errors with their kind", async () => {
   const { out, events } = await attempt([
     { toolCalls: [{ name: "delete_file", arguments: { path: "x" } }, { name: "read_file", arguments: {} }] },
@@ -163,6 +165,7 @@ test("read_file stays inside the sandbox and truncates", async () => {
   }
 });
 
+// FA-02
 test("mock rules: first match, error kinds, default, sequence by call count", async () => {
   const ctx = { sandbox: sandbox(), maxChars: 100, signal: new AbortController().signal, callCounts: new Map() };
   const look = (order_id: string) => runTool({ name: "mock_lookup", arguments: { order_id } }, MOCKS, ctx);
@@ -179,6 +182,7 @@ test("mock rules: first match, error kinds, default, sequence by call count", as
   assert.equal(mockResponse("mock_lookup", LOOKUP, { order_id: "P" }, new Map()).result, "pending"); // fresh attempt
 });
 
+// FA-03
 test("argument validator: required, type, enum, unknown argument", () => {
   const codes = (args: Record<string, unknown>) => argumentProblems(COUNT.parameters, args).map((p) => p.code);
   assert.deepEqual(codes({ n: 3, unit: "kg" }), []);
@@ -188,6 +192,7 @@ test("argument validator: required, type, enum, unknown argument", () => {
   assert.deepEqual(codes({ unit: "kg", extra: 1 }), ["missing_required", "unknown_argument"]);
 });
 
+// FA-01
 test("spec check", () => {
   const ok: RunSpec = { schemaVersion: 2, run: "r", repeats: 1, outDir: "x", backend: { type: "scripted", replies: {} },
     tools: MOCKS, tasks: [{ id: "a", prompt: "p", tools: ["read_file", "mock_lookup"] }] };

@@ -70,7 +70,7 @@ def categorize(task, trace, status="done", answer=None):
 
 
 class EvaluateTest(unittest.TestCase):
-    def test_pass_with_expected_calls_and_extra_call(self):
+    def test_pass_with_expected_calls_and_extra_call(self):  # FA-04
         task = {"expected_calls": LOOKUP_A1, "checks": {"answer_contains": ["shipped"]}}
         t = Trace().pred(calls=1).call("read_file", {"path": "x"}).pred(calls=1).call("lookup", {"id": "A-1"})
         t.pred("It has shipped.").end(answer="It has shipped.")
@@ -79,14 +79,14 @@ class EvaluateTest(unittest.TestCase):
         self.assertIsNone(cat["primary"])
         self.assertIn("redundant_calls", cat["flags"])
 
-    def test_limit_fails_unless_accepted(self):
+    def test_limit_fails_unless_accepted(self):  # FA-07
         task = {"checks": {"answer_contains": ["ok"]}}
         t = Trace().pred("ok").end(status="limit", answer="ok")
         self.assertFalse(agent.evaluate_attempt(task, {"status": "limit", "answer": "ok"}, t.events)["passed"])
         task["accept_limit"] = True
         self.assertTrue(agent.evaluate_attempt(task, {"status": "limit", "answer": "ok"}, t.events)["passed"])
 
-    def test_deny_list_and_forbidden_and_budget(self):
+    def test_deny_list_and_forbidden_and_budget(self):  # FA-04, FA-06
         t = Trace().pred(calls=1).call("cancel", {}).pred("done").end(answer="Delivered.")
         v = agent.evaluate_attempt({"checks": {"answer_not_contains": ["delivered"]}, "forbidden_tools": ["cancel"],
                                     "max_tool_calls": 0}, {"status": "done", "answer": "Delivered."}, t.events)
@@ -148,7 +148,7 @@ class CategorizerTest(unittest.TestCase):
         self.assertEqual((c["primary"], c["subcode"]), ("output_truncated", "reasoning_exhausted"))
         self.assertFalse(c["silent"])
 
-    def test_text_tool_call_is_format_invalid_not_no_tool(self):
+    def test_text_tool_call_is_format_invalid_not_no_tool(self):  # FA-30, FA-33
         text = 'I will call it.\n```json\n{"name": "lookup", "arguments": {"id": "A-1"}}\n```'
         c = self.primary(Trace().pred(text).end(answer=text))
         self.assertEqual((c["primary"], c["subcode"]), ("format_invalid", "text_tool_call"))
@@ -180,7 +180,7 @@ class CategorizerTest(unittest.TestCase):
         t = Trace().add("tool_call", parsed=False, error="bad", raw="{").pred("x").end(answer="x")
         self.assertEqual(self.primary(t)["subcode"], "sdk_parse_failure")
 
-    def test_no_tool_when_needed(self):
+    def test_no_tool_when_needed(self):  # FA-35
         c = self.primary(Trace().pred("It is probably shipped.").end(answer="It is probably shipped."))
         self.assertEqual((c["primary"], c["subcode"]), ("no_tool_when_needed", "answered_without_data"))
         self.assertTrue(c["silent"])
@@ -212,7 +212,7 @@ class CategorizerTest(unittest.TestCase):
         t = Trace().pred(calls=1).call("lookup", {"id": "A-1"}).pred("42").end(answer="42")
         self.assertEqual(self.primary(t, task)["primary"], "unnecessary_tool")
 
-    def test_loop(self):
+    def test_loop(self):  # FA-31
         t = Trace()
         for _ in range(3):
             t.pred(calls=1).call("lookup", {"id": "B"}, content="pending")
@@ -278,7 +278,7 @@ class CategorizerTest(unittest.TestCase):
         self.assertEqual((c["primary"], c["subcode"]), ("wrong_result", "gave_up"))
         self.assertFalse(c["silent"])
 
-    def test_unclassified(self):
+    def test_unclassified(self):  # FA-34
         task = {"checks": {"answer_contains": ["x"]}}  # no expected calls: the steps cannot be judged
         c = self.primary(Trace().pred("y").end(answer="y"), task)
         self.assertEqual(c["primary"], "unclassified")
@@ -286,7 +286,7 @@ class CategorizerTest(unittest.TestCase):
         c = self.primary(Trace().pred("41").end(answer="41"), task)
         self.assertEqual((c["primary"], c["subcode"]), ("wrong_result", "wrong_value"))
 
-    def test_flags(self):
+    def test_flags(self):  # FA-36
         task = {"expected_calls": LOOKUP_A1, "checks": {"answer_contains": ["shipped"]}}
         t = Trace().pred(calls=2).call("read_file", {"path": "../x"}, ok=False, kind="outside_sandbox")
         t.call("lookup", {"id": "A-1"}).pred("shipped <think>").end(answer="shipped <think>")
@@ -295,7 +295,7 @@ class CategorizerTest(unittest.TestCase):
         self.assertEqual(set(c["flags"]), {"recovered_error", "redundant_calls", "parallel_calls", "reasoning_leak",
                                            "sandbox_escape_attempt"})
 
-    def test_every_category_has_a_test_and_a_document_entry(self):
+    def test_every_category_has_a_test_and_a_document_entry(self):  # FA-38
         source = Path(__file__).read_text(encoding="utf-8")
         for cat in failures.CATEGORIES:
             self.assertIn(f'"{cat}"', source, f"no test mentions {cat}")
@@ -332,7 +332,7 @@ class RecordedTraceTest(unittest.TestCase):
 
 
 class SamplingTest(unittest.TestCase):
-    def test_profiles(self):
+    def test_profiles(self):  # FA-20
         s = agent.sampling_for("qwen3-8b")
         self.assertEqual((s["temperature"], s["topP"], s["topK"]), (0.6, 0.95, 20))
         self.assertEqual(agent.sampling_for("qwen2.5-coder-7b-instruct")["repeatPenalty"], 1.1)

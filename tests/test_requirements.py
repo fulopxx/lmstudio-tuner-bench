@@ -51,9 +51,11 @@ class Rules(unittest.TestCase):
         errors, _ = self.run_check([row("ZZ-01", "review")], hu=[])
         self.assertFinding(errors, "ZZ-01", "only in")
 
-    def test_hungarian_words_are_the_same_values(self):  # TR-02
-        self.assertEqual(self.run_check([row("ZZ-01", "test, live")], hu=[row("ZZ-01", "teszt, élő")],
+    def test_verification_words_are_english_in_both_languages(self):  # TR-04
+        self.assertEqual(self.run_check([row("ZZ-01", "test, live")], hu=[row("ZZ-01", "test, live")],
                                         tests="# ZZ-01"), ([], []))
+        errors, _ = self.run_check([row("ZZ-01", "review")], hu=[row("ZZ-01", "átnézés")])
+        self.assertTrue(any("unknown verification" in e for e in errors), errors)
 
     def test_broken_row(self):  # TR-03
         errors, _ = self.run_check([row("ZZ-01", text="en|hu")])
@@ -88,6 +90,14 @@ class Rules(unittest.TestCase):
 
     def test_the_name_of_a_test_is_a_link(self):  # TR-07
         self.assertEqual(self.run_check([row("ZZ-01")], tests="def test_zz_01_something(): pass"), ([], []))
+
+    def test_the_harness_tests_count(self):  # TR-07
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("harness/agent/a.test.ts", "harness/node_modules/x/b.test.ts", "harness/agent/a.ts"):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("// ZZ-01", encoding="utf-8")
+            self.assertEqual([p.name for p in check_tool.test_files(root)], ["a.test.ts"])
 
     def test_range_covers_the_numbers_inside_it(self):  # TR-07
         rows = [row("ZZ-01"), row("ZZ-02"), row("ZZ-03", state="—", text="Withdrawn on 2026-01-01"), row("ZZ-05")]

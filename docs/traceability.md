@@ -5,7 +5,7 @@
 Design of the script that checks the [requirements](requirements.md) and their links to the tests (roadmap task 25).
 Its requirements are TR-01 to TR-12 in section 14 of the requirements.
 
-**Design version:** 0.3 (2026-12-12). **State:** built: `tools/check_requirements.py`.
+**Design version:** 0.5 (2026-12-12). **State:** built: `tools/check_requirements.py`.
 
 ## 1. What is checked
 
@@ -16,14 +16,14 @@ The requirements document stays the only source. There is no database and no sec
 |---|---|---|
 | Identifier | column ID | prefix and number, for example WEB-12; never reused |
 | Lifecycle | start of the requirement text | active (no mark) or withdrawn ("Withdrawn on <date>: <reason>", in Hungarian "Visszavonva <date>") |
-| Verification | column Verification | `test`, `live`, `review`, `measurement`; several separated by commas. The Hungarian document also uses `teszt`, `átnézés`, `élő` and `mérés` |
+| Verification | column Verification | `test`, `live`, `review`, `measurement`; several separated by commas, the same words in the Hungarian document |
 | Implementation | column State | ✅ 🧪 🟡 ⚪ —, defined in the requirements |
 | Test link | a test file names the identifier | one identifier, a range such as "WEB-54 to WEB-56", or a test name such as `test_web_64_...` |
 
 A row is never deleted. A requirement that is no longer needed is withdrawn and keeps its identifier.
 
 Test files are the Python files under `tests/` and `web/tests/`, and the `*.test.*`, `*.spec.*` and `e2e/` files under
-`web/frontend/`. A mention in a source file does not count. Only the prefixes that the requirements use are read, so
+`web/frontend/` and `harness/`. A mention in a source file does not count. Only the prefixes that the requirements use are read, so
 "SHA-256" is not a reference, and a mistyped prefix is not noticed. A range covers the numbers inside it; only its two
 ends are checked as references.
 
@@ -105,5 +105,7 @@ No error is left. The rows without a Verification column stay as warnings until 
 | 0.1 | 2026-12-12 | First design |
 | 0.2 | 2026-12-12 | A test name is a link; the Hungarian `átnézés` is `review`; how prefixes and ranges are read |
 | 0.3 | 2026-12-12 | When to run the check |
+| 0.4 | 2026-12-12 | The harness tests are read too |
+| 0.5 | 2026-12-12 | The verification words are English in both languages |
 
 A change of a rule, a value or a command raises the version here and in the script, in the same commit.

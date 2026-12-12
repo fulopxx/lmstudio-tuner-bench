@@ -15,19 +15,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.3"  # the design version of docs/traceability.md (TR-12)
+VERSION = "0.5"  # the design version of docs/traceability.md (TR-12)
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = {"en": "docs/requirements.md", "hu": "docs/requirements.hu.md"}
 TEST_FOLDERS = ("tests", "web/tests")  # every Python file
-FRONTEND = "web/frontend"              # *.test.*, *.spec.* and e2e/ only
+SCRIPT_FOLDERS = ("web/frontend", "harness")  # *.test.*, *.spec.* and e2e/ only
 
 ID_CELL = re.compile(r"([A-Z]{2,4})-(\d+)$")
 ID_HEADERS = ("ID", "Azonosító")
 VERIFICATION_HEADERS = ("Verification", "Ellenőrzés")
 STATE_HEADERS = ("State", "Állapot")
-VERIFICATIONS = {"test": "test", "live": "live", "review": "review", "measurement": "measurement",
-                 "teszt": "test", "átnézés": "review", "élő": "live", "mérés": "measurement"}
+VERIFICATIONS = ("test", "live", "review", "measurement")  # the same words in both languages
 STATES = ("✅", "🧪", "🟡", "⚪", "—")
 WITHDRAWN = ("Withdrawn", "Visszavonva")
 MENTION = re.compile(r"\b([A-Z]{2,4})-(\d+)\b(?:\s*(?:to|–|\.\.)\s*(?:\1-)?(\d+)\b)?")
@@ -68,7 +67,7 @@ def parse(text: str) -> list[dict]:
 def verifications(row: dict) -> tuple[set[str], list[str]]:
     """The verification values of a row in English, and those that are not defined."""
     words = [w.strip() for w in (row["verification"] or "").split(",")]
-    return {VERIFICATIONS[w] for w in words if w in VERIFICATIONS}, [w for w in words if w not in VERIFICATIONS]
+    return {w for w in words if w in VERIFICATIONS}, [w for w in words if w not in VERIFICATIONS]
 
 
 def state_of(row: dict) -> str | None:
@@ -77,12 +76,13 @@ def state_of(row: dict) -> str | None:
 
 def test_files(root: Path) -> list[Path]:
     found = [p for folder in TEST_FOLDERS for p in (root / folder).rglob("*.py")]
-    for p in (root / FRONTEND).rglob("*"):
-        parts = p.relative_to(root / FRONTEND).parts
-        if "node_modules" in parts or "dist" in parts or p.suffix not in (".ts", ".tsx", ".js", ".jsx"):
-            continue
-        if ".test." in p.name or ".spec." in p.name or parts[0] == "e2e":
-            found.append(p)
+    for folder in SCRIPT_FOLDERS:
+        for p in (root / folder).rglob("*"):
+            parts = p.relative_to(root / folder).parts
+            if "node_modules" in parts or "dist" in parts or p.suffix not in (".ts", ".tsx", ".js", ".jsx"):
+                continue
+            if ".test." in p.name or ".spec." in p.name or parts[0] == "e2e":
+                found.append(p)
     return sorted(found)
 
 

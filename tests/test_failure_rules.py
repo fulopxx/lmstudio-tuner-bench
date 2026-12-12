@@ -47,7 +47,7 @@ class RuleTableTest(unittest.TestCase):
         self.assertIsNone(failures.rule_description("no_such_rule"))
         self.assertIsNone(failures.rule_description(None))
 
-    def test_classify_names_only_rules_with_a_description(self):
+    def test_classify_names_only_rules_with_a_description(self):  # FA-32
         task = {"prompt": "p", "expected_calls": [{"name": "get"}]}
         events = [{"seq": 1, "event": "task_start"}, {"seq": 2, "event": "prediction", "toolCalls": 0, "answer": "x"},
                   {"seq": 3, "event": "task_end"}]
