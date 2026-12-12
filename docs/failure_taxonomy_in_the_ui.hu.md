@@ -6,14 +6,15 @@ Egy agent-futás kiértékelésének képernyőképei, abban a sorrendben, ahogy
 kategóriák, szűrt esetek, egy próbálkozás a bizonyítékaival. A futásban 4 modell szerepel, modellenként 200
 próbálkozással; minden kategóriát a core állapít meg a trace-ből (`bench agent report`), a felület csak megmutatja.
 Definíciók: [failure_taxonomy.hu.md](failure_taxonomy.hu.md); a kategorizáló működése: [architektúra](architecture.hu.md),
-4.6. pont. A képek a haladó módot mutatják, angol nyelven, világos témával.
+4.6. pont. A képek a haladó módot mutatják, angol nyelven, világos témával, a 3. verziós taxonómia szerint. A felület a futással
+elmentett feladatfájlt használja, ezért néhány sikerszám eggyel kisebb, mint a README táblázatában.
 
 ## 1. Modellek
 
 ![Modellek: sikerességi arány, csendes bukások](img/ui/taxonomy_01_models.png)
 
 Modellenként a sikerességi arány a 95 %-os intervallumával, és a **csendes** bukások száma (a felhasználó a válaszból
-nem veheti észre). A tábla alatti megjegyzés: a `qwen2.5-coder-7b-instruct` 165 bukásából 149 `format_invalid`, ezért a
+nem veheti észre). A tábla alatti megjegyzés: a `qwen2.5-coder-7b-instruct` 165 bukásából 162 `format_invalid`, ezért a
 többi képessége nem volt mérhető.
 
 ## 2. Hibakategóriák
@@ -26,10 +27,10 @@ máshogy hibázik: a `qwen3-8b` korán megállítja a láncot és feladja tool-h
 
 ## 3. Szűrt esetek
 
-![Egy modell csendes bukásai](img/ui/taxonomy_03_failures_filtered.png)
+![Egy cella bukásai](img/ui/taxonomy_03_failures_filtered.png)
 
-Egy kiválasztott cella: a `qwen2.5-coder-7b-instruct` 14 `no_tool_when_needed` bukása, mind csendes. A lista fölött a
-kategória javasolt ellenintézkedése látszik (nem mért, lásd a taxonómia-dokumentumot).
+Egy kiválasztott cella: a `qwen3.5-4b-mtp` 6 `unnecessary_tool` bukása, ebből 3 csendes. A lista fölött a kategória
+javasolt ellenintézkedése látszik (nem mért, lásd a taxonómia-dokumentumot).
 
 ## 4. Egy próbálkozás: a bizonyíték
 

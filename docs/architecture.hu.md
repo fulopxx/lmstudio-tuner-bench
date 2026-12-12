@@ -537,7 +537,7 @@ kapcsolóval, és nem importálja a core függvényeit; egy útvonal és a CLI-p
 | Harness próbálkozássorok | a `run-tasks.ts` stdoutja, `ATTEMPT:` és JSON | harness 0.3.0 | `{"event": "start", "task", "attempt"}` és `{"event": "end", "task", "attempt", "status", "rounds", "toolCalls", "seconds"}`; a core a futás állapotában tartja őket, a `progress.log` fájlba nem másolja (helyettük `<feladat>-<n>: started`) |
 | Mintavételi profilok | `configs/sampling.json` | 1 | |
 | Modellregiszter | `state/models.json` | 2 | Az 1-es formátum (két pillanatkép) olvasáskor átalakul |
-| Agent-riport | `report/agent_<run>.json` | `schema_version` 1 (a D2e lépés óta), `taxonomy_version` 2 | A dashboard olvassa |
+| Agent-riport | `report/agent_<run>.json` | `schema_version` 1 (a D2e lépés óta), `taxonomy_version` 3 | A dashboard olvassa |
 | Parancskimenet | `--json` a standard outputon | `schema_version` 1 | 6. pont; az API ugyanezt a dokumentumot adja vissza |
 | Rácsfájl | `configs/*.json` | nincs | Felhasználói bemenet; a formátum a 4.1 pont |
 | Futásterv, futásállapot, vezérlés, zár | `state/runs/<id>/plan.json`, `status.json`, `control.json`, `state/active.json` | `schema_version` 1 (a D2e lépés óta) | A verzió nélküli fájlt a D2e előtt írták: 0-s verzió, úgy olvasható, mint az 1-es, és nem íródik át (a `resume` a tervét a verzióval írja vissza). Újabb verziónál az olvasás a fájl nevével megáll |

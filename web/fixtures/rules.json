@@ -109,8 +109,8 @@
    },
    {
     "id": "tool_error_not_reported",
-    "description": "A tool returned an error, and the answer does not mention a problem.",
-    "description_hu": "Egy eszköz hibát adott, és a válasz nem említ problémát."
+    "description": "A tool returned an error, the tool did not succeed later, and the answer does not mention a problem.",
+    "description_hu": "Egy eszköz hibát adott, később sem sikerült, és a válasz nem említ problémát."
    },
    {
     "id": "empty_answer",

@@ -6,14 +6,15 @@ Screenshots of the evaluation of one agent run, in the order a reader walks thro
 filtered cases, one attempt with its evidence. The run has 4 models with 200 attempts each; every category is judged by
 the core from the trace (`bench agent report`), the interface only shows it. Definitions:
 [failure_taxonomy.md](failure_taxonomy.md); how the categorizer works: [architecture](architecture.md), section 4.6.
-The screenshots show the advanced mode, in English, with the light theme.
+The screenshots show the advanced mode, in English, with the light theme, judged by taxonomy version 3. The interface
+uses the task file saved with the run, so a few pass counts are one lower than in the README table.
 
 ## 1. Models
 
 ![Models: pass rate, silent failures](img/ui/taxonomy_01_models.png)
 
 Pass rate with its 95 % interval per model, and the number of **silent** failures (the user cannot notice them from
-the answer). The note under the table: 149 of the 165 failures of `qwen2.5-coder-7b-instruct` are `format_invalid`, so
+the answer). The note under the table: 162 of the 165 failures of `qwen2.5-coder-7b-instruct` are `format_invalid`, so
 its other abilities could not be measured.
 
 ## 2. Failure categories
@@ -26,10 +27,10 @@ text, `qwen3.5-4b-mtp` calls tools that are not needed. A cell filters the list 
 
 ## 3. Filtered cases
 
-![The silent failures of one model](img/ui/taxonomy_03_failures_filtered.png)
+![The failures of one cell](img/ui/taxonomy_03_failures_filtered.png)
 
-One cell selected: the 14 `no_tool_when_needed` failures of `qwen2.5-coder-7b-instruct`, all silent. The suggested
-mitigation of the category is shown above the list (not measured, see the taxonomy document).
+One cell selected: the 6 `unnecessary_tool` failures of `qwen3.5-4b-mtp`, 3 of them silent. The suggested mitigation
+of the category is shown above the list (not measured, see the taxonomy document).
 
 ## 4. One attempt: the evidence
 

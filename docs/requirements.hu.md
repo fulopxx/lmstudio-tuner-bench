@@ -259,6 +259,12 @@ helyes volt. Eredmények az újraértékelés után: 9B-s finomhangolt modell MT
 is átfed. A 8B-s modell az egyik négylépéses láncot minden próbálkozásban elbukja; az átmeneti hibás feladat minden
 modellnél többnyire `gave_up`. Az első futás eredményei a javított feladatfájllal nem változnak.
 
+**A taxonómia 3. verziója (2026-12-12).** A rögzített futások átnézése szerint a szöveges tool-hívás szabálya még
+mindig nem ismerte fel azt a hívást, amelyben a tool neve attribútumban vagy `<name>` elemben áll. A trace-ekből
+újraértékelve a 7B-s kódmodell 21 bukása `no_tool_when_needed` helyett `format_invalid/text_tool_call`; mind a 21-et
+kézzel ellenőriztük. A sikerességi arányok nem változnak. A tízismétléses futásban ennek a modellnek a csendes
+bukásai 14-ről 1-re csökkennek, 162 bukása `format_invalid`.
+
 **Feladatkészlet (5b), 20 feladat:** közvetlen, egy tool (2); toolválasztás közeli csalik között, köztük egy romboló
 (2); pontos argumentumok: típusok, nehéz azonosító, hiányzó kötelező paraméter, ahol a visszakérdezés a helyes (3);
 2, 3 és 4 lépéses láncok (1 + 2 + 2); tool-hiba, hiányzó fájl és egy átmeneti hiba, amely egy újrapróbálást indokol

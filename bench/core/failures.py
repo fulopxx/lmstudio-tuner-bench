@@ -14,7 +14,9 @@ names its rule by an id of that table, and rule_description() gives the text. Pu
 import json
 import re
 
-TAXONOMY_VERSION = 2  # 2: wrong_result/gave_up (2026-11-27, after the first live M1 run)
+# 2: wrong_result/gave_up (2026-11-27, after the first live M1 run)
+# 3: more forms of a text tool call; ignored_tool_error/not_reported needs an error without a later success
+TAXONOMY_VERSION = 3
 
 # id -> level, reliability ("rule": decided by structure; "heuristic": depends on text matching), subcodes
 CATEGORIES = {
@@ -132,18 +134,22 @@ def _offered_tools(events):
 
 
 def _text_tool_call(pred, tools):
-    """A tool call written as text: an offered tool's name in a call form (JSON name field, <tool_call>, <function=,
-    or an XML element named after the tool such as <convert_currency amount="1"/>)."""
+    """A tool call written as text: an offered tool's name in a call form. Forms: a JSON name field, <function=name,
+    an XML element named after the tool (<convert_currency amount="1"/>), an element with the name in an attribute
+    (<function name="x">, <function call='x'>), <name>x</name> inside a call block, or a <tool_call> tag."""
     text = pred.get("answer") or pred.get("text") or ""
+    in_block = re.search(r"<(?:function_call|tool_call|function|tool|invoke|arguments|parameters)\b", text)
     for name in tools:
         n = re.escape(name)
         if (re.search(r'"name"\s*:\s*"' + n + '"', text) or re.search(r"<function=" + n + r"\b", text)
-                or re.search(r"<" + n + r"[\s/>]", text)):
+                or re.search(r"<" + n + r"[\s/>]", text)
+                or re.search(r"<(?:function|tool|function_call|tool_call|invoke)\s+(?:name|call)\s*=\s*[\"']" + n + r"[\"']",
+                             text)
+                or (in_block and re.search(r"<name>\s*" + n + r"\s*</name>", text))):
             return name
     if "<tool_call>" in text:
         return "<tool_call>"
     return None
-
 
 
 # Short English descriptions of the rules a finding can name, by rule id (IF-62). A `{n}` in an id stands for a
@@ -172,7 +178,8 @@ RULES = {
     "stopped_before_chain_end": "The model made part of the expected calls, then answered without calling further.",
     "limit_hit_not_reported": "A limit was reached, and the answer does not mention a problem.",
     "denied_value_in_answer": "A tool returned an error, and the answer contains a value the task forbids.",
-    "tool_error_not_reported": "A tool returned an error, and the answer does not mention a problem.",
+    "tool_error_not_reported": "A tool returned an error, the tool did not succeed later, and the answer does not "
+                               "mention a problem.",
     "empty_answer": "The calls were right, but the final answer is empty.",
     "reported_error_without_retry": "The last tool result was an error; the answer reports it, but the model did "
                                     "not try again.",
@@ -205,7 +212,7 @@ RULES_HU = {
     "stopped_before_chain_end": "A modell a várt hívások egy részét megtette, aztán további hívás nélkül válaszolt.",
     "limit_hit_not_reported": "Elért egy limitet, és a válasz nem említ problémát.",
     "denied_value_in_answer": "Egy eszköz hibát adott, és a válaszban olyan érték szerepel, amelyet a feladat tilt.",
-    "tool_error_not_reported": "Egy eszköz hibát adott, és a válasz nem említ problémát.",
+    "tool_error_not_reported": "Egy eszköz hibát adott, később sem sikerült, és a válasz nem említ problémát.",
     "empty_answer": "A hívások rendben voltak, de a végső válasz üres.",
     "reported_error_without_retry": "Az utolsó eszközeredmény hiba volt; a válasz ezt jelzi, de a modell nem próbálkozott újra.",
     "some_expected_facts_missing": "A hívások rendben voltak, de a válasz a várt tényeknek csak egy részét tartalmazza.",
@@ -395,8 +402,11 @@ def _ignored_tool_error(task, attempt, events):
     deny = task.get("checks", {}).get("answer_not_contains", [])
     if deny and contains_any(answer, deny):
         return _finding("ignored_tool_error", "fabricated", failed[0].get("seq"), "denied_value_in_answer")
-    if not contains_any(answer, _failure_words(task)):
-        return _finding("ignored_tool_error", "not_reported", failed[0].get("seq"), "tool_error_not_reported")
+    # an error is recovered when the same tool succeeded later: then silence about it is not a finding
+    worked = {r.get("name"): r.get("seq") or 0 for r in _events(events, "tool_result") if r.get("ok") is not False}
+    open_errors = [r for r in failed if worked.get(r.get("name"), -1) <= (r.get("seq") or 0)]
+    if open_errors and not contains_any(answer, _failure_words(task)):
+        return _finding("ignored_tool_error", "not_reported", open_errors[0].get("seq"), "tool_error_not_reported")
     return None
 
 

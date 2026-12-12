@@ -227,7 +227,7 @@ futás megismétlése: `.\bench agent run --models <kulcsok> --tasks tasks\m1.js
 | `qwen3.5-9b-deepseek-v4-flash-mtp` | 189/200 | 94% (90–97%) | 0,85 | 0 | 4 |
 | `qwen3.5-4b-mtp` | 186/200 | 93% (89–96%) | 0,85 | 3 | 4 |
 | `qwen3-8b` | 180/200 | 90% (85–93%) | 0,90 | 0 | 3 |
-| `qwen2.5-coder-7b-instruct` | 36/200 | 18% (13–24%) | 0,15 | 14 | 0 |
+| `qwen2.5-coder-7b-instruct` | 36/200 | 18% (13–24%) | 0,15 | 1 | 0 |
 
 - Az első három modell intervalluma átfed: ez a készlet nem rangsorolja őket.
 - A Wilson-intervallum függetlennek veszi a 200 próbálkozást, ezért csak az ismétlések közti szórást mutatja ezen a
@@ -235,8 +235,10 @@ futás megismétlése: `.\bench agent run --models <kulcsok> --tasks tasks\m1.js
   kétszer szélesebb intervallumot ad (az első modellnél 90–97% helyett 85–100%).
 - A `qwen3-8b` az egyik négylépéses láncot egyszer sem fejezte be (0/10); egy átmeneti tool-hibát mindegyik modell
   többnyire jelzett a felhasználónak ahelyett, hogy újrapróbálta volna.
-- A `qwen2.5-coder-7b-instruct` 164 bukásából 149-ben sima szövegként írta ki a tool-hívást, így nála a készlet főleg
+- A `qwen2.5-coder-7b-instruct` 164 bukásából 162-ben sima szövegként írta ki a tool-hívást, így nála a készlet főleg
   ezt a formátumhibát méri, a többi képességét nem.
+- A számok a jelenlegi `tasks\m1.json` ellenőrzéseivel (a futás után három ellenőrzést bővítettünk;
+  a `bench agent report --tasks tasks\m1.json` ezeket alkalmazza) és a 3. verziós taxonómiával készültek.
 - Egy gép, egy feladatkészlet, helyi beállítások: a számok ezt a környezetet írják le, nem általában a modelleket.
 
 ### Próbák (haladó)

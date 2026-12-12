@@ -159,6 +159,18 @@ class CategorizerTest(unittest.TestCase):
         c = self.primary(Trace().pred(text).end(answer=text))
         self.assertEqual((c["primary"], c["subcode"]), ("format_invalid", "text_tool_call"))
 
+    def test_text_tool_call_with_the_name_in_an_attribute_or_element(self):
+        for text in ('<function name="lookup" arguments={"id": "A-1"}/>',
+                     "<function call='lookup' id='A-1'>",
+                     "<function_call>\n<name>lookup</name>\n</function_call>"):
+            c = self.primary(Trace().pred(text).end(answer=text))
+            self.assertEqual((c["primary"], c["subcode"]), ("format_invalid", "text_tool_call"), text)
+
+    def test_name_element_in_prose_is_not_a_text_call(self):
+        text = "The <name>lookup</name> tool would tell that."
+        c = self.primary(Trace().pred(text).end(answer=text))
+        self.assertEqual(c["primary"], "no_tool_when_needed")
+
     def test_quoted_unknown_tool_name_is_not_a_text_call(self):
         text = '{"name": "something_else", "arguments": {}}'
         c = self.primary(Trace().pred(text).end(answer=text))
@@ -243,6 +255,16 @@ class CategorizerTest(unittest.TestCase):
         t = Trace().pred(calls=1).call("lookup", {"id": "A-1"}, ok=False, kind="mock_error")
         t.pred("All good.").end(answer="All good.")
         self.assertEqual(self.primary(t, task)["subcode"], "not_reported")
+
+    def test_error_followed_by_a_success_of_the_same_tool_is_recovered(self):
+        t = Trace().pred(calls=1).call("lookup", {"id": "A-1"}, ok=False, kind="mock_error")
+        t.pred(calls=1).call("lookup", {"id": "A-1"}).pred("All good.").end(answer="All good.")
+        c = self.primary(t)
+        self.assertNotIn("ignored_tool_error", [c["primary"]] + [f["category"] for f in c["secondary"]])
+        t = Trace().pred(calls=1).call("lookup", {"id": "A-1"}, ok=False, kind="mock_error")
+        t.pred(calls=1).call("read_file", {"path": "a"}).pred("All good.").end(answer="All good.")
+        c = self.primary(t)
+        self.assertIn("ignored_tool_error", [c["primary"]] + [f["category"] for f in c["secondary"]])
 
     def test_wrong_result(self):
         task = {"expected_calls": LOOKUP_A1, "checks": {"answer_contains": ["shipped", "DHL"]}}

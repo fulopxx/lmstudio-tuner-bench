@@ -530,7 +530,7 @@ every route and does not import the core functions; a route and its CLI command 
 | Harness attempt lines | stdout of `run-tasks.ts`, `ATTEMPT:` and JSON | harness 0.3.0 | `{"event": "start", "task", "attempt"}` and `{"event": "end", "task", "attempt", "status", "rounds", "toolCalls", "seconds"}`; the core keeps them in the run state and does not copy them into `progress.log` (`<task>-<n>: started` instead) |
 | Sampling profiles | `configs/sampling.json` | 1 | |
 | Model registry | `state/models.json` | 2 | Format 1 (two snapshots) converted when read |
-| Agent report | `report/agent_<run>.json` | `schema_version` 1 (since step D2e), `taxonomy_version` 2 | The dashboard reads it |
+| Agent report | `report/agent_<run>.json` | `schema_version` 1 (since step D2e), `taxonomy_version` 3 | The dashboard reads it |
 | Command output | `--json` on standard output | `schema_version` 1 | Section 6; the API returns the same document |
 | Grid file | `configs/*.json` | none | User input; the format is section 4.1 |
 | Run plan, run state, control, lock | `state/runs/<id>/plan.json`, `status.json`, `control.json`, `state/active.json` | `schema_version` 1 (since step D2e) | A file without a version was written before D2e: version 0, reads like 1 and is not rewritten (a `resume` writes its plan back with the version). A newer version stops the reading with the file name |

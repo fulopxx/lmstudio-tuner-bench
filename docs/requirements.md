@@ -248,6 +248,12 @@ model 18 % (13–24 %). The intervals of the first three still overlap. The 8B m
 every attempt; the transient-error task is mostly `gave_up` for all models. The results of the first run do not
 change with the fixed task file.
 
+**Taxonomy version 3 (2026-12-12).** A reading of the recorded runs found that the text tool call rule still missed
+calls with the tool name in an attribute or in a `<name>` element. Re-judged from the traces, 21 failures of the 7B
+coder model move from `no_tool_when_needed` to `format_invalid/text_tool_call`; all 21 were checked by hand. Pass
+rates do not change. In the ten-repeat run the silent failures of that model drop from 14 to 1, with 162 of its
+failures `format_invalid`.
+
 **Task set (5b), 20 tasks:** direct single tool (2), tool choice among close decoys including a destructive one (2),
 exact arguments: types, a hard identifier, a missing required parameter where asking back is correct (3), chains of 2,
 3 and 4 steps (1 + 2 + 2), tool error, missing file and a transient error that justifies one retry (3), timeout with a

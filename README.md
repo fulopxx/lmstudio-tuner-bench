@@ -221,7 +221,7 @@ the tasks; a chain length counts as reliable at 80 % or more. To repeat the run:
 | `qwen3.5-9b-deepseek-v4-flash-mtp` | 189/200 | 94 % (90–97 %) | 0.85 | 0 | 4 |
 | `qwen3.5-4b-mtp` | 186/200 | 93 % (89–96 %) | 0.85 | 3 | 4 |
 | `qwen3-8b` | 180/200 | 90 % (85–93 %) | 0.90 | 0 | 3 |
-| `qwen2.5-coder-7b-instruct` | 36/200 | 18 % (13–24 %) | 0.15 | 14 | 0 |
+| `qwen2.5-coder-7b-instruct` | 36/200 | 18 % (13–24 %) | 0.15 | 1 | 0 |
 
 - The intervals of the first three models overlap: this set does not rank them.
 - The Wilson interval treats the 200 attempts as independent, so it shows only the variation between repeats on
@@ -229,8 +229,10 @@ the tasks; a chain length counts as reliable at 80 % or more. To repeat the run:
   intervals (85–100 % instead of 90–97 % for the first model).
 - `qwen3-8b` never finished one of the four-step chains (0/10); every model mostly reported a transient tool error to
   the user instead of retrying it.
-- `qwen2.5-coder-7b-instruct` failed 164 attempts, 149 of them because it wrote the tool call as plain text, so the
+- `qwen2.5-coder-7b-instruct` failed 164 attempts, 162 of them because it wrote the tool call as plain text, so the
   set measures mainly this format problem for it, not its other abilities.
+- The numbers are judged with the checks of the current `tasks\m1.json` (three checks were widened after the run;
+  `bench agent report --tasks tasks\m1.json` applies them) and taxonomy version 3.
 - One machine, one task set, local settings: the numbers describe this setup, not the models in general.
 
 ### Probes (advanced)

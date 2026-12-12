@@ -30,7 +30,7 @@ Status: ✅ **done** (verified by running), 🟡 **partial**, 🔵 **in progress
 | 14 | Secondary NiceGUI control panel | ⚪ open, low priority |
 | 15 | Bilingual (English primary, Hungarian) documentation and UI with language switching | ✅ done (documents; the web interface has English and Hungarian texts and a language switch, 2026-12-08) |
 | 16 | Agent harness: a small tool loop (files, search, git, shell) in a sandbox, with interruption, recovery and context handling (see [requirements](requirements.md), section 3) | 🟡 partial (M1 harness: file read and mock tools, limits, stop, trace; search, git, shell, recovery and context handling open) |
-| 17 | Failure analysis: full trace per run, FMEA-style failure taxonomy, trace-based diagnostics, report per model (see [requirements](requirements.md), section 3) | 🟡 partial (taxonomy v2, rule-based categorizer with evidence, per-model report with intervals, manual review done; open: transition graph, value provenance, LLM judge) |
+| 17 | Failure analysis: full trace per run, FMEA-style failure taxonomy, trace-based diagnostics, report per model (see [requirements](requirements.md), section 3) | 🟡 partial (taxonomy v3, rule-based categorizer with evidence, per-model report with intervals, manual review done; open: transition graph, value provenance, LLM judge) |
 | 18 | Try the official LM Studio SDK on the installed version; if it works, replace the config file edits with it | ✅ done |
 | 19 | Model-specific tool-call differences and repair methods (retry, schema constraint, grammar) | ⚪ open |
 | 20 | Fixed, reproducible evaluation task set with pass/fail checks and repeated runs | ✅ done (M1 task set, 2026-11-27: 20 tasks with reference solutions, repeated runs; further sets come with task 6) |
