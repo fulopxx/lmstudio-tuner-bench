@@ -142,5 +142,23 @@ class FilterInRunsTest(unittest.TestCase):
         self.assertIn("not refreshed", out.getvalue())  # without LM Studio the stored registry is used
 
 
+class ListOutputTest(unittest.TestCase):
+    """CR-23: the text list shows own tags as name (true) or name=value; false and empty values are not shown."""
+
+    def test_own_tags_with_values_are_shown(self):
+        reg = {k: {**models.entry(v), "first_seen": "2026-11-27T00:00:00", "baseline": True, "new": False}
+               for k, v in CATALOG.items()}
+        reg["qwen3-8b"].update({"reasoning": "hybrid", "probe": True, "draft_only": False, "domain": None})
+        out = io.StringIO()
+        with mock.patch.object(models, "registry", return_value=reg), redirect_stdout(out):
+            code = cli.main(["models", "list"])
+        self.assertEqual(code, 0, out.getvalue())
+        line = next(x for x in out.getvalue().splitlines() if x.startswith("qwen3-8b"))
+        self.assertIn("reasoning=hybrid", line)
+        self.assertIn("probe", line)
+        self.assertNotIn("draft_only", line)
+        self.assertNotIn("domain", line)
+
+
 if __name__ == "__main__":
     unittest.main()

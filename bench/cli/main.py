@@ -921,7 +921,8 @@ def models_main(argv):
         hidden = set(registry.FIELDS) | set(registry.DATES) | {"new", "key"}
         for f in result["models"]:
             key = f["key"]
-            own = [k for k, v in f.items() if k not in hidden and v is True]
+            own = [k if v is True else f"{k}={v}" for k, v in f.items()
+                   if k not in hidden and v is not False and v is not None]  # CR-23: name (true) or name=value
             flags = [n for n in ("vision", "tool_use") if f.get(n)] + own
             if f.get("new"):
                 flags.append(f"new since {f['first_seen'][:10]}")
