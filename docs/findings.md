@@ -35,7 +35,8 @@ Same machine, 4k context, single trial runs with the LM Studio default of 3 draf
 - A draft model of another family (1B Llama target, 1.5B Qwen draft) is not rejected: the runtime finds the vocabularies
   incompatible and drops the draft at load (its log line is at debug level only), but the load succeeds and the
   prediction stats still name the draft model in `usedDraftModelKey` (2026-12-12, Bionic 1.2.4). A tool cannot take
-  `usedDraftModelKey` as proof that speculation runs; only the draft counters show it.
+  `usedDraftModelKey` as proof that speculation runs; only the draft counters show it. Reported as
+  [lmstudio-bug-tracker#2757](https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2757).
 
 ## Agent tasks, first live run of the M1 set, 2026-11-27
 

@@ -37,7 +37,8 @@ Ugyanaz a gép, 4k context, egyszeri próbafutások a LM Studio alapértelmezett
   nem kompatibilisnek találja a szókincseket és eldobja a draftot (a naplósora csak debug szintű), a betöltés mégis
   sikeres, és a predikció statisztikája továbbra is megnevezi a draft modellt a `usedDraftModelKey` mezőben
   (2026-12-12, Bionic 1.2.4). Egy eszköz nem tekintheti a `usedDraftModelKey` mezőt annak bizonyítékának, hogy a
-  spekuláció fut; ezt csak a draft számlálók mutatják.
+  spekuláció fut; ezt csak a draft számlálók mutatják. Bejelentve:
+  [lmstudio-bug-tracker#2757](https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2757).
 
 ## Agent-feladatok, az M1 készlet első élő futása, 2026-11-27
 
