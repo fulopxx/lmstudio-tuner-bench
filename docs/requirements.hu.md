@@ -25,7 +25,7 @@ Foundation Level, az ISO/IEC/IEEE 29148 és az ISO 26262-8 6. pontjának minős�
 
 **A követelmények összessége** komponensenként rendezett, ismétlés nélküli, stabil azonosítójú (egy azonosítót soha
 nem használunk újra; az elvetett követelmény „visszavonva” megjegyzéssel megtartja az azonosítóját), kétnyelvű, mindkét
-nyelven azonos azonosítókkal, és tesztekre visszakövethető (25. feladat).
+nyelven azonos azonosítókkal, és tesztekre visszakövethető ([traceability](traceability.hu.md): az ellenőrzés, és hogy mikor kell futtatni).
 
 **Forma.** Területenként egy táblázat az azonosító, követelmény, indok, és a 26. feladattól kezdve az ellenőrzés
 (`teszt`, `élő`, `átnézés` vagy `mérés`) oszloppal. A kötelezettséget a „kell” / „must” jelöli; a „should” nem

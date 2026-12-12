@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.2"  # the design version of docs/traceability.md (TR-12)
+VERSION = "0.3"  # the design version of docs/traceability.md (TR-12)
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = {"en": "docs/requirements.md", "hu": "docs/requirements.hu.md"}

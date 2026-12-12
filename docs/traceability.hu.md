@@ -5,7 +5,7 @@
 Annak a szkriptnek a terve, amely a [követelményeket](requirements.hu.md) és a tesztekhez vezető kapcsolataikat
 ellenőrzi (roadmap 25. feladat). A szkript követelményei a követelmények 14. pontjában a TR-01 – TR-12.
 
-**Tervverzió:** 0.2 (2026-12-12). **Állapot:** elkészült: `tools/check_requirements.py`.
+**Tervverzió:** 0.3 (2026-12-12). **Állapot:** elkészült: `tools/check_requirements.py`.
 
 ## 1. Mit ellenőriz
 
@@ -75,7 +75,20 @@ A `tests/test_requirements.py` a többi unit teszttel együtt futtatja a szabál
 
 Két branch kioszthatja ugyanazt a következő azonosítót. Ezt a duplikátum-szabály a branchek összeérésekor találja meg.
 
-## 5. Első futás, 2026-12-12
+## 5. Mikor kell futtatni
+
+| Mikor | Mit |
+|---|---|
+| Új követelmény felvétele előtt | `--next <PREFIX>`; azonosítót nem kézzel választunk |
+| Követelmény vagy tesztben lévő azonosító módosítása után, a commit előtt | az alap futtatás, hiba nélkül |
+| Sorok mozgatása vagy a követelménytáblák átrendezése után, a merge előtt | `--base origin/main` |
+| Feladat lezárásakor | `--matrix`: a feladat tesztet igénylő követelményeit megnevezi-e teszt |
+| Követelmény elhagyásakor | "Visszavonva <dátum>: <indok>" jelölés; a sort nem töröljük |
+
+Az alap ellenőrzést a unit tesztek futtatják, így a CI is. A `--base` módot egyik sem: az eltűnt azonosító csak a parancs
+kézi futtatásakor derül ki.
+
+## 6. Első futás, 2026-12-12
 
 A szkript első futása ezeket találta, és ugyanez a változtatás javította őket:
 
@@ -86,11 +99,12 @@ A szkript első futása ezeket találta, és ugyanez a változtatás javította 
 
 Hiba nem maradt. Az Ellenőrzés oszlop nélküli sorok a roadmap 26. feladatáig figyelmeztetések maradnak.
 
-## 6. A terv változásai
+## 7. A terv változásai
 
 | Verzió | Dátum | Változás |
 |---|---|---|
 | 0.1 | 2026-12-12 | Első terv |
 | 0.2 | 2026-12-12 | A tesztnév is kapcsolat; a magyar `átnézés` a `review`; a prefixek és tartományok olvasása |
+| 0.3 | 2026-12-12 | Mikor kell futtatni az ellenőrzést |
 
 Egy szabály, érték vagy parancs változása itt és a szkriptben is emeli a verziót, ugyanabban a commitban.

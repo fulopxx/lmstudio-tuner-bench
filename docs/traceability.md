@@ -5,7 +5,7 @@
 Design of the script that checks the [requirements](requirements.md) and their links to the tests (roadmap task 25).
 Its requirements are TR-01 to TR-12 in section 14 of the requirements.
 
-**Design version:** 0.2 (2026-12-12). **State:** built: `tools/check_requirements.py`.
+**Design version:** 0.3 (2026-12-12). **State:** built: `tools/check_requirements.py`.
 
 ## 1. What is checked
 
@@ -74,7 +74,20 @@ The script is `tools/check_requirements.py`, standard library only.
 
 Two branches can take the same next identifier. The duplicate rule finds it when the branches meet.
 
-## 5. First run, 2026-12-12
+## 5. When to run it
+
+| When | What |
+|---|---|
+| Before adding a requirement | `--next <PREFIX>`; an identifier is not picked by hand |
+| After changing a requirement or an identifier in a test, before the commit | the plain run, with no error |
+| After moving rows or reorganizing requirement tables, before the merge | `--base origin/main` |
+| When closing a task | `--matrix`: the requirements of the task that need a test name one |
+| When a requirement is dropped | mark it "Withdrawn on <date>: <reason>"; do not delete the row |
+
+The unit tests run the plain check, so CI does too. Neither runs `--base`: a removed identifier is found only when the
+command is run by hand.
+
+## 6. First run, 2026-12-12
 
 The first run of the script found, and the same change fixed:
 
@@ -85,11 +98,12 @@ The first run of the script found, and the same change fixed:
 
 No error is left. The rows without a Verification column stay as warnings until roadmap task 26.
 
-## 6. Changes of this design
+## 7. Changes of this design
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-12 | First design |
 | 0.2 | 2026-12-12 | A test name is a link; the Hungarian `átnézés` is `review`; how prefixes and ranges are read |
+| 0.3 | 2026-12-12 | When to run the check |
 
 A change of a rule, a value or a command raises the version here and in the script, in the same commit.

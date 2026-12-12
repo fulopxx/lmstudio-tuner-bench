@@ -24,7 +24,7 @@ criteria of the IREB CPRE Foundation Level, ISO/IEC/IEEE 29148 and ISO 26262-8, 
 
 **The set of requirements is** organized by component, without duplicates, with stable IDs (an ID is never reused;
 a dropped requirement keeps its ID with the note "withdrawn"), bilingual with the same IDs in both languages, and
-traceable to tests (task 25).
+traceable to tests ([traceability](traceability.md): the check and when to run it).
 
 **Form.** A table per area with the columns ID, requirement, reason and, from task 26 on, verification (`test`,
 `live`, `review` or `measurement`). "Must" marks an obligation; "should" is not used.
